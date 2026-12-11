@@ -1,0 +1,26 @@
+{
+  "name": "tabdrawer",
+  "version": "0.3.2",
+  "private": true,
+  "type": "module",
+  "description": "Local-first browser extension for structured tab hoarding.",
+  "license": "ISC",
+  "author": "markmding",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "npm run build:pages && npm run build:bg && node scripts/copy-static.mjs",
+    "build:pages": "vite build",
+    "build:bg": "vite build --config vite.background.config.ts"
+  },
+  "dependencies": {
+    "webextension-polyfill": "0.12.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "@types/webextension-polyfill": "0.12.6",
+    "typescript": "6.0.3",
+    "vite": "8.4.2"
+  }
+}
