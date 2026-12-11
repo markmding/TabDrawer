@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="../../icons/icon-32.png" />
+    <title>TabDrawer</title>
+  </head>
+  <body>
+    <header class="top">
+      <span id="brand" class="brand"></span>
+      <div class="top-actions">
+        <input id="search" type="search" />
+        <div class="menu-wrap">
+          <button id="io-menu" type="button" aria-haspopup="menu" aria-expanded="false"></button>
+          <div id="io-menu-list" class="menu" role="menu" hidden>
+            <button id="import" type="button" role="menuitem" data-write></button>
+            <button id="export" type="button" role="menuitem"></button>
+            <button id="export-flat" type="button" role="menuitem"></button>
+          </div>
+        </div>
+        <a id="settings" href="../options/index.html"></a>
+      </div>
+    </header>
+    <div id="banner" class="banner" hidden></div>
+    <main class="layout">
+      <aside id="tree" class="tree"></aside>
+      <section id="content" class="content">
+        <div id="selection-bar" class="selection-bar" hidden>
+          <input id="select-all-pages" type="checkbox" class="select-all-pages" />
+          <span id="selection-count"></span>
+          <span class="spacer"></span>
+          <button type="button" id="selection-move" data-write></button>
+          <button type="button" id="selection-delete" class="danger" data-write></button>
+          <button type="button" id="selection-clear"></button>
+        </div>
+        <div id="content-body"></div>
+      </section>
+    </main>
+    <input
+      id="file"
+      type="file"
+      accept=".json,.html,.htm,.txt,application/json,text/html,text/plain"
+      hidden
+    />
+    <dialog id="move-dialog">
+      <div class="dialog-body">
+        <h2 id="move-title"></h2>
+        <label class="move-field">
+          <span id="move-label"></span>
+          <select id="move-select"></select>
+        </label>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" id="move-cancel"></button>
+        <button type="button" id="move-confirm" class="primary"></button>
+      </div>
+    </dialog>
+    <dialog id="prompt-dialog">
+      <form id="prompt-form" method="dialog">
+        <div class="dialog-body">
+          <h2 id="prompt-title"></h2>
+          <label class="move-field">
+            <span id="prompt-label"></span>
+            <input id="prompt-input" type="text" maxlength="120" autocomplete="off" />
+          </label>
+        </div>
+        <div class="dialog-actions">
+          <button type="button" id="prompt-cancel"></button>
+          <button type="submit" id="prompt-ok" class="primary"></button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="summary-dialog">
+      <div class="dialog-body">
+        <h2 id="summary-title"></h2>
+        <p id="summary-text"></p>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" id="summary-close" class="primary"></button>
+      </div>
+    </dialog>
+    <dialog id="confirm-dialog">
+      <div class="dialog-body">
+        <h2 id="confirm-title"></h2>
+        <p id="confirm-text"></p>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" id="confirm-cancel"></button>
+        <button type="button" id="confirm-ok" class="danger"></button>
+      </div>
+    </dialog>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

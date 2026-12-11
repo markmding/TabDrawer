@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="../../icons/icon-32.png" />
+    <title>TabDrawer</title>
+  </head>
+  <body>
+    <header class="top">
+      <span id="brand" class="brand"></span>
+      <span class="top-spacer"></span>
+      <a id="back" class="back-link" href="../library/index.html"></a>
+    </header>
+
+    <main class="page">
+      <div class="page-head">
+        <div class="page-head-row">
+          <h1 id="heading"></h1>
+          <p class="status" id="status" role="status"></p>
+        </div>
+        <p class="muted" id="data-note"></p>
+      </div>
+
+      <div class="settings-grid">
+        <section class="settings-card">
+          <h2 id="section-appearance"></h2>
+          <div class="card-body">
+            <label class="row">
+              <span><strong id="theme-label"></strong></span>
+              <select id="theme">
+                <option value="system"></option>
+                <option value="light"></option>
+                <option value="dark"></option>
+              </select>
+            </label>
+            <label class="row">
+              <span>
+                <strong id="language-label"></strong>
+                <span class="muted" id="language-hint"></span>
+              </span>
+              <select id="language">
+                <option value="auto"></option>
+                <option value="zh_CN"></option>
+                <option value="en"></option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <section class="settings-card">
+          <h2 id="section-capture"></h2>
+          <div class="card-body">
+            <label class="row">
+              <span>
+                <strong id="close-label"></strong>
+                <span class="muted" id="close-hint"></span>
+              </span>
+              <input id="close-after-capture" type="checkbox" />
+            </label>
+            <label class="row">
+              <span>
+                <strong id="capture-batch-label"></strong>
+                <span class="muted" id="capture-batch-hint"></span>
+              </span>
+              <input id="capture-as-batch" type="checkbox" />
+            </label>
+          </div>
+        </section>
+
+        <section class="settings-card">
+          <h2 id="section-mouse"></h2>
+          <div class="card-body">
+            <label class="row">
+              <span><strong id="left-click-label"></strong></span>
+              <select id="left-click">
+                <option value="all"></option>
+                <option value="current"></option>
+              </select>
+            </label>
+            <div class="row column">
+              <span>
+                <strong id="right-menu-label"></strong>
+                <span class="muted" id="right-menu-hint"></span>
+              </span>
+              <label class="check">
+                <input id="menu-capture-all" type="checkbox" />
+                <span id="menu-all-label"></span>
+              </label>
+              <label class="check">
+                <input id="menu-capture-current" type="checkbox" />
+                <span id="menu-current-label"></span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-card">
+          <h2 id="section-shortcut"></h2>
+          <div class="card-body">
+            <div class="row">
+              <span>
+                <strong id="shortcut-label"></strong>
+                <span class="muted" id="shortcut-hint"></span>
+              </span>
+              <span class="shortcut-value">
+                <kbd id="shortcut-value"></kbd>
+                <button type="button" id="shortcut-open"></button>
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-card span-2">
+          <h2 id="section-about"></h2>
+          <div class="card-body about">
+            <div class="about-row">
+              <span id="about-version-label"></span>
+              <strong id="about-version"></strong>
+            </div>
+            <div class="about-row">
+              <span id="about-permissions-label"></span>
+              <span id="about-permissions">tabs · storage · unlimitedStorage · contextMenus</span>
+            </div>
+            <div class="about-row">
+              <span id="about-license-label"></span>
+              <span>ISC</span>
+            </div>
+            <p class="muted" id="about-privacy"></p>
+            <p class="about-source">
+              <span id="about-source-label"></span>
+              <a id="about-source" target="_blank" rel="noreferrer"></a>
+            </p>
+          </div>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
