@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TabDrawer</title>
+  </head>
+  <body>
+    <header class="top">
+      <strong class="brand">TabDrawer</strong>
+      <input id="search" type="search" />
+      <button id="capture" type="button" data-write></button>
+      <button id="import" type="button" data-write></button>
+      <button id="export" type="button"></button>
+      <a id="settings" href="../options/index.html"></a>
+    </header>
+    <div id="banner" class="banner" hidden></div>
+    <main class="layout">
+      <aside id="tree" class="tree"></aside>
+      <section id="content" class="content"></section>
+    </main>
+    <input
+      id="file"
+      type="file"
+      accept=".json,.html,.htm,.txt,application/json,text/html,text/plain"
+      hidden
+    />
+    <dialog id="move-dialog">
+      <div class="dialog-body">
+        <h2 id="move-title"></h2>
+        <label class="move-field">
+          <span id="move-label"></span>
+          <select id="move-select"></select>
+        </label>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" id="move-cancel"></button>
+        <button type="button" id="move-confirm" class="primary"></button>
+      </div>
+    </dialog>
+    <dialog id="summary-dialog">
+      <div class="dialog-body">
+        <h2 id="summary-title"></h2>
+        <p id="summary-text"></p>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" id="summary-close" class="primary"></button>
+      </div>
+    </dialog>
+    <dialog id="confirm-dialog">
+      <div class="dialog-body">
+        <h2 id="confirm-title"></h2>
+        <p id="confirm-text"></p>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" id="confirm-cancel"></button>
+        <button type="button" id="confirm-ok" class="danger"></button>
+      </div>
+    </dialog>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
