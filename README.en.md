@@ -114,6 +114,6 @@ The full quality gate (formatting, unit tests, end-to-end tests) runs in the dev
 
 ## License
 
-ISC — see `LICENSE`. Current version `0.5.3`.
+ISC — see `LICENSE`. Current version `0.5.4`.
 
 <sub>This directory is the development repository: it keeps design notes, tests and CI. The public repository ships only buildable source, so the two READMEs are intentionally out of sync.</sub>

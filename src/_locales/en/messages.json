@@ -1,6 +1,8 @@
 {
   "extName": { "message": "TabDrawer" },
-  "extDescription": { "message": "A structured, local-first library for the tabs you set aside." },
+  "extDescription": {
+    "message": "An offline tab library: keep categories and batches, export links anytime."
+  },
   "actionTitle": { "message": "Stash tabs from the current window" },
   "commandOpenLibrary": { "message": "Open tab library" },
   "contextOpenLibrary": { "message": "Open TabDrawer" },

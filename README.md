@@ -114,6 +114,6 @@ npm run lint:ff    # 扩展清单与 API 校验（需先 build）
 
 ## 许可
 
-ISC，见 `LICENSE`。当前版本 `0.5.3`。
+ISC，见 `LICENSE`。当前版本 `0.5.4`。
 
 <sub>本目录为开发仓，保留设计、测试与 CI 资料；公开发布仓只包含可构建源码，两边 README 不同步是预期行为。</sub>

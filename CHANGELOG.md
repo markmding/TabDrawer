@@ -2,6 +2,13 @@
 
 All notable changes to TabDrawer are documented here.
 
+## [0.5.4] - 2026-12-16
+
+### Changed
+
+- The extension description shown by the browser and the stores now leads with the product promise: “An offline tab library: keep categories and batches, export links anytime.” (Chinese equivalent in the `zh_CN` catalog). The store documentation previously quoted a description that did not match the manifest.
+- Rewrote the store long description around the same positioning as the README: local-first storage, the “flat list loses your groups” problem, kept categories and batches, lossless JSON export, and automatic backups.
+
 ## [0.5.3] - 2026-12-16
 
 ### Fixed

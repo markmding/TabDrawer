@@ -1,6 +1,6 @@
 {
   "extName": { "message": "TabDrawer" },
-  "extDescription": { "message": "把标签页收进有结构的本地链接库" },
+  "extDescription": { "message": "不联网的标签库：保留分类与批次，链接可随时导出" },
   "actionTitle": { "message": "收纳当前窗口的标签页" },
   "commandOpenLibrary": { "message": "打开标签库" },
   "contextOpenLibrary": { "message": "打开 TabDrawer" },
