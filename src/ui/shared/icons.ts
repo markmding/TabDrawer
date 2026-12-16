@@ -1,6 +1,16 @@
 const SVG_NS = "http://www.w3.org/2000/svg";
 
-export type IconName = "folder" | "stack" | "globe" | "trash" | "search" | "sliders" | "keyboard";
+export type IconName =
+  | "folder"
+  | "stack"
+  | "globe"
+  | "trash"
+  | "search"
+  | "sliders"
+  | "keyboard"
+  | "pencil"
+  | "external"
+  | "move";
 
 const PATHS: Record<IconName, string[]> = {
   folder: [
@@ -22,6 +32,17 @@ const PATHS: Record<IconName, string[]> = {
   search: ["M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Z", "m20 20-4-4"],
   sliders: ["M4 7h10", "M18 7h2", "M4 12h4", "M12 12h8", "M4 17h10", "M18 17h2"],
   keyboard: ["M3 7h18v10H3z", "M6 10h.01", "M10 10h.01", "M14 10h.01", "M18 10h.01", "M8 14h8"],
+  pencil: ["M4 20h4L18.5 9.5a2.8 2.8 0 0 0-4-4L4 16z", "m13.5 6.5 4 4"],
+  external: [
+    "M14 4h6v6",
+    "m20 4-8.5 8.5",
+    "M19 14v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5",
+  ],
+  move: [
+    "M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5z",
+    "M9 13.5h6",
+    "m13 11.5 2 2-2 2",
+  ],
 };
 
 export function icon(name: IconName, className = ""): SVGSVGElement {

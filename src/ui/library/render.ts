@@ -4,7 +4,7 @@ import { searchPages } from "../../core/search";
 import { isRestorableUrl } from "../../core/url";
 import { formatDateTime, formatTimestamp, t } from "../shared/i18n";
 import { icon } from "../shared/icons";
-import { content, h, tree } from "./dom";
+import { content, h, selectionBar, tree } from "./dom";
 import { state } from "./state";
 
 export function categoryLabel(category: Category): string {
@@ -121,7 +121,25 @@ function treeItem(category: Category, depth: number): HTMLElement {
 export function renderTree(): void {
   const lib = state.lib;
   if (!lib) return;
-  const nodes: Array<Node | string> = [];
+  const nodes: Array<Node | string> = [
+    h(
+      "div",
+      { class: "side-head" },
+      h("span", { class: "side-title" }, t("libraryCategories")),
+      h(
+        "button",
+        {
+          type: "button",
+          class: "icon-btn",
+          "data-new-category": "true",
+          "data-write": "true",
+          title: t("commonNewCategory"),
+          "aria-label": t("commonNewCategory"),
+        },
+        "+",
+      ),
+    ),
+  ];
 
   nodes.push(
     h(
@@ -130,6 +148,7 @@ export function renderTree(): void {
         type: "button",
         class: `tree-item ${state.selected === "all" ? "is-active" : ""}`,
         "data-select": "all",
+        "data-root-drop": "true",
       },
       h("span", {}, t("commonAll")),
       h("span", { class: "count" }, String(state.totalPageCount)),
@@ -145,7 +164,6 @@ export function renderTree(): void {
   walk(lib.categories, 0);
 
   nodes.push(
-    h("div", { class: "tree-root-zone", "data-root-drop": "true" }, t("treeRootZone")),
     h(
       "button",
       {
@@ -157,16 +175,6 @@ export function renderTree(): void {
       h("span", { class: "tree-name" }, t("commonTrash")),
       h("span", { class: "count" }, String(lib.trash.length)),
     ),
-    h(
-      "button",
-      {
-        type: "button",
-        class: "tree-new",
-        "data-new-category": "true",
-        "data-write": "true",
-      },
-      t("commonNewCategory"),
-    ),
   );
 
   tree.replaceChildren(...nodes);
@@ -175,6 +183,9 @@ export function renderTree(): void {
 export function renderContent(): void {
   const lib = state.lib;
   if (!lib) return;
+  // The selection bar belongs to the second level of the content header; detach
+  // it first so views without link selection do not keep a stale copy around.
+  selectionBar.remove();
   if (state.query.trim()) {
     content.replaceChildren(renderSearch());
     return;
@@ -243,9 +254,27 @@ export function renderContent(): void {
   const nodes: Array<Node | string> = [
     h(
       "div",
-      { class: "content-head" },
-      h("div", { class: "crumbs" }, hit.path.map(categoryLabel).join(" / ")),
-      actions,
+      { class: "content-top" },
+      h(
+        "div",
+        { class: "content-head" },
+        h("div", { class: "crumbs" }, hit.path.map(categoryLabel).join(" / ")),
+        h(
+          "div",
+          { class: "head-row" },
+          h("h1", { class: "content-title" }, categoryLabel(category)),
+          h(
+            "span",
+            { class: "content-meta" },
+            t("libraryCategoryMetaSubs", [
+              String(categoryCount(category)),
+              String(category.categories.length),
+            ]),
+          ),
+          actions,
+        ),
+      ),
+      selectionBar,
     ),
   ];
 
@@ -380,26 +409,51 @@ function renderGroup(group: Group): HTMLElement {
     h(
       "div",
       { class: "group-actions" },
-      h("button", restoreAttrs, t("commonRestore")),
       h(
         "button",
-        { type: "button", "data-move-group": group.id, "data-write": "true" },
-        t("commonMove"),
-      ),
-      h(
-        "button",
-        { type: "button", "data-rename-group": group.id, "data-write": "true" },
-        t("commonRename"),
+        {
+          ...restoreAttrs,
+          class: "icon-action",
+          title: t("commonRestore"),
+          "aria-label": t("commonRestore"),
+        },
+        icon("external"),
       ),
       h(
         "button",
         {
           type: "button",
-          class: "danger",
+          class: "icon-action",
+          "data-move-group": group.id,
+          "data-write": "true",
+          title: t("commonMove"),
+          "aria-label": t("commonMove"),
+        },
+        icon("move"),
+      ),
+      h(
+        "button",
+        {
+          type: "button",
+          class: "icon-action",
+          "data-rename-group": group.id,
+          "data-write": "true",
+          title: t("commonRename"),
+          "aria-label": t("commonRename"),
+        },
+        icon("pencil"),
+      ),
+      h(
+        "button",
+        {
+          type: "button",
+          class: "icon-action danger",
           "data-delete-group": group.id,
           "data-write": "true",
+          title: t("commonDelete"),
+          "aria-label": t("commonDelete"),
         },
-        t("commonDelete"),
+        icon("trash"),
       ),
     ),
   );
@@ -473,18 +527,27 @@ function renderPage(page: Page): HTMLLIElement {
       { class: "page-actions" },
       h(
         "button",
-        { type: "button", "data-move-page": page.id, "data-write": "true" },
-        t("commonMove"),
+        {
+          type: "button",
+          class: "icon-action",
+          "data-move-page": page.id,
+          "data-write": "true",
+          title: t("commonMove"),
+          "aria-label": t("commonMove"),
+        },
+        icon("move"),
       ),
       h(
         "button",
         {
           type: "button",
-          class: "danger",
+          class: "icon-action danger",
           "data-delete-page": page.id,
           "data-write": "true",
+          title: t("commonDelete"),
+          "aria-label": t("commonDelete"),
         },
-        t("commonDelete"),
+        icon("trash"),
       ),
     ),
   );

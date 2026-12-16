@@ -172,27 +172,22 @@ button:disabled {
 }
 
 .selection-bar {
-  position: sticky;
-  top: 0;
-  z-index: 20;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  max-width: 1100px;
-  margin: 0 0 10px;
-  padding: 8px 14px;
+  margin: 8px 0 0;
+  padding: 6px 10px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  background: var(--bg);
+  background: var(--surface);
   color: var(--muted);
-  font-size: 0.8125rem;
-  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+  font-size: 0.75rem;
 }
 .selection-bar.has-selection {
-  border-color: var(--accent);
-  background: rgba(37, 99, 235, 0.06);
-  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+  color: var(--fg);
 }
 .selection-bar[hidden] {
   display: none;
@@ -216,7 +211,7 @@ button:disabled {
   margin: 0 auto;
   padding: 0 24px;
   display: grid;
-  grid-template-columns: minmax(190px, 240px) minmax(0, 1fr);
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
 }
 .tree {
   position: sticky;
@@ -235,8 +230,10 @@ button:disabled {
   display: flex;
   align-items: center;
   gap: 2px;
+  height: var(--row-height);
   min-width: 0;
-  padding-left: calc(var(--depth, 0) * 12px);
+  /* Indent stops growing past depth 3 so deep trees keep readable names. */
+  padding-left: calc(min(var(--depth, 0), 3) * 12px);
 }
 .tree-row .tree-item {
   flex: 1;
@@ -260,8 +257,10 @@ button:disabled {
 }
 .tree-item {
   display: flex;
+  flex: 1;
   justify-content: space-between;
   gap: 8px;
+  height: 100%;
   min-width: 0;
   border: 0;
   background: transparent;
@@ -282,7 +281,7 @@ button:disabled {
   color: var(--fg);
 }
 .tree-item.is-active {
-  background: rgba(37, 99, 235, 0.1);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
   color: var(--accent);
   font-weight: 600;
 }
@@ -294,36 +293,46 @@ button:disabled {
   font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
 }
-.tree-new {
-  margin-top: 8px;
-  border-style: dashed;
-  color: var(--muted);
-  background: transparent;
-  text-align: left;
-}
 .trash-item {
-  margin-top: 12px;
+  margin-top: auto;
   border-top: 1px solid var(--border);
   border-radius: 0;
   padding-top: 12px;
 }
-.tree-root-zone {
-  margin-top: 8px;
-  padding: 5px 10px;
-  border: 1px dashed var(--border);
-  border-radius: 6px;
+.side-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: 24px;
+  margin-bottom: 6px;
+  padding-left: 6px;
+}
+.side-title {
   color: var(--muted);
   font-size: 0.6875rem;
-  text-align: center;
-  overflow-wrap: anywhere;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
-body.category-drag .tree-root-zone {
-  border-color: var(--accent);
+.icon-btn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1;
+}
+.icon-btn:hover {
+  border-color: var(--border-strong, var(--border));
+  background: var(--surface);
   color: var(--accent);
-}
-.tree-root-zone.drop-target {
-  outline: 2px dashed var(--accent);
-  outline-offset: -2px;
 }
 .tree-line {
   height: 2px;
@@ -340,15 +349,38 @@ body.category-drag .tree-root-zone {
 #content-body {
   min-width: 0;
 }
+.content-top {
+  position: sticky;
+  top: var(--top-height);
+  z-index: 20;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
 .content-head {
   display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.head-row {
+  display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 10px;
+  align-items: baseline;
+  gap: 4px 10px;
+  min-width: 0;
+}
+.content-title {
+  margin: 0;
+  font-size: 1.0625rem;
+  letter-spacing: -0.01em;
+}
+.content-meta {
+  color: var(--muted);
+  font-size: 0.75rem;
 }
 .crumbs {
-  flex: 1 1 200px;
+  flex: none;
   min-width: 0;
   color: var(--muted);
   font-size: 0.8125rem;
@@ -362,11 +394,15 @@ body.category-drag .tree-root-zone {
   justify-content: flex-end;
 }
 .section-title {
-  margin: 18px 0 8px;
+  margin: 0 0 8px;
   font-size: 0.75rem;
   color: var(--muted);
   font-weight: 600;
   letter-spacing: 0.04em;
+}
+.section + .section,
+#content-body > :not(:first-child) {
+  margin-top: 18px;
 }
 .muted {
   color: var(--muted);
@@ -434,6 +470,7 @@ body.category-drag .tree-root-zone {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 10px;
+  min-height: var(--row-height);
   padding: 8px 12px;
   border-top: 1px solid var(--border);
   cursor: pointer;
@@ -511,10 +548,39 @@ body.category-drag .tree-root-zone {
 .page-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 2px;
   flex: 0 0 auto;
   margin-left: auto;
   justify-content: flex-end;
+}
+.icon-action {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+}
+.icon-action svg {
+  width: 14px;
+  height: 14px;
+}
+.icon-action:hover {
+  border-color: var(--border);
+  background: var(--bg);
+  color: var(--fg);
+}
+.icon-action.danger:hover {
+  border-color: color-mix(in srgb, var(--danger) 45%, var(--border));
+  color: var(--danger);
+}
+.icon-action:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 .empty-row {
   padding: 10px 12px;

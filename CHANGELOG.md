@@ -2,6 +2,19 @@
 
 All notable changes to TabDrawer are documented here.
 
+## [0.6.0] - 2026-12-16
+
+### Changed
+
+- Terminology is now 分类 / 分组 / 链接 (Category / Group / Link). “Tab” is reserved for the browser tab a link comes from; the library itself stores links.
+- New visual system derived from the extension icon (ink `#0E4F49`) plus two supporting hues, applied to both themes and to the settings page.
+- The library page was re-laid out: a 280 px sidebar with 32 px rows and an indent that stops at the fourth level, a `分类 +` header instead of a bottom button, no separate “root drop” row (drop on “All” instead), and a two-level content header that keeps category information above the link selection bar.
+- Group and link row actions are now always-visible icon buttons.
+
+### Fixed
+
+- The sidebar and the content area now share the same first-line baseline.
+
 ## [0.5.4] - 2026-12-16
 
 ### Changed
