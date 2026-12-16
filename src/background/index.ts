@@ -1,11 +1,14 @@
 import {
   DataError,
+  MAX_IMPORT_BYTES,
+  MAX_IMPORT_NODES,
   createCategory,
   createGroup,
   createPage,
   nowMs,
   type Library,
 } from "../core/model";
+import { stampDateTime, stampShort } from "../core/datetime";
 import {
   MoveError,
   deleteCategory,
@@ -23,9 +26,10 @@ import {
 } from "../core/library";
 import { importLibrary } from "../core/export";
 import { importOneTabGroups } from "../core/onetab";
+import { captureSnapshotSafely, listSnapshots, restoreFromSnapshot } from "../platform/backup";
 import { browser } from "../platform/browser";
 import { readSettings, writeSettings } from "../platform/settings";
-import { mutateLibrary, readLibrary } from "../platform/storage";
+import { mutateLibrary, readLibrary, runInQueue, writeLibrary } from "../platform/storage";
 import {
   captureActiveTab,
   captureWindowTabs,
@@ -52,21 +56,7 @@ function fail(error: unknown): Res<never> {
   };
 }
 
-function stamp(at: number): string {
-  const date = new Date(at);
-  const pad = (value: number) => String(value).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(
-    date.getHours(),
-  )}:${pad(date.getMinutes())}`;
-}
-
-function shortStamp(at: number): string {
-  const date = new Date(at);
-  const pad = (value: number) => String(value).padStart(2, "0");
-  return `${date.getMonth() + 1}-${date.getDate()} ${pad(date.getHours())}:${pad(
-    date.getMinutes(),
-  )}`;
-}
+let badgeTimer: ReturnType<typeof setTimeout> | undefined;
 
 async function flashBadge(text: string, title: string, ms = 2000): Promise<void> {
   try {
@@ -76,7 +66,10 @@ async function flashBadge(text: string, title: string, ms = 2000): Promise<void>
   } catch {
     // Badge is visual feedback only.
   }
-  setTimeout(() => {
+  // A second capture inside the clear window must not lose its own timer.
+  if (badgeTimer !== undefined) clearTimeout(badgeTimer);
+  badgeTimer = setTimeout(() => {
+    badgeTimer = undefined;
     void browser.action.setBadgeText({ text: "" });
   }, ms);
 }
@@ -112,7 +105,7 @@ async function captureTabs(scope: CaptureScope = "all"): Promise<CaptureResult> 
     return { captured: 0, skipped: capture.skipped };
   }
 
-  const stampValue = stamp(nowMs());
+  const stampValue = stampDateTime(nowMs());
   const groupName = t("groupCaptureName", [stampValue]);
   const settings = await readSettings();
   applyLanguage(settings);
@@ -139,30 +132,40 @@ async function captureTabs(scope: CaptureScope = "all"): Promise<CaptureResult> 
   return { captured: n, skipped: capture.skipped };
 }
 
-async function createContextMenus(): Promise<void> {
-  await browser.contextMenus.removeAll();
+async function rebuildMenus(): Promise<void> {
+  try {
+    await browser.contextMenus.removeAll();
+  } catch {
+    // Nothing to remove on a fresh profile.
+  }
+
   const settings = await readSettings();
   applyLanguage(settings);
 
-  browser.contextMenus.create({
-    id: "open-library",
-    title: t("contextOpenLibrary"),
-    contexts: ["action"],
-  });
-  if (settings.menuCaptureAll) {
-    browser.contextMenus.create({
-      id: "capture-all",
-      title: t("contextCaptureAll"),
-      contexts: ["action"],
-    });
+  const items: Array<[string, string]> = [["open-library", t("contextOpenLibrary")]];
+  if (settings.menuCaptureAll) items.push(["capture-all", t("contextCaptureAll")]);
+  if (settings.menuCaptureCurrent) items.push(["capture-current", t("contextCaptureCurrent")]);
+
+  for (const [id, title] of items) {
+    try {
+      await browser.contextMenus.create({ id, title, contexts: ["action"] });
+    } catch {
+      // A concurrent rebuild may have created it first; the later rebuild wins.
+    }
   }
-  if (settings.menuCaptureCurrent) {
-    browser.contextMenus.create({
-      id: "capture-current",
-      title: t("contextCaptureCurrent"),
-      contexts: ["action"],
-    });
-  }
+}
+
+let menuQueue: Promise<void> = Promise.resolve();
+
+/**
+ * Serialize menu rebuilds: onInstalled and settings:set can fire close
+ * together, and interleaved removeAll/create rejects on duplicate ids.
+ */
+function createContextMenus(): Promise<void> {
+  // Never let a menu failure reject the caller: the menu is optional, but
+  // settings:set and onInstalled must not fail because of it.
+  menuQueue = menuQueue.then(rebuildMenus, rebuildMenus).catch(() => undefined);
+  return menuQueue;
 }
 
 async function handle(req: Req): Promise<Res<unknown>> {
@@ -186,26 +189,33 @@ async function handle(req: Req): Promise<Res<unknown>> {
       }
 
       case "trash:empty": {
-        const removed = await mutateLibrary((lib) => emptyTrash(lib));
+        const removed = await mutateLibrary((lib) => emptyTrash(lib), {
+          snapshot: "before-empty-trash",
+        });
         return ok({ removed });
       }
 
       case "page:delete":
-        return ok(await mutateLibrary((lib) => deletePage(lib, req.id)));
+        return ok(
+          await mutateLibrary((lib) => deletePage(lib, req.id), { snapshot: "before-delete" }),
+        );
 
       case "pages:delete": {
         const ids = Array.isArray(req.ids) ? req.ids : [];
         let removed = 0;
-        await mutateLibrary((lib) => {
-          for (const id of ids) {
-            try {
-              deletePage(lib, id);
-              removed += 1;
-            } catch {
-              // Skip entries that disappeared since the page rendered.
+        await mutateLibrary(
+          (lib) => {
+            for (const id of ids) {
+              try {
+                deletePage(lib, id);
+                removed += 1;
+              } catch {
+                // Skip entries that disappeared since the page rendered.
+              }
             }
-          }
-        });
+          },
+          { snapshot: "before-delete" },
+        );
         return ok({ removed });
       }
 
@@ -226,10 +236,16 @@ async function handle(req: Req): Promise<Res<unknown>> {
       }
 
       case "group:delete":
-        return ok(await mutateLibrary((lib) => deleteGroup(lib, req.id)));
+        return ok(
+          await mutateLibrary((lib) => deleteGroup(lib, req.id), { snapshot: "before-delete" }),
+        );
 
       case "category:delete":
-        return ok(await mutateLibrary((lib) => deleteCategory(lib, req.id)));
+        return ok(
+          await mutateLibrary((lib) => deleteCategory(lib, req.id), {
+            snapshot: "before-delete",
+          }),
+        );
 
       case "group:restore": {
         const hit = findGroup(await readLibrary(), req.id);
@@ -288,19 +304,53 @@ async function handle(req: Req): Promise<Res<unknown>> {
       }
 
       case "import:json": {
-        const suffix = t("importSuffix", [shortStamp(Date.now())]);
-        const summary = await mutateLibrary((lib) => importLibrary(lib, req.text, nowMs(), suffix));
+        // The UI checks this too, but the message itself is the trust boundary.
+        if (typeof req.text !== "string" || req.text.length > MAX_IMPORT_BYTES) {
+          throw new DataError("E_FILE_TOO_LARGE");
+        }
+        const suffix = t("importSuffix", [stampShort(Date.now())]);
+        const summary = await mutateLibrary(
+          (lib) => importLibrary(lib, req.text, nowMs(), suffix),
+          {
+            snapshot: "before-import",
+          },
+        );
         return ok(summary);
       }
 
       case "import:onetab": {
         if (!Array.isArray(req.groups)) throw new DataError("E_BAD_FILE");
+        if (req.groups.length > MAX_IMPORT_NODES) throw new DataError("E_IMPORT_TOO_DEEP");
         const at = nowMs();
-        const categoryName = t("oneTabCategoryName", [shortStamp(at)]);
-        const summary = await mutateLibrary((lib) =>
-          importOneTabGroups(lib, req.groups, at, categoryName),
+        const categoryName = t("oneTabCategoryName", [stampShort(at)]);
+        const summary = await mutateLibrary(
+          (lib) => importOneTabGroups(lib, req.groups, at, categoryName),
+          { snapshot: "before-import" },
         );
         return ok({ ...summary, skipped: summary.skipped + (req.skipped ?? 0) });
+      }
+
+      case "backup:list":
+        return ok(await listSnapshots());
+
+      case "backup:create": {
+        await runInQueue(async () => {
+          const lib = await readLibrary();
+          await captureSnapshotSafely(lib, "manual");
+        });
+        return ok(await listSnapshots());
+      }
+
+      case "backup:restore": {
+        if (typeof req.id !== "string" || !req.id) throw new DataError("E_BAD_FILE");
+        await runInQueue(async () => {
+          const lib = await readLibrary();
+          // Restoring is itself destructive: keep the pre-restore state too.
+          await captureSnapshotSafely(lib, "before-restore");
+          await restoreFromSnapshot(lib, req.id);
+          await writeLibrary(lib);
+        });
+        return ok(await listSnapshots());
       }
 
       case "settings:get":

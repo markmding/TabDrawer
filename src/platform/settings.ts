@@ -6,6 +6,7 @@ export const DEFAULT_SETTINGS: Settings = {
   captureAsBatch: false,
   language: "auto",
   theme: "system",
+  backupInterval: "daily",
   leftClickAction: "all",
   menuCaptureAll: false,
   menuCaptureCurrent: false,
@@ -28,6 +29,13 @@ export function normalizeSettings(raw: unknown): Settings {
       raw.theme === "light" || raw.theme === "dark" || raw.theme === "system"
         ? raw.theme
         : DEFAULT_SETTINGS.theme,
+    backupInterval:
+      raw.backupInterval === "off" ||
+      raw.backupInterval === "daily" ||
+      raw.backupInterval === "weekly" ||
+      raw.backupInterval === "monthly"
+        ? raw.backupInterval
+        : DEFAULT_SETTINGS.backupInterval,
     leftClickAction: raw.leftClickAction === "current" ? "current" : "all",
     menuCaptureAll: raw.menuCaptureAll === true,
     menuCaptureCurrent: raw.menuCaptureCurrent === true,

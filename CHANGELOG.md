@@ -2,6 +2,68 @@
 
 All notable changes to TabDrawer are documented here.
 
+## [0.5.2] - 2026-12-16
+
+### Changed
+
+- Rewrote the README as a product page for end users: the positioning, the “stashing flattens your structure” problem, what stays local, how to migrate, and a FAQ. Added an English mirror in `README.en.md`, with a language switch at the top of both.
+
+## [0.5.1] - 2026-12-16
+
+### Changed
+
+- Timestamps now read as relative time for the last week (just now / N minutes ago / N hours ago / yesterday / N days ago) and as `YYYY-MM-DD HH:mm` after that; hovering a tab shows the full `YYYY-MM-DD HH:mm:ss`.
+- Backup times on the settings page are absolute `YYYY-MM-DD HH:mm:ss` instead of a day/month label.
+- Import/export menu items are named after what they do — Smart import, Import from clipboard, Export JSON, Export flat JSON — each with a tooltip describing the format it handles.
+
+## [0.5.0] - 2026-12-15
+
+### Changed
+
+- Data no longer stores interface language: the Uncategorized category and unnamed categories/batches keep an empty name in storage and in exports, and are labeled in the current UI language when displayed.
+- `schemaVersion` is now 3. Libraries and export files from v1/v2 migrate automatically on load; only the known default name (“未分类” / “Uncategorized”) is cleared, so custom names are preserved.
+- v3 export files cannot be imported by older builds (they refuse a newer schema with a readable message); v1/v2 files still import.
+
+## [0.4.0] - 2026-12-15
+
+### Added
+
+- Automatic backups: a snapshot is taken before every delete, empty-trash, and import, on a daily/weekly/monthly schedule, and on demand. Up to 5 snapshots (8MB total) are kept; trash is excluded.
+- Restore from a backup replaces the category tree only — the current trash and quarantined records are kept, and the pre-restore state is saved as a backup first.
+- “Import from clipboard”: paste OneTab text, a URL list, or TabDrawer JSON into a dialog and import it through the same pipeline as files, without granting clipboard permission.
+- The import/export button now shows a chevron, and each menu item states which formats it accepts.
+
+### Changed
+
+- Settings gained a Backup section (schedule, last snapshot, snapshot list with restore). Section order is now Appearance, Stashing, Backup, Mouse, Shortcut, About.
+
+### Fixed
+
+- Restoring a trashed item whose id already exists (for example after restoring a backup) now re-keys it instead of creating duplicate ids.
+
+## [0.3.4] - 2026-12-15
+
+### Fixed
+
+- A single damaged record no longer makes the whole library unreadable. Unparsable nodes are kept verbatim in a quarantine area, the rest of the library stays usable, and a notice reports how many records were set aside with a link to export raw data.
+- A stored library whose root category list is not an array is now refused instead of being read as empty and overwritten on the next save.
+- The import size limit (20MB) and node limit are now enforced by the background too, and groups and tabs count toward the node limit instead of only categories.
+- Tabs and batches skipped while parsing an imported file are now included in the import summary's skipped count.
+
+## [0.3.3] - 2026-12-15
+
+### Fixed
+
+- The right-click menu item now reads “Open TabDrawer” instead of “Open tab library”.
+- Importing a file larger than 20MB shows a readable message instead of a raw error key.
+- A failed save now reports “Save failed. Please retry.” instead of a generic error.
+- Export file names use local time and the documented `YYYYMMDD-HHmm` shape.
+- Bulk move and bulk delete follow the on-screen order of the selected tabs instead of the order they were clicked.
+- Search results translate “Uncategorized” for imported libraries whose system category name came from another language.
+- The settings page shows the shortcut settings address as selectable text; the button only attempts to open it, because browsers block extensions from opening those pages.
+- Two stashes within two seconds no longer clear the badge early.
+- Changing settings right after install no longer risks a duplicate context-menu item error.
+
 ## [0.3.2] - 2026-12-11
 
 ### Changed
@@ -21,6 +83,7 @@ All notable changes to TabDrawer are documented here.
 
 - Library and settings top bars now share the same fixed height and control height, so the brand mark no longer shifts vertically when switching pages.
 - Import, export, and flat export are grouped into one “Import / Export” dropdown.
+- Chromium store packages no longer include `background.scripts`, which Edge rejects under MV3.
 
 ## [0.3.0] - 2026-12-11
 

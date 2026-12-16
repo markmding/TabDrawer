@@ -7,18 +7,21 @@ import {
   createCategory,
   newId,
   nowMs,
-  parseCategoryList,
+  parseCategoryTree,
   type Category,
   type Group,
   type Library,
   type Page,
 } from "./model";
+import { stampShort } from "./datetime";
 import { systemCategory } from "./library";
 import { sanitizeFaviconUrl } from "./url";
 
 export interface ExportEnvelope {
   schemaVersion: number;
   categories: Category[];
+  /** Nodes the parser had to skip; counted into the import summary. */
+  invalid: number;
 }
 
 export interface ImportSummary {
@@ -116,22 +119,20 @@ export function parseExport(text: string): ExportEnvelope {
   if (version > SCHEMA_VERSION) throw new DataError("E_SCHEMA_NEWER");
   if (version < 1) throw new DataError("E_BAD_FILE");
 
-  const categories = parseCategoryList(raw.categories, {
+  const report = parseCategoryTree(raw.categories, {
     maxDepth: MAX_IMPORT_DEPTH,
     maxNodes: MAX_IMPORT_NODES,
   });
 
-  return { schemaVersion: version, categories };
+  return {
+    schemaVersion: version,
+    categories: report.categories,
+    invalid: report.quarantine.length,
+  };
 }
 
 function validPage(page: Page): boolean {
   return page.url.trim().length > 0;
-}
-
-function stamp(at: number): string {
-  const date = new Date(at);
-  const pad = (value: number) => String(value).padStart(2, "0");
-  return `${date.getMonth() + 1}-${date.getDate()} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
 function clonePagesForImport(source: Page[], at: number, summary: ImportSummary): Page[] {
@@ -151,7 +152,7 @@ function cloneGroupForImport(group: Group, at: number, summary: ImportSummary): 
   summary.groups += 1;
   return {
     id: newId(),
-    name: group.name || "未命名",
+    name: group.name,
     created_at_ms: at,
     pages: clonePagesForImport(group.pages, at, summary),
   };
@@ -164,12 +165,9 @@ function cloneForImport(
   root: boolean,
   summary: ImportSummary,
 ): Category {
-  const category = createCategory(
-    root ? `${source.name || "未命名"}${suffix}` : source.name || "未命名",
-    {
-      createdAt: at,
-    },
-  );
+  const category = createCategory(root ? `${source.name}${suffix}` : source.name, {
+    createdAt: at,
+  });
   category.is_system = false;
 
   category.categories = source.categories.map((child) =>
@@ -203,9 +201,9 @@ export function importLibrary(
   at = nowMs(),
   suffix?: string,
 ): ImportSummary {
-  const { categories } = parseExport(text);
-  const summary: ImportSummary = { categories: 0, groups: 0, pages: 0, skipped: 0 };
-  const label = suffix?.trim() ? suffix : `（导入 ${stamp(at)}）`;
+  const { categories, invalid } = parseExport(text);
+  const summary: ImportSummary = { categories: 0, groups: 0, pages: 0, skipped: invalid };
+  const label = suffix?.trim() ? suffix : `（导入 ${stampShort(at)}）`;
   const targetSystem = systemCategory(lib);
   const imported: Category[] = [];
 

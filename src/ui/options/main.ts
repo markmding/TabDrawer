@@ -1,9 +1,10 @@
 import "./style.css";
-import { browser } from "../../platform/browser";
+import type { BackupSummary, SnapshotReason } from "../../core/backup";
+import { BACKUP_KEY, browser } from "../../platform/browser";
 import { DEFAULT_SETTINGS } from "../../platform/settings";
 import type { Req, Res, Settings } from "../../shared/messages";
 import { getLanguage, resolveLanguage, setLanguage } from "../../shared/i18n";
-import { errorText, t } from "../shared/i18n";
+import { errorText, formatDateTime, t } from "../shared/i18n";
 import { mountBrand } from "../shared/brand";
 import { applyTheme } from "../shared/theme";
 
@@ -17,11 +18,21 @@ const leftClick = document.querySelector<HTMLSelectElement>("#left-click")!;
 const menuCaptureAll = document.querySelector<HTMLInputElement>("#menu-capture-all")!;
 const menuCaptureCurrent = document.querySelector<HTMLInputElement>("#menu-capture-current")!;
 const shortcutValue = document.querySelector<HTMLElement>("#shortcut-value")!;
+const shortcutPath = document.querySelector<HTMLElement>("#shortcut-path")!;
 const shortcutOpen = document.querySelector<HTMLButtonElement>("#shortcut-open")!;
 const status = document.querySelector<HTMLElement>("#status")!;
 const brand = document.querySelector<HTMLElement>("#brand")!;
 const back = document.querySelector<HTMLAnchorElement>("#back")!;
 const aboutSource = document.querySelector<HTMLAnchorElement>("#about-source")!;
+const backupInterval = document.querySelector<HTMLSelectElement>("#backup-interval")!;
+const backupNow = document.querySelector<HTMLButtonElement>("#backup-now")!;
+const backupLast = document.querySelector<HTMLElement>("#backup-last")!;
+const backupList = document.querySelector<HTMLElement>("#backup-list")!;
+const confirmDialog = document.querySelector<HTMLDialogElement>("#confirm-dialog")!;
+const confirmTitle = document.querySelector<HTMLElement>("#confirm-title")!;
+const confirmText = document.querySelector<HTMLElement>("#confirm-text")!;
+const confirmCancel = document.querySelector<HTMLButtonElement>("#confirm-cancel")!;
+const confirmOk = document.querySelector<HTMLButtonElement>("#confirm-ok")!;
 
 let settings: Settings | null = null;
 let saveQueue: Promise<void> = Promise.resolve();
@@ -45,6 +56,12 @@ function applyStaticText(): void {
   setText("close-hint", t("optionsCloseHint"));
   setText("capture-batch-label", t("optionsCaptureAsBatch"));
   setText("capture-batch-hint", t("optionsCaptureAsBatchHint"));
+  setText("section-backup", t("optionsSectionBackup"));
+  setText("backup-hint", t("optionsBackupHint"));
+  setText("backup-interval-label", t("optionsBackupInterval"));
+  setText("backup-last-label", t("optionsBackupLast"));
+  backupNow.textContent = t("optionsBackupNow");
+  confirmCancel.textContent = t("commonCancel");
   setText("section-appearance", t("optionsSectionAppearance"));
   setText("theme-label", t("optionsTheme"));
   setText("language-label", t("optionsLanguage"));
@@ -58,6 +75,8 @@ function applyStaticText(): void {
   setText("section-shortcut", t("optionsSectionShortcut"));
   setText("shortcut-label", t("optionsShortcut"));
   setText("shortcut-hint", t("optionsShortcutHint"));
+  setText("shortcut-path-hint", t("optionsShortcutPathHint"));
+  shortcutPath.textContent = shortcutSettingsUrl();
   setText("section-about", t("optionsSectionAbout"));
   setText("about-version-label", t("optionsAboutVersion"));
   setText("about-permissions-label", t("optionsAboutPermissions"));
@@ -81,6 +100,10 @@ function applyStaticText(): void {
   language.options[2]!.textContent = t("optionsLanguageEn");
   leftClick.options[0]!.textContent = t("optionsLeftClickAll");
   leftClick.options[1]!.textContent = t("optionsLeftClickCurrent");
+  backupInterval.options[0]!.textContent = t("optionsBackupOff");
+  backupInterval.options[1]!.textContent = t("optionsBackupDaily");
+  backupInterval.options[2]!.textContent = t("optionsBackupWeekly");
+  backupInterval.options[3]!.textContent = t("optionsBackupMonthly");
 }
 
 function fillForm(value: Settings): void {
@@ -88,6 +111,7 @@ function fillForm(value: Settings): void {
   captureAsBatch.checked = value.captureAsBatch;
   theme.value = value.theme;
   language.value = value.language;
+  backupInterval.value = value.backupInterval;
   leftClick.value = value.leftClickAction;
   menuCaptureAll.checked = value.menuCaptureAll;
   menuCaptureCurrent.checked = value.menuCaptureCurrent;
@@ -99,6 +123,7 @@ function readForm(): Settings {
     captureAsBatch: captureAsBatch.checked,
     theme: theme.value as Settings["theme"],
     language: language.value as Settings["language"],
+    backupInterval: backupInterval.value as Settings["backupInterval"],
     leftClickAction: leftClick.value as Settings["leftClickAction"],
     menuCaptureAll: menuCaptureAll.checked,
     menuCaptureCurrent: menuCaptureCurrent.checked,
@@ -148,6 +173,7 @@ for (const control of [
   captureAsBatch,
   theme,
   language,
+  backupInterval,
   leftClick,
   menuCaptureAll,
   menuCaptureCurrent,
@@ -169,9 +195,16 @@ async function loadShortcut(): Promise<void> {
   }
 }
 
+/**
+ * Browsers refuse `tabs.create` for their own privileged pages, so the inline
+ * path is the reliable route and this only tries the shortcut.
+ */
+function shortcutSettingsUrl(): string {
+  return "getBrowserInfo" in browser.runtime ? "about:addons" : "chrome://extensions/shortcuts";
+}
+
 async function openShortcutSettings(): Promise<void> {
-  const isFirefox = "getBrowserInfo" in browser.runtime;
-  const url = isFirefox ? "about:addons" : "chrome://extensions/shortcuts";
+  const url = shortcutSettingsUrl();
   try {
     await browser.tabs.create({ url });
   } catch {
@@ -180,6 +213,141 @@ async function openShortcutSettings(): Promise<void> {
 }
 
 shortcutOpen.addEventListener("click", () => void openShortcutSettings());
+
+const REASON_KEYS: Record<SnapshotReason, string> = {
+  interval: "backupReasonInterval",
+  "before-delete": "backupReasonBeforeDelete",
+  "before-empty-trash": "backupReasonBeforeEmptyTrash",
+  "before-import": "backupReasonBeforeImport",
+  "before-restore": "backupReasonBeforeRestore",
+  manual: "backupReasonManual",
+};
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function backupSummaryText(snapshot: BackupSummary): string {
+  const { categories, groups, pages } = snapshot.counts;
+  const counts = t("optionsBackupCounts", [String(categories), String(groups), String(pages)]);
+  return `${counts} · ${formatBytes(snapshot.bytes)}`;
+}
+
+function renderBackups(list: BackupSummary[]): void {
+  if (list.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "backup-empty";
+    empty.textContent = t("optionsBackupNever");
+    backupList.replaceChildren(empty);
+    backupLast.textContent = t("optionsBackupNever");
+    return;
+  }
+
+  const newest = list[0]!;
+  backupLast.textContent = `${formatDateTime(newest.at_ms)} · ${t(REASON_KEYS[newest.reason])}`;
+
+  backupList.replaceChildren(
+    ...list.map((snapshot) => {
+      const restore = document.createElement("button");
+      restore.type = "button";
+      restore.dataset.restoreBackup = snapshot.id;
+      restore.textContent = t("commonRestore");
+      restore.addEventListener("click", () => askRestore(snapshot));
+
+      const row = document.createElement("div");
+      row.className = "backup-row";
+      const time = document.createElement("span");
+      time.textContent = formatDateTime(snapshot.at_ms);
+      const reason = document.createElement("span");
+      reason.className = "muted";
+      reason.textContent = t(REASON_KEYS[snapshot.reason]);
+      const meta = document.createElement("span");
+      meta.className = "backup-meta";
+      meta.textContent = backupSummaryText(snapshot);
+      row.append(time, reason, meta, restore);
+      return row;
+    }),
+  );
+}
+
+async function loadBackups(): Promise<void> {
+  try {
+    const res = await send<BackupSummary[]>({ type: "backup:list" });
+    if (!res.ok) {
+      showStatus(t("optionsBackupFailed", [errorText(res.code)]), true);
+      return;
+    }
+    renderBackups(res.data);
+  } catch {
+    showStatus(t("optionsBackupFailed", [errorText("E_STORAGE_READ")]), true);
+  }
+}
+
+async function createBackup(): Promise<void> {
+  backupNow.disabled = true;
+  try {
+    const res = await send<BackupSummary[]>({ type: "backup:create" });
+    if (!res.ok) {
+      showStatus(t("optionsBackupFailed", [errorText(res.code)]), true);
+      return;
+    }
+    renderBackups(res.data);
+    showStatus(t("optionsBackupCreated"));
+  } catch {
+    showStatus(t("optionsBackupFailed", [errorText("E_STORAGE_WRITE")]), true);
+  } finally {
+    backupNow.disabled = false;
+  }
+}
+
+let pendingRestore: string | null = null;
+
+function askRestore(snapshot: BackupSummary): void {
+  pendingRestore = snapshot.id;
+  confirmTitle.textContent = t("confirmRestoreBackupTitle");
+  confirmText.textContent = t("confirmRestoreBackupBody", [formatDateTime(snapshot.at_ms)]);
+  confirmDialog.showModal();
+}
+
+async function restoreBackup(id: string): Promise<void> {
+  try {
+    const res = await send<BackupSummary[]>({ type: "backup:restore", id });
+    if (!res.ok) {
+      showStatus(t("optionsBackupFailed", [errorText(res.code)]), true);
+      return;
+    }
+    renderBackups(res.data);
+    showStatus(t("optionsBackupRestored"));
+  } catch {
+    showStatus(t("optionsBackupFailed", [errorText("E_STORAGE_WRITE")]), true);
+  }
+}
+
+backupNow.addEventListener("click", () => void createBackup());
+
+confirmCancel.addEventListener("click", () => {
+  pendingRestore = null;
+  confirmDialog.close();
+});
+
+confirmDialog.addEventListener("close", () => {
+  pendingRestore = null;
+});
+
+confirmOk.addEventListener("click", () => {
+  const id = pendingRestore;
+  pendingRestore = null;
+  confirmDialog.close();
+  if (id) void restoreBackup(id);
+});
+
+// Backups also change from the background (deletes, interval snapshots), so
+// keep the list live instead of showing a stale one.
+browser.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && changes[BACKUP_KEY]) void loadBackups();
+});
 
 async function boot(): Promise<void> {
   const version = browser.runtime.getManifest().version;
@@ -211,6 +379,7 @@ async function boot(): Promise<void> {
   applyStaticText();
   fillForm(settings);
   void loadShortcut();
+  void loadBackups();
 }
 
 void boot();

@@ -68,6 +68,30 @@
           </div>
         </section>
 
+        <section class="settings-card span-2">
+          <h2 id="section-backup"></h2>
+          <div class="card-body">
+            <p class="muted" id="backup-hint"></p>
+            <label class="row">
+              <span><strong id="backup-interval-label"></strong></span>
+              <select id="backup-interval">
+                <option value="off"></option>
+                <option value="daily"></option>
+                <option value="weekly"></option>
+                <option value="monthly"></option>
+              </select>
+            </label>
+            <div class="row">
+              <span>
+                <strong id="backup-last-label"></strong>
+                <span class="muted" id="backup-last"></span>
+              </span>
+              <button type="button" id="backup-now"></button>
+            </div>
+            <div class="backup-list" id="backup-list"></div>
+          </div>
+        </section>
+
         <section class="settings-card">
           <h2 id="section-mouse"></h2>
           <div class="card-body">
@@ -102,6 +126,10 @@
               <span>
                 <strong id="shortcut-label"></strong>
                 <span class="muted" id="shortcut-hint"></span>
+                <span class="shortcut-path-line">
+                  <span class="muted" id="shortcut-path-hint"></span>
+                  <code id="shortcut-path"></code>
+                </span>
               </span>
               <span class="shortcut-value">
                 <kbd id="shortcut-value"></kbd>
@@ -135,6 +163,16 @@
         </section>
       </div>
     </main>
+    <dialog id="confirm-dialog">
+      <div class="dialog-body">
+        <h2 id="confirm-title"></h2>
+        <p id="confirm-text"></p>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" id="confirm-cancel"></button>
+        <button type="button" id="confirm-ok" class="danger"></button>
+      </div>
+    </dialog>
     <script type="module" src="./main.ts"></script>
   </body>
 </html>

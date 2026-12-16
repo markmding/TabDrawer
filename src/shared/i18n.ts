@@ -1,4 +1,5 @@
 import { browser } from "../platform/browser";
+import { formatDateMinute, formatDateTime, relativeBucket } from "../core/datetime";
 import type { LanguageSetting } from "./messages";
 import en from "../_locales/en/messages.json";
 import zhCN from "../_locales/zh_CN/messages.json";
@@ -47,12 +48,26 @@ export function errorText(code: string): string {
   return t(`error${code}`);
 }
 
-export function formatDate(at: number): string {
-  const locale = getLanguage() === "zh_CN" ? "zh-CN" : "en-US";
-  return new Intl.DateTimeFormat(locale, {
-    month: "numeric",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(new Date(at));
+export { formatDateTime };
+
+/**
+ * Relative inside the last week (localized), absolute `YYYY-MM-DD HH:mm` after.
+ * Use `formatDateTime` when full precision (with seconds) is needed.
+ */
+export function formatTimestamp(at: number, now = Date.now()): string {
+  const bucket = relativeBucket(at, now);
+  switch (bucket.kind) {
+    case "just-now":
+      return t("timeJustNow");
+    case "minutes":
+      return t("timeMinutesAgo", [String(bucket.value)]);
+    case "hours":
+      return t("timeHoursAgo", [String(bucket.value)]);
+    case "yesterday":
+      return t("timeYesterday");
+    case "days":
+      return t("timeDaysAgo", [String(bucket.value)]);
+    default:
+      return formatDateMinute(at);
+  }
 }

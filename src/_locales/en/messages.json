@@ -3,7 +3,7 @@
   "extDescription": { "message": "A structured, local-first library for the tabs you set aside." },
   "actionTitle": { "message": "Stash tabs from the current window" },
   "commandOpenLibrary": { "message": "Open tab library" },
-  "contextOpenLibrary": { "message": "Open tab library" },
+  "contextOpenLibrary": { "message": "Open TabDrawer" },
 
   "categoryUncategorized": { "message": "Uncategorized" },
   "commonAll": { "message": "All" },
@@ -12,15 +12,21 @@
   "commonRename": { "message": "Rename" },
   "commonDelete": { "message": "Delete" },
   "commonOpen": { "message": "Open" },
-  "commonImport": { "message": "Import" },
+  "commonImport": { "message": "Smart import" },
+  "commonImportNow": { "message": "Import" },
+  "commonImportPaste": { "message": "Import from clipboard" },
+  "commonImportPasteHint": { "message": "Paste OneTab text, a URL list, or TabDrawer JSON" },
+  "libraryExportHint": { "message": "Full category tree JSON, re-importable" },
   "commonImportExport": { "message": "Import / Export" },
-  "commonExport": { "message": "Export" },
-  "commonExportFlat": { "message": "Flat JSON" },
+  "commonExport": { "message": "Export JSON" },
+  "commonExportFlat": { "message": "Export flat JSON" },
   "commonExportFlatHint": {
-    "message": "Flattens pages with their category path for external tools; not for re-import."
+    "message": "One page per row with its category path, for external tools; not for re-import."
   },
   "commonSettings": { "message": "Settings" },
-  "libraryImportHint": { "message": "Supports TabDrawer JSON, OneTab HTML, or URL lists" },
+  "libraryImportHint": {
+    "message": "Detects TabDrawer JSON, OneTab HTML, or a URL list automatically"
+  },
   "commonPages": { "message": "$1 tabs" },
   "commonSubcategories": { "message": "$1 subcategories" },
   "commonEmptyGroup": { "message": "Empty batch" },
@@ -49,6 +55,12 @@
   "moveDialogTitle": { "message": "Move “$1”" },
   "moveDialogTarget": { "message": "Destination" },
   "moveDialogConfirm": { "message": "Move" },
+  "pasteDialogTitle": { "message": "Import from clipboard" },
+  "pasteDialogHint": {
+    "message": "Accepts OneTab text (URL | title), a plain URL list, or TabDrawer JSON."
+  },
+  "pasteDialogLabel": { "message": "Content to import" },
+  "pasteDialogPlaceholder": { "message": "Paste here…" },
 
   "libraryTitle": { "message": "TabDrawer · Library" },
   "libraryStash": { "message": "Stash this window" },
@@ -70,6 +82,9 @@
   "libraryCategoryMetaSubs": { "message": "$1 tabs · $2 subcategories" },
   "libraryCaptured": { "message": "Stashed $1 tabs." },
   "libraryReadonly": { "message": "Failed to read data ($1). Read-only mode." },
+  "libraryQuarantine": {
+    "message": "$1 records could not be parsed. They are kept locally as-is and not shown in the list; export raw data to inspect them."
+  },
   "libraryActionFailed": { "message": "Action failed: $1" },
   "libraryImportDone": { "message": "Import complete." },
   "libraryImportFailed": { "message": "Import failed: $1" },
@@ -82,6 +97,11 @@
   "libraryTrashKindPage": { "message": "Tab" },
   "libraryTrashKindGroup": { "message": "Batch" },
   "libraryTrashKindCategory": { "message": "Category" },
+  "timeJustNow": { "message": "Just now" },
+  "timeMinutesAgo": { "message": "$1 min ago" },
+  "timeHoursAgo": { "message": "$1 h ago" },
+  "timeYesterday": { "message": "Yesterday" },
+  "timeDaysAgo": { "message": "$1 days ago" },
 
   "promptCategoryName": { "message": "New category name" },
   "promptSubcategoryName": { "message": "New subcategory name" },
@@ -147,6 +167,7 @@
   "optionsShortcutHint": {
     "message": "Shortcuts are managed by the browser; extensions cannot change them at runtime."
   },
+  "optionsShortcutPathHint": { "message": "Or open it manually:" },
   "optionsOpenShortcutSettings": { "message": "Open browser shortcut settings" },
   "optionsOpenShortcutsFailed": { "message": "Could not open it. Visit: $1" },
   "optionsSaved": { "message": "Saved" },
@@ -173,12 +194,40 @@
   "badgeNoTabs": { "message": "No tabs to stash" },
   "badgeFailed": { "message": "Stash failed; tabs were not closed" },
 
+  "optionsSectionBackup": { "message": "Backup" },
+  "optionsBackupHint": {
+    "message": "Up to 5 snapshots, trash excluded. A failed backup never blocks the operation in progress."
+  },
+  "optionsBackupInterval": { "message": "Automatic backup interval" },
+  "optionsBackupOff": { "message": "Off" },
+  "optionsBackupDaily": { "message": "Daily" },
+  "optionsBackupWeekly": { "message": "Weekly" },
+  "optionsBackupMonthly": { "message": "Monthly" },
+  "optionsBackupLast": { "message": "Last backup" },
+  "optionsBackupNever": { "message": "No backups yet" },
+  "optionsBackupNow": { "message": "Back up now" },
+  "optionsBackupCreated": { "message": "Backup created" },
+  "optionsBackupRestored": { "message": "Backup restored" },
+  "optionsBackupFailed": { "message": "Backup failed: $1" },
+  "optionsBackupCounts": { "message": "$1 categories / $2 batches / $3 tabs" },
+  "backupReasonInterval": { "message": "Scheduled" },
+  "backupReasonBeforeDelete": { "message": "Before delete" },
+  "backupReasonBeforeEmptyTrash": { "message": "Before emptying trash" },
+  "backupReasonBeforeImport": { "message": "Before import" },
+  "backupReasonBeforeRestore": { "message": "Before restore" },
+  "backupReasonManual": { "message": "Manual" },
+  "confirmRestoreBackupTitle": { "message": "Restore backup?" },
+  "confirmRestoreBackupBody": {
+    "message": "The category tree will be replaced with the backup from $1. Trash is kept, and the current state is saved as a backup first."
+  },
+
   "errorE_STORAGE_READ": { "message": "Failed to read data. Read-only mode." },
   "errorE_STORAGE_WRITE": { "message": "Save failed. Please retry." },
   "errorE_SCHEMA_NEWER": {
     "message": "This file comes from a newer version. Update the extension first."
   },
   "errorE_BAD_FILE": { "message": "This file cannot be parsed." },
+  "errorE_FILE_TOO_LARGE": { "message": "The file is larger than the 20MB limit." },
   "errorE_IMPORT_EMPTY": { "message": "No tabs found in this file." },
   "errorE_IMPORT_TOO_DEEP": { "message": "The file is too deep or too large to import." },
   "errorE_MOVE_INVALID": { "message": "That move is not allowed." },

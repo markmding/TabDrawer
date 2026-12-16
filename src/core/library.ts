@@ -1,7 +1,8 @@
 import {
   DataError,
-  SYSTEM_CATEGORY_NAME,
   TRASH_RETENTION_MS,
+  cloneCategoryDeep,
+  clonePage,
   createCategory,
   newId,
   nowMs,
@@ -130,7 +131,7 @@ export function totalPages(lib: Library): number {
 export function systemCategory(lib: Library): Category {
   const existing = lib.categories.find((category) => category.is_system);
   if (existing) return existing;
-  const created = createCategory(SYSTEM_CATEGORY_NAME, { is_system: true });
+  const created = createCategory("", { is_system: true });
   lib.categories.unshift(created);
   return created;
 }
@@ -306,8 +307,11 @@ export function restoreTrashEntry(lib: Library, entryId: string): TrashEntry {
   if (index < 0) throw new DataError("E_TARGET_GONE");
   const entry = lib.trash[index]!;
 
+  // A backup restore can bring the same id back while it still sits in the
+  // trash; re-key on collision so the tree never holds duplicate ids.
   if (entry.kind === "page") {
-    const page = entry.item as Page;
+    const stored = entry.item as Page;
+    const page = findPage(lib, stored.id) ? clonePage(stored) : stored;
     const group = entry.origin.groupId ? findGroup(lib, entry.origin.groupId) : null;
     if (group) {
       group.group.pages.push(page);
@@ -316,11 +320,20 @@ export function restoreTrashEntry(lib: Library, entryId: string): TrashEntry {
       category.pages.push(page);
     }
   } else if (entry.kind === "group") {
-    const group = entry.item as Group;
+    const stored = entry.item as Group;
+    const group = findGroup(lib, stored.id)
+      ? {
+          id: newId(),
+          name: stored.name,
+          created_at_ms: stored.created_at_ms,
+          pages: stored.pages.map((page) => clonePage(page)),
+        }
+      : stored;
     const category = resolveCategory(lib, entry.origin.categoryIds) ?? systemCategory(lib);
     category.groups.push(group);
   } else {
-    const category = entry.item as Category;
+    const stored = entry.item as Category;
+    const category = findCategory(lib, stored.id) ? cloneCategoryDeep(stored) : stored;
     category.is_system = false;
     const parent = resolveCategory(lib, entry.origin.categoryIds);
     if (parent) parent.categories.push(category);

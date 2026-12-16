@@ -1,3 +1,4 @@
+import type { BackupInterval, BackupSummary } from "../core/backup";
 import type { Library, TrashEntry } from "../core/model";
 import type { OneTabGroup } from "../core/onetab";
 
@@ -10,6 +11,7 @@ export interface Settings {
   captureAsBatch: boolean;
   language: LanguageSetting;
   theme: ThemeSetting;
+  backupInterval: BackupInterval;
   leftClickAction: CaptureScope;
   menuCaptureAll: boolean;
   menuCaptureCurrent: boolean;
@@ -49,6 +51,9 @@ export type Req =
     }
   | { type: "import:json"; text: string }
   | { type: "import:onetab"; groups: OneTabGroup[]; skipped?: number }
+  | { type: "backup:list" }
+  | { type: "backup:create" }
+  | { type: "backup:restore"; id: string }
   | { type: "settings:get" }
   | { type: "settings:set"; settings: Settings };
 
@@ -61,3 +66,4 @@ export interface CaptureResult {
 
 export type LibraryPayload = Library;
 export type TrashPayload = TrashEntry[];
+export type BackupPayload = BackupSummary[];

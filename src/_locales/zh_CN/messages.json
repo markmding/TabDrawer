@@ -3,7 +3,7 @@
   "extDescription": { "message": "把标签页收进有结构的本地链接库" },
   "actionTitle": { "message": "收纳当前窗口的标签页" },
   "commandOpenLibrary": { "message": "打开标签库" },
-  "contextOpenLibrary": { "message": "打开标签库" },
+  "contextOpenLibrary": { "message": "打开 TabDrawer" },
 
   "categoryUncategorized": { "message": "未分类" },
   "commonAll": { "message": "全部" },
@@ -12,15 +12,19 @@
   "commonRename": { "message": "重命名" },
   "commonDelete": { "message": "删除" },
   "commonOpen": { "message": "打开" },
-  "commonImport": { "message": "导入" },
+  "commonImport": { "message": "智能导入" },
+  "commonImportNow": { "message": "导入" },
+  "commonImportPaste": { "message": "从剪贴板导入" },
+  "commonImportPasteHint": { "message": "粘贴 OneTab 导出的文本、URL 列表或 TabDrawer JSON" },
+  "libraryExportHint": { "message": "完整分类树 JSON，可再次导入" },
   "commonImportExport": { "message": "导入导出" },
-  "commonExport": { "message": "导出" },
-  "commonExportFlat": { "message": "扁平导出" },
+  "commonExport": { "message": "导出 JSON" },
+  "commonExportFlat": { "message": "导出扁平 JSON" },
   "commonExportFlatHint": {
-    "message": "按分类路径展开为页列表，供外部工具使用，不用于回导。"
+    "message": "每个标签页一行（含分类路径），供外部工具使用，不能回导。"
   },
   "commonSettings": { "message": "设置" },
-  "libraryImportHint": { "message": "支持 TabDrawer JSON、OneTab HTML 或 URL 列表" },
+  "libraryImportHint": { "message": "自动识别 TabDrawer JSON、OneTab HTML 或 URL 列表" },
   "commonPages": { "message": "$1 个标签页" },
   "commonSubcategories": { "message": "$1 个子分类" },
   "commonEmptyGroup": { "message": "空批次" },
@@ -49,6 +53,12 @@
   "moveDialogTitle": { "message": "移动「$1」" },
   "moveDialogTarget": { "message": "目标位置" },
   "moveDialogConfirm": { "message": "移动" },
+  "pasteDialogTitle": { "message": "从剪贴板导入" },
+  "pasteDialogHint": {
+    "message": "支持 OneTab 导出的文本（URL | 标题）、纯 URL 列表，或 TabDrawer JSON。"
+  },
+  "pasteDialogLabel": { "message": "粘贴内容" },
+  "pasteDialogPlaceholder": { "message": "在此粘贴…" },
 
   "libraryTitle": { "message": "TabDrawer · 标签库" },
   "libraryStash": { "message": "收纳当前窗口" },
@@ -68,6 +78,9 @@
   "libraryCategoryMetaSubs": { "message": "$1 个标签页 · $2 个子分类" },
   "libraryCaptured": { "message": "已收纳 $1 个标签页。" },
   "libraryReadonly": { "message": "数据读取失败（$1），已进入只读模式。" },
+  "libraryQuarantine": {
+    "message": "有 $1 条记录无法解析，已原样保留在本地，未显示在列表中。可先导出原始数据备查。"
+  },
   "libraryActionFailed": { "message": "操作失败：$1" },
   "libraryImportDone": { "message": "导入完成。" },
   "libraryImportFailed": { "message": "导入失败：$1" },
@@ -80,6 +93,11 @@
   "libraryTrashKindPage": { "message": "页" },
   "libraryTrashKindGroup": { "message": "批次" },
   "libraryTrashKindCategory": { "message": "分类" },
+  "timeJustNow": { "message": "刚刚" },
+  "timeMinutesAgo": { "message": "$1 分钟前" },
+  "timeHoursAgo": { "message": "$1 小时前" },
+  "timeYesterday": { "message": "昨天" },
+  "timeDaysAgo": { "message": "$1 天前" },
 
   "promptCategoryName": { "message": "新建分类名称" },
   "promptSubcategoryName": { "message": "新建子分类名称" },
@@ -139,6 +157,7 @@
   "optionsShortcut": { "message": "打开标签库" },
   "optionsShortcutUnknown": { "message": "未设置" },
   "optionsShortcutHint": { "message": "快捷键由浏览器管理，扩展不能运行时改键。" },
+  "optionsShortcutPathHint": { "message": "也可手动打开：" },
   "optionsOpenShortcutSettings": { "message": "打开浏览器快捷键设置" },
   "optionsOpenShortcutsFailed": { "message": "无法自动打开，请手动访问：$1" },
   "optionsSaved": { "message": "已保存" },
@@ -163,10 +182,38 @@
   "badgeNoTabs": { "message": "没有可收纳的标签页" },
   "badgeFailed": { "message": "收纳失败，标签未关闭" },
 
+  "optionsSectionBackup": { "message": "备份" },
+  "optionsBackupHint": {
+    "message": "最多保留 5 份，不含回收站；备份失败不会影响正在进行的操作。"
+  },
+  "optionsBackupInterval": { "message": "自动备份间隔" },
+  "optionsBackupOff": { "message": "关闭" },
+  "optionsBackupDaily": { "message": "每天" },
+  "optionsBackupWeekly": { "message": "每周" },
+  "optionsBackupMonthly": { "message": "每月" },
+  "optionsBackupLast": { "message": "最近备份" },
+  "optionsBackupNever": { "message": "还没有备份" },
+  "optionsBackupNow": { "message": "立即备份" },
+  "optionsBackupCreated": { "message": "已创建备份" },
+  "optionsBackupRestored": { "message": "已恢复备份" },
+  "optionsBackupFailed": { "message": "备份操作失败：$1" },
+  "optionsBackupCounts": { "message": "$1 分类 / $2 批次 / $3 标签页" },
+  "backupReasonInterval": { "message": "定时" },
+  "backupReasonBeforeDelete": { "message": "删除前" },
+  "backupReasonBeforeEmptyTrash": { "message": "清空前" },
+  "backupReasonBeforeImport": { "message": "导入前" },
+  "backupReasonBeforeRestore": { "message": "恢复前" },
+  "backupReasonManual": { "message": "手动" },
+  "confirmRestoreBackupTitle": { "message": "恢复备份？" },
+  "confirmRestoreBackupBody": {
+    "message": "将把分类树替换为 $1 的备份；回收站保留，当前状态也会先保存为一份备份。"
+  },
+
   "errorE_STORAGE_READ": { "message": "数据读取失败，已进入只读模式。" },
   "errorE_STORAGE_WRITE": { "message": "保存失败，请重试。" },
   "errorE_SCHEMA_NEWER": { "message": "文件来自更高版本，请升级扩展后再导入。" },
   "errorE_BAD_FILE": { "message": "文件无法解析。" },
+  "errorE_FILE_TOO_LARGE": { "message": "文件超过大小上限（20MB）。" },
   "errorE_IMPORT_EMPTY": { "message": "文件中没有可导入的标签页。" },
   "errorE_IMPORT_TOO_DEEP": { "message": "文件层级过深或节点过多，无法导入。" },
   "errorE_MOVE_INVALID": { "message": "不能移动到该位置。" },

@@ -1,8 +1,14 @@
 import type { Category, Page } from "./model";
 
+export interface SearchPathNode {
+  name: string;
+  is_system: boolean;
+}
+
 export interface SearchHit {
   page: Page;
-  categoryPath: string[];
+  /** Ancestor chain with node identity, so callers can localize system names. */
+  categoryPath: SearchPathNode[];
   groupName?: string;
 }
 
@@ -15,20 +21,20 @@ export function searchPages(
   if (!needle) return [];
 
   const hits: SearchHit[] = [];
-  const walk = (list: Category[], names: string[]): void => {
+  const walk = (list: Category[], path: SearchPathNode[]): void => {
     for (const category of list) {
-      const path = [...names, category.name];
+      const nextPath = [...path, { name: category.name, is_system: category.is_system }];
       for (const page of category.pages) {
-        if (matches(page, needle)) hits.push({ page, categoryPath: path });
+        if (matches(page, needle)) hits.push({ page, categoryPath: nextPath });
       }
       for (const group of category.groups) {
         for (const page of group.pages) {
           if (matches(page, needle)) {
-            hits.push({ page, categoryPath: path, groupName: group.name });
+            hits.push({ page, categoryPath: nextPath, groupName: group.name });
           }
         }
       }
-      walk(category.categories, path);
+      walk(category.categories, nextPath);
     }
   };
 

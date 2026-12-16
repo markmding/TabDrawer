@@ -1,54 +1,116 @@
 # TabDrawer
 
-A local-first, structured tab library for Chrome and Firefox.
+简体中文 · [English](README.en.md)
 
-TabDrawer keeps the tabs you set aside in a searchable, movable, exportable tree instead of a flat list.
+**一个不联网的标签库。链接存在你本机，导出的就是一份可读的 JSON。**
 
-## Features
+同类"收纳"工具把一堆标签压成一张扁平列表，标题和分组说没就没。TabDrawer 保留你的分类与批次——收起来之后仍然找得回、分得清、带得走。
 
-- Stash the current window or just the current tab.
-- Nested categories, source batches, and pages filed directly under categories.
-- Expand categories and batches in place to reach deep tabs without navigating level by level.
-- Drag to move/reorder, search, multi-select, and bulk move/delete.
-- 30-day trash with restore.
-- Lossless JSON export/import, per-category export, and flat JSON export.
-- OneTab HTML and `URL | title` text import.
-- Chinese/English UI, theme and mouse settings.
-- One source for Chrome and Firefox Manifest V3.
+`不联网` · `不注册` · `无账号` · `数据在本机` · `随时导出 JSON`
 
-## Build
+## 为什么做
 
-Requires Node.js >= 22.12.
+1. **收纳即失忆**：收进去就只剩一串链接，标签一多就再也找不回来。
+2. **分组即蒸发**：导出时分类名、组名全丢，换个工具等于从头整理一遍。
+3. **同步不可信**：账号、云端、服务下线、隐私条款变更——都不是你能控制的事。
+
+于是有了 TabDrawer：**把"收起标签"这件事，做成一个你自己保管的本地链接库。**
+
+## 它是什么
+
+一个建立在浏览器本地存储里的链接库，三层结构，一眼看懂：
+
+| 层 | 回答的问题 | 例子 |
+|---|---|---|
+| **分类** | 这属于哪个主题 | 工作、工作 / 前端 |
+| **批次** | 这批链接什么时候、从哪来 | 收纳 2026-12-16 13:00 |
+| **标签页** | 具体是哪个链接 | 一篇 MDN 文档 |
+
+- 分类可以无限嵌套；批次挂在分类下；标签页挂在批次或分类下。
+- **分类管主题，批次管来源**——两者分开，收纳之后不用重新洗牌。
+
+## 核心能力
+
+- **收纳不丢结构**：点一下图标，当前窗口未固定的标签全部收进「未分类」；不需要先建分类，事后再归类。
+- **批次保留来源**：可以按批次收纳，每次生成一个带时间的批次，清楚知道"这批链接是哪来的"。
+- **导出不丢名字**：整库或单个分类导出为 JSON，分类名、批次名、标题、URL、收纳时间一个不少，可原样回导。
+- **自动备份**：删除、清空回收站、导入之前各留一份快照；也能按天 / 周 / 月自动备份，最多保留 5 份，随时恢复。
+- **隐私是默认值**：不联网、不注册、不注入页面、不读网页内容；全部权限只有 4 项。
+- **找得到、改得动**：全局搜索标注完整分类路径；标签页支持多选，批量移动或删除。
+
+## 数据与隐私
+
+**你的数据只做两件事：存在本机、被你导出。**
+
+| 权限 | 用途 |
+|---|---|
+| `tabs` | 读取标签页的标题 / URL / 图标，用来保存与恢复；关闭已收纳的标签。 |
+| `storage` | 在本机保存链接库与设置。 |
+| `unlimitedStorage` | 让较大的链接库也能存得下。 |
+| `contextMenus` | 提供"打开标签库 / 收纳标签"的右键菜单项。 |
+
+- **没有主机权限**，不会访问任何网站内容；**没有网络请求**，不连服务器、不做统计。
+- 数据保存在扩展的本地存储里，卸载或清除扩展数据前请先导出——这是唯一的"外部依赖"。
+- **导出格式就是承诺**：带 `schemaVersion` 与导出时间的 JSON，包含所有分类名、批次名、标题与 URL；旧版本文件仍可导入。
+- 删除先进回收站（保留 30 天）；「清空回收站」才是永久删除。
+
+## 适合谁
+
+- 一次开几十个标签、又舍不得直接关掉的人。
+- 想把资料按主题沉淀下来，但不想交给某个云服务的人。
+- 需要"换工具时能把数据带走"的人：导出 JSON，随时迁移。
+
+**不适合**：想要自动跨设备同步、想要云端协作、想要阅读器式体验的人——这些我们刻意不做，因为它会把你重新绑回一个账号体系。
+
+## 快速开始
+
+1. **收纳**：点击工具栏图标，当前窗口未固定的标签会收进「未分类」。
+2. **整理**：打开标签库（右键菜单或快捷键），新建分类、拖动归类、搜索、多选。
+3. **留底**：在库页「导入 / 导出」里导出 JSON，保存到你自己的地方；设置页可以调整备份间隔。
+
+## 迁移与导入
+
+- **从别的工具搬过来**：支持导入 OneTab 导出的 HTML，以及 `URL | 标题` 形式的纯文本列表；也可以在库页直接粘贴文本导入。
+- **搬去别的工具**：导出的 JSON 是完整结构；如果对方只需要"一页一行"的数据，用「导出扁平 JSON」（含分类路径，供外部工具使用，不能回导）。
+- 导入不会覆盖原库，只会新增分类，并在名称后带上导入时间。
+
+## 常见问题
+
+**会上传我的数据吗？**
+不会。扩展没有网络请求、没有账号、没有统计，权限里也没有任何主机权限。
+
+**换电脑怎么办？**
+导出 JSON，在新设备导入。我们不提供自动跨设备同步——这是刻意的取舍，让数据始终经过你的手。
+
+**和浏览器收藏夹、OneTab 这类工具有什么不同？**
+收藏夹偏长期书签，且通常和账号/同步绑在一起；同类收纳工具则把标签压成一张扁平列表。TabDrawer 的重点是**收纳之后仍然保留分类结构**：分类可嵌套、批次记录来源，导出时名字不丢。
+
+**数据格式是什么？能回导吗？**
+JSON，带 `schemaVersion` 与导出时间。旧版本文件可导入；更新版本的文件在旧扩展里会被拒绝并提示升级，不会读错。
+
+**会自动备份吗？**
+会。删除、清空回收站、导入之前自动留快照；也可以设成每天 / 每周 / 每月自动备份，最多 5 份。
+
+**能换主题和语言吗？**
+能。跟随系统 / 浅色 / 深色，中文与英文界面。
+
+## 反馈
+
+- 问题与建议：<https://github.com/markmding/TabDrawer/issues>
+- 如果它帮你省下了找标签的时间，欢迎在扩展商店留个评价——这对独立开发的项目很重要。
+
+## 开发
 
 ```bash
-npm ci
-npm run build
+npm install
+npm run build      # 产出 dist/
+npm run verify     # 版本、类型、lint、格式、单测、构建、扩展校验、端到端测试
 ```
 
-The extension is written to `dist/`.
+源码仅使用原生 DOM 与 TypeScript，浏览器差异收敛在一层平台适配里；同一份构建产物供多种主流浏览器加载。
 
-### Chrome / Edge
+## 许可
 
-1. Open `chrome://extensions`.
-2. Enable developer mode.
-3. Choose “Load unpacked” and select `dist/`.
+ISC，见 `LICENSE`。当前版本 `0.5.2`。
 
-### Firefox
-
-1. Open `about:debugging#/runtime/this-firefox`.
-2. Choose “Load Temporary Add-on”.
-3. Select `dist/manifest.json`.
-
-Chrome reads `background.service_worker`; Firefox reads `background.scripts`. The same `dist/` works in both. Firefox minimum is 140 (desktop) / 142 (Android).
-
-## Privacy
-
-No host permissions, no page content, no uploads, no account, no cloud sync. See [PRIVACY.md](PRIVACY.md).
-
-## License
-
-ISC. See [LICENSE](LICENSE).
-
-## Version
-
-0.3.2
+<sub>本目录为开发仓，保留设计、测试与 CI 资料；公开发布仓只包含可构建源码，两边 README 不同步是预期行为。</sub>

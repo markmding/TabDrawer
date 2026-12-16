@@ -1,8 +1,20 @@
+import type { SnapshotReason } from "../core/backup";
 import { DataError, createLibrary, parseLibrary, type Library } from "../core/model";
 import { purgeTrash } from "../core/library";
+import { captureSnapshotSafely, maybeIntervalSnapshot } from "./backup";
 import { browser, STORAGE_KEY } from "./browser";
 
 let queue: Promise<unknown> = Promise.resolve();
+
+/** Runs a task after every previously queued read-modify-write completes. */
+export function runInQueue<T>(task: () => Promise<T>): Promise<T> {
+  const run = queue.then(task);
+  queue = run.then(
+    () => undefined,
+    () => undefined,
+  );
+  return run;
+}
 
 export async function readLibrary(): Promise<Library> {
   const stored = await browser.storage.local.get(STORAGE_KEY);
@@ -18,20 +30,31 @@ export async function readLibrary(): Promise<Library> {
 }
 
 export async function writeLibrary(lib: Library): Promise<void> {
-  await browser.storage.local.set({ [STORAGE_KEY]: lib });
+  try {
+    await browser.storage.local.set({ [STORAGE_KEY]: lib });
+  } catch {
+    // Map to a stable code so pages show a localized "save failed" message
+    // instead of the generic E_UNKNOWN fallback.
+    throw new DataError("E_STORAGE_WRITE");
+  }
 }
 
-export function mutateLibrary<T>(fn: (lib: Library) => T | Promise<T>): Promise<T> {
-  const task = queue.then(async () => {
+export interface MutateOptions {
+  /** Snapshot recorded before this mutation; leave empty for interval checks. */
+  snapshot?: SnapshotReason;
+}
+
+export function mutateLibrary<T>(
+  fn: (lib: Library) => T | Promise<T>,
+  options: MutateOptions = {},
+): Promise<T> {
+  return runInQueue(async () => {
     const lib = await readLibrary();
     purgeTrash(lib);
+    if (options.snapshot) await captureSnapshotSafely(lib, options.snapshot);
+    else await maybeIntervalSnapshot(lib);
     const result = await fn(lib);
     await writeLibrary(lib);
     return result;
   });
-  queue = task.then(
-    () => undefined,
-    () => undefined,
-  );
-  return task;
 }
