@@ -103,14 +103,17 @@ JSON，带 `schemaVersion` 与导出时间。旧版本文件可导入；更新�
 
 ```bash
 npm install
-npm run build      # 产出 dist/
-npm run verify     # 版本、类型、lint、格式、单测、构建、扩展校验、端到端测试
+npm run build      # 产出 dist/，可直接作为"加载已解压的扩展程序"
+npm run typecheck  # TypeScript 类型检查
+npm run lint:ff    # 扩展清单与 API 校验（需先 build）
 ```
 
 源码仅使用原生 DOM 与 TypeScript，浏览器差异收敛在一层平台适配里；同一份构建产物供多种主流浏览器加载。
 
+完整的质量闸门（格式、单元测试、端到端测试）在开发仓执行。
+
 ## 许可
 
-ISC，见 `LICENSE`。当前版本 `0.5.2`。
+ISC，见 `LICENSE`。当前版本 `0.5.3`。
 
 <sub>本目录为开发仓，保留设计、测试与 CI 资料；公开发布仓只包含可构建源码，两边 README 不同步是预期行为。</sub>

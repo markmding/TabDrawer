@@ -103,14 +103,17 @@ Yes — system / light / dark, and a Chinese or English interface.
 
 ```bash
 npm install
-npm run build      # produces dist/
-npm run verify     # version, types, lint, format, unit tests, build, extension lint, E2E
+npm run build      # produces dist/, loadable as an unpacked extension
+npm run typecheck  # TypeScript only
+npm run lint:ff    # extension manifest and API checks (run after build)
 ```
 
 The source uses plain DOM and TypeScript; browser differences are confined to one platform layer, and a single build serves multiple mainstream browsers.
 
+The full quality gate (formatting, unit tests, end-to-end tests) runs in the development repository.
+
 ## License
 
-ISC — see `LICENSE`. Current version `0.5.2`.
+ISC — see `LICENSE`. Current version `0.5.3`.
 
 <sub>This directory is the development repository: it keeps design notes, tests and CI. The public repository ships only buildable source, so the two READMEs are intentionally out of sync.</sub>

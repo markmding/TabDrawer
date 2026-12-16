@@ -2,6 +2,13 @@
 
 All notable changes to TabDrawer are documented here.
 
+## [0.5.3] - 2026-12-16
+
+### Fixed
+
+- The Firefox package no longer ships `background.service_worker`, which Firefox ignores and its validator reports as a warning. Each store now gets a manifest with only the background keys it supports: Chromium packages keep `service_worker` and drop `scripts`, the Firefox package keeps `scripts` and drops `service_worker`.
+- The Firefox lint gate now checks the packaged manifest shape instead of the dual-key development build, so an unsupported key can no longer hide behind an “expected” warning.
+
 ## [0.5.2] - 2026-12-16
 
 ### Changed
