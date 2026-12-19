@@ -1,10 +1,17 @@
 import { findCategory } from "../../core/library";
+import { t } from "../shared/i18n";
 import { h } from "./dom";
-import { collectDescendantIds } from "./render";
+import { collectDescendantIds, renderContent } from "./render";
+import { clearSelection, selectionInViewOrder } from "./selection";
 import { state } from "./state";
 import { run } from "./sync";
 
-let dragPayload: { kind: "page" | "group" | "category"; id: string } | null = null;
+type DragPayload =
+  | { kind: "link"; ids: string[] }
+  | { kind: "stash"; id: string }
+  | { kind: "category"; id: string };
+
+let dragPayload: DragPayload | null = null;
 let dropLine: HTMLElement | null = null;
 let categoryBlocked = new Set<string>();
 
@@ -27,6 +34,7 @@ function clearDragUI(): void {
     element.classList.remove("drop-target");
   });
   document.body.classList.remove("category-drag");
+  document.body.classList.remove("is-dragging");
 }
 
 function highlight(element: HTMLElement): void {
@@ -60,6 +68,13 @@ function setDropLine(list: HTMLElement, index: number, tag: "li" | "div", select
   dropLine = line;
 }
 
+function showGhost(event: DragEvent, count: number): void {
+  const ghost = h("div", { class: "drag-ghost" }, t("dragMoveLinks", [String(count)]));
+  document.body.append(ghost);
+  event.dataTransfer?.setDragImage(ghost, 12, 12);
+  window.setTimeout(() => ghost.remove(), 0);
+}
+
 document.addEventListener("dragstart", (event) => {
   if (state.readonly) {
     event.preventDefault();
@@ -77,13 +92,17 @@ document.addEventListener("dragstart", (event) => {
     return;
   }
 
-  const pageRow = target.closest<HTMLElement>("[data-drag-page]");
-  const groupHeader = target.closest<HTMLElement>("[data-drag-group]");
+  const pageRow = target.closest<HTMLElement>("[data-drag-link]");
+  const stashHeader = target.closest<HTMLElement>("[data-drag-stash]");
 
-  if (pageRow?.dataset.dragPage) {
-    dragPayload = { kind: "page", id: pageRow.dataset.dragPage };
-  } else if (groupHeader?.dataset.dragGroup) {
-    dragPayload = { kind: "group", id: groupHeader.dataset.dragGroup };
+  if (pageRow?.dataset.dragLink) {
+    const id = pageRow.dataset.dragLink;
+    const ids =
+      state.selectedLinks.has(id) && state.selectedLinks.size > 1 ? selectionInViewOrder() : [id];
+    dragPayload = { kind: "link", ids };
+    showGhost(event, ids.length);
+  } else if (stashHeader?.dataset.dragStash) {
+    dragPayload = { kind: "stash", id: stashHeader.dataset.dragStash };
   } else if (categoryItem?.dataset.dragCategory) {
     const id = categoryItem.dataset.dragCategory;
     dragPayload = { kind: "category", id };
@@ -99,6 +118,7 @@ document.addEventListener("dragstart", (event) => {
   }
 
   event.dataTransfer?.setData("text/plain", JSON.stringify(dragPayload));
+  document.body.classList.add("is-dragging");
   if (event.dataTransfer) event.dataTransfer.effectAllowed = "move";
 });
 
@@ -110,14 +130,17 @@ document.addEventListener("dragend", () => {
 
 document.addEventListener("dragover", (event) => {
   if (!dragPayload || state.readonly) return;
+  if (event.clientY < 70) window.scrollBy(0, -16);
+  else if (event.clientY > window.innerHeight - 70) window.scrollBy(0, 16);
 
   const target = event.target as HTMLElement | null;
   if (!target) return;
   const lib = state.lib;
 
-  const pageList = target.closest<HTMLElement>("[data-page-list]");
-  const groupList = target.closest<HTMLElement>("[data-group-list]");
-  const groupHead = target.closest<HTMLElement>("[data-drag-group]");
+  const linkList = target.closest<HTMLElement>("[data-link-list]");
+  const stashList = target.closest<HTMLElement>("[data-stash-list]");
+  const stashDrop = target.closest<HTMLElement>("[data-drop-stash]");
+  const noStashDrop = target.closest<HTMLElement>("[data-drop-nostash]");
   const categoryDrop = target.closest<HTMLElement>("[data-drop-cat]");
 
   if (dragPayload.kind === "category") {
@@ -155,25 +178,29 @@ document.addEventListener("dragover", (event) => {
     return;
   }
 
-  if (pageList && dragPayload.kind === "page") {
+  if (linkList && dragPayload.kind === "link") {
     event.preventDefault();
     if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
-    highlight(pageList);
-    setDropLine(pageList, indexFrom(pageList, event.clientY, ".page-row"), "li", ".page-row");
-  } else if (groupList && dragPayload.kind === "group") {
+    highlight(linkList);
+    setDropLine(linkList, indexFrom(linkList, event.clientY, ".link-row"), "li", ".link-row");
+  } else if (stashList && dragPayload.kind === "stash") {
     event.preventDefault();
     if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
-    highlight(groupList);
+    highlight(stashList);
     setDropLine(
-      groupList,
-      indexFrom(groupList, event.clientY, "[data-group-id]"),
+      stashList,
+      indexFrom(stashList, event.clientY, "[data-stash-id]"),
       "div",
-      "[data-group-id]",
+      "[data-stash-id]",
     );
-  } else if (groupHead && dragPayload.kind === "page") {
+  } else if (stashDrop && dragPayload.kind === "link") {
     event.preventDefault();
     if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
-    highlight(groupHead);
+    highlight(stashDrop);
+  } else if (noStashDrop && dragPayload.kind === "link") {
+    event.preventDefault();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
+    highlight(noStashDrop);
   } else if (categoryDrop) {
     event.preventDefault();
     if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
@@ -188,18 +215,20 @@ document.addEventListener("drop", (event) => {
   if (!target) return;
   const lib = state.lib;
 
-  const pageList = target.closest<HTMLElement>("[data-page-list]");
-  const groupList = target.closest<HTMLElement>("[data-group-list]");
-  const groupHead = target.closest<HTMLElement>("[data-drag-group]");
+  const linkList = target.closest<HTMLElement>("[data-link-list]");
+  const stashList = target.closest<HTMLElement>("[data-stash-list]");
+  const stashDrop = target.closest<HTMLElement>("[data-drop-stash]");
+  const noStashDrop = target.closest<HTMLElement>("[data-drop-nostash]");
   const categoryDrop = target.closest<HTMLElement>("[data-drop-cat]");
   const categoryRootDrop =
     dragPayload.kind === "category" && target.closest("[data-root-drop]") !== null;
   if (
-    !pageList &&
-    !groupList &&
+    !linkList &&
+    !stashList &&
     !categoryDrop &&
     !categoryRootDrop &&
-    !(groupHead && dragPayload.kind === "page")
+    !(stashDrop && dragPayload.kind === "link") &&
+    !(noStashDrop && dragPayload.kind === "link")
   ) {
     return;
   }
@@ -207,6 +236,33 @@ document.addEventListener("drop", (event) => {
   event.preventDefault();
   const payload = dragPayload;
   dragPayload = null;
+
+  if (payload.kind === "link" && stashDrop?.dataset.dropStash) {
+    clearDragUI();
+    const stashId = stashDrop.dataset.dropStash;
+    const categoryId = stashDrop.dataset.categoryId;
+    void (async () => {
+      await run({
+        type: "links:stash",
+        ids: payload.ids,
+        stashId,
+        ...(categoryId ? { categoryId } : {}),
+      });
+      clearSelection();
+      renderContent();
+    })();
+    return;
+  }
+
+  if (payload.kind === "link" && noStashDrop) {
+    clearDragUI();
+    void (async () => {
+      await run({ type: "links:stash", ids: payload.ids, stashId: null });
+      clearSelection();
+      renderContent();
+    })();
+    return;
+  }
 
   if (payload.kind === "category") {
     const rootZone = target.closest<HTMLElement>("[data-root-drop]");
@@ -253,32 +309,51 @@ document.addEventListener("drop", (event) => {
     return;
   }
 
-  if (pageList && payload.kind === "page") {
-    const index = indexFrom(pageList, event.clientY, ".page-row");
-    const kind = pageList.dataset.pageList === "group" ? "group" : "category";
-    const id = kind === "group" ? pageList.dataset.groupId : pageList.dataset.categoryId;
+  if (linkList && payload.kind === "link") {
+    const stashId =
+      linkList.dataset.linkList === "stash"
+        ? linkList.dataset.stashId
+        : linkList.dataset.linkList === "loose"
+          ? null
+          : undefined;
+    // The index inside a stash list is not an index in the category's links.
+    const index =
+      payload.ids.length === 1 && stashId === undefined
+        ? indexFrom(linkList, event.clientY, ".link-row")
+        : undefined;
+    const categoryId = stashId
+      ? linkList.closest<HTMLElement>("[data-category-id]")?.dataset.categoryId
+      : linkList.dataset.categoryId;
     clearDragUI();
-    if (id) {
-      void run({ type: "page:move", id: payload.id, target: { kind, id }, index });
-    }
-    return;
-  }
-
-  if (groupHead && payload.kind === "page") {
-    const id = groupHead.dataset.dragGroup;
-    clearDragUI();
-    if (id) {
-      void run({ type: "page:move", id: payload.id, target: { kind: "group", id } });
-    }
-    return;
-  }
-
-  if (groupList && payload.kind === "group") {
-    const index = indexFrom(groupList, event.clientY, "[data-group-id]");
-    const id = groupList.dataset.groupList;
-    clearDragUI();
-    if (id) {
-      void run({ type: "group:move", id: payload.id, targetCategoryId: id, index });
+    if (categoryId) {
+      void (async () => {
+        if (stashId !== undefined) {
+          // Assign the stash and move the category (when it differs) in one
+          // mutation so a crash cannot leave half the selection assigned.
+          await run({
+            type: "links:stash",
+            ids: payload.ids,
+            stashId,
+            categoryId,
+          });
+        } else if (payload.ids.length > 1) {
+          await run({
+            type: "links:move",
+            ids: payload.ids,
+            target: { kind: "category", id: categoryId },
+          });
+        } else {
+          const id = payload.ids[0]!;
+          await run({
+            type: "link:move",
+            id,
+            target: { kind: "category", id: categoryId },
+            index,
+          });
+        }
+        clearSelection();
+        renderContent();
+      })();
     }
     return;
   }
@@ -286,10 +361,22 @@ document.addEventListener("drop", (event) => {
   if (categoryDrop?.dataset.dropCat) {
     const id = categoryDrop.dataset.dropCat;
     clearDragUI();
-    if (payload.kind === "page") {
-      void run({ type: "page:move", id: payload.id, target: { kind: "category", id } });
-    } else if (payload.kind === "group") {
-      void run({ type: "group:move", id: payload.id, targetCategoryId: id });
+    if (payload.kind === "link") {
+      void (async () => {
+        if (payload.ids.length > 1) {
+          await run({ type: "links:move", ids: payload.ids, target: { kind: "category", id } });
+        } else {
+          await run({
+            type: "link:move",
+            id: payload.ids[0]!,
+            target: { kind: "category", id },
+          });
+        }
+        clearSelection();
+        renderContent();
+      })();
+    } else if (payload.kind === "stash") {
+      void run({ type: "stash:move", id: payload.id, targetCategoryId: id });
     }
   }
 });

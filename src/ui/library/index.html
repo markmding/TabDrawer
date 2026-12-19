@@ -29,12 +29,20 @@
       <aside id="tree" class="tree"></aside>
       <section id="content" class="content">
         <div id="selection-bar" class="selection-bar" hidden>
-          <input id="select-all-pages" type="checkbox" class="select-all-pages" />
+          <input id="select-all-links" type="checkbox" class="select-all-links" />
           <span id="selection-count"></span>
-          <span class="spacer"></span>
-          <button type="button" id="selection-move" data-write></button>
-          <button type="button" id="selection-delete" class="danger" data-write></button>
-          <button type="button" id="selection-clear"></button>
+          <div class="selection-actions">
+            <button type="button" id="selection-stash" class="icon-action" data-write></button>
+            <button type="button" id="selection-edit" class="icon-action" data-write></button>
+            <button type="button" id="selection-move" class="icon-action" data-write></button>
+            <button
+              type="button"
+              id="selection-delete"
+              class="icon-action danger"
+              data-write
+            ></button>
+            <button type="button" id="selection-clear" class="icon-action"></button>
+          </div>
         </div>
         <div id="content-body"></div>
       </section>
@@ -95,7 +103,7 @@
     <dialog id="paste-dialog">
       <div class="dialog-body">
         <h2 id="paste-title"></h2>
-        <p id="paste-hint" class="muted"></p>
+        <p id="paste-hint" class="hint"></p>
         <label class="move-field">
           <span id="paste-label"></span>
           <textarea id="paste-input" rows="8" spellcheck="false"></textarea>
@@ -106,6 +114,38 @@
         <button type="button" id="paste-run" class="primary" data-write></button>
       </div>
     </dialog>
+    <dialog id="edit-dialog">
+      <div class="dialog-body">
+        <h2 id="edit-heading"></h2>
+        <label class="move-field">
+          <span id="edit-title-label"></span>
+          <input id="edit-title-input" type="text" maxlength="200" autocomplete="off" />
+        </label>
+        <label class="move-field">
+          <span id="edit-url-label"></span>
+          <input id="edit-url-input" type="url" />
+        </label>
+        <label class="move-field">
+          <span id="edit-notes-label"></span>
+          <textarea id="edit-notes-input" rows="3" maxlength="500"></textarea>
+        </label>
+        <div class="hint" id="edit-time"></div>
+        <div class="edit-icon-field">
+          <span class="hint" id="edit-icon-label"></span>
+          <div id="edit-icon-preview" class="icon-preview"></div>
+          <div id="edit-preset-grid" class="preset-grid"></div>
+          <div class="icon-actions">
+            <button type="button" id="edit-icon-latest"></button>
+            <button type="button" id="edit-icon-clear"></button>
+          </div>
+        </div>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" id="edit-cancel"></button>
+        <button type="button" id="edit-save" class="primary" data-write></button>
+      </div>
+    </dialog>
+    <div id="context-menu" class="context-menu" hidden></div>
     <script type="module" src="./main.ts"></script>
   </body>
 </html>

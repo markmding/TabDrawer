@@ -3,8 +3,8 @@ import {
   MAX_IMPORT_BYTES,
   MAX_IMPORT_NODES,
   createCategory,
-  createGroup,
-  createPage,
+  createLink,
+  createStash,
   nowMs,
   type Library,
 } from "../core/model";
@@ -12,34 +12,45 @@ import { stampDateTime, stampShort } from "../core/datetime";
 import {
   MoveError,
   deleteCategory,
-  deleteGroup,
-  deletePage,
+  deleteLink,
+  deleteStash,
   emptyTrash,
   findCategory,
-  findGroup,
+  findLink,
+  assignStash,
+  findStash,
   moveCategory,
-  moveGroup,
-  movePage,
+  moveLink,
+  moveStash,
   purgeTrash,
   restoreTrashEntry,
   systemCategory,
+  unstash,
+  updateLink,
 } from "../core/library";
 import { importLibrary } from "../core/export";
-import { importOneTabGroups } from "../core/onetab";
-import { captureSnapshotSafely, listSnapshots, restoreFromSnapshot } from "../platform/backup";
+import { importOneTabStashes } from "../core/onetab";
+import {
+  captureSnapshotSafely,
+  deleteSnapshot,
+  exportSnapshotText,
+  listSnapshots,
+  restoreFromSnapshot,
+  snapshotFailures,
+} from "../platform/backup";
 import { browser } from "../platform/browser";
 import { readSettings, writeSettings } from "../platform/settings";
 import { mutateLibrary, readLibrary, runInQueue, writeLibrary } from "../platform/storage";
 import {
-  captureActiveTab,
-  captureWindowTabs,
+  stashActiveTab,
+  stashWindowTabs,
   closeTabs,
   openLibrary,
-  openPage,
-  restoreGroup,
+  openLink,
+  restoreStash,
 } from "../platform/tabs";
 import { resolveLanguage, setLanguage, t } from "../shared/i18n";
-import type { CaptureResult, CaptureScope, Req, Res, Settings } from "../shared/messages";
+import type { StashResult, StashScope, Req, Res, Settings } from "../shared/messages";
 
 function ok<T>(data: T): Res<T> {
   return { ok: true, data };
@@ -97,39 +108,42 @@ function ensureLanguage(): Promise<void> {
   return languageReady;
 }
 
-async function captureTabs(scope: CaptureScope = "all"): Promise<CaptureResult> {
+async function stashTabs(scope: StashScope = "all"): Promise<StashResult> {
   await ensureLanguage();
-  const capture = scope === "current" ? await captureActiveTab() : await captureWindowTabs();
-  if (capture.pages.length === 0) {
+  const stashed = scope === "current" ? await stashActiveTab() : await stashWindowTabs();
+  if (stashed.links.length === 0) {
     await flashBadge("", t("badgeNoTabs"));
-    return { captured: 0, skipped: capture.skipped };
+    return { stashed: 0, skipped: stashed.skipped };
   }
 
   const stampValue = stampDateTime(nowMs());
-  const groupName = t("groupCaptureName", [stampValue]);
+  const stashName = t("stashDefaultName", [stampValue]);
   const settings = await readSettings();
   applyLanguage(settings);
 
-  const capturedPages = capture.pages.map((page) => createPage(page));
+  const stashedLinks = stashed.links.map((link) => createLink(link));
   await mutateLibrary((lib) => {
     const system = systemCategory(lib);
-    if (settings.captureAsBatch) {
-      system.groups.unshift(createGroup(groupName, capturedPages));
+    if (settings.autoStash) {
+      const stash = createStash(stashName);
+      for (const link of stashedLinks) link.stash_id = stash.id;
+      lib.stashes.unshift(stash);
+      system.links.unshift(...stashedLinks);
     } else {
-      system.pages.unshift(...capturedPages);
+      system.links.unshift(...stashedLinks);
     }
   });
 
-  if (settings.closeAfterCapture) {
-    await closeTabs(capture.windowId, capture.tabIds);
+  if (settings.closeAfterStash) {
+    await closeTabs(stashed.windowId, stashed.tabIds);
   }
 
-  const n = capture.pages.length;
-  const title = capture.skipped
-    ? t("badgeCapturedSkipped", [String(n), String(capture.skipped)])
-    : t("badgeCaptured", [String(n)]);
+  const n = stashed.links.length;
+  const title = stashed.skipped
+    ? t("badgeStashedSkipped", [String(n), String(stashed.skipped)])
+    : t("badgeStashed", [String(n)]);
   await flashBadge(`+${n}`, title);
-  return { captured: n, skipped: capture.skipped };
+  return { stashed: n, skipped: stashed.skipped };
 }
 
 async function rebuildMenus(): Promise<void> {
@@ -143,8 +157,8 @@ async function rebuildMenus(): Promise<void> {
   applyLanguage(settings);
 
   const items: Array<[string, string]> = [["open-library", t("contextOpenLibrary")]];
-  if (settings.menuCaptureAll) items.push(["capture-all", t("contextCaptureAll")]);
-  if (settings.menuCaptureCurrent) items.push(["capture-current", t("contextCaptureCurrent")]);
+  if (settings.menuStashAll) items.push(["stash-all", t("contextStashAll")]);
+  if (settings.menuStashCurrent) items.push(["stash-current", t("contextStashCurrent")]);
 
   for (const [id, title] of items) {
     try {
@@ -168,15 +182,15 @@ function createContextMenus(): Promise<void> {
   return menuQueue;
 }
 
-async function handle(req: Req): Promise<Res<unknown>> {
+async function dispatch(req: Req): Promise<Res<unknown>> {
   try {
     await ensureLanguage();
     switch (req.type) {
       case "library:get":
         return ok(await loadLibrary());
 
-      case "capture":
-        return ok(await captureTabs("all"));
+      case "stash":
+        return ok(await stashTabs("all"));
 
       case "trash:list": {
         const lib = await loadLibrary();
@@ -195,19 +209,19 @@ async function handle(req: Req): Promise<Res<unknown>> {
         return ok({ removed });
       }
 
-      case "page:delete":
+      case "link:delete":
         return ok(
-          await mutateLibrary((lib) => deletePage(lib, req.id), { snapshot: "before-delete" }),
+          await mutateLibrary((lib) => deleteLink(lib, req.id), { snapshot: "before-delete" }),
         );
 
-      case "pages:delete": {
+      case "links:delete": {
         const ids = Array.isArray(req.ids) ? req.ids : [];
         let removed = 0;
         await mutateLibrary(
           (lib) => {
             for (const id of ids) {
               try {
-                deletePage(lib, id);
+                deleteLink(lib, id);
                 removed += 1;
               } catch {
                 // Skip entries that disappeared since the page rendered.
@@ -219,13 +233,13 @@ async function handle(req: Req): Promise<Res<unknown>> {
         return ok({ removed });
       }
 
-      case "pages:move": {
+      case "links:move": {
         const ids = Array.isArray(req.ids) ? req.ids : [];
         let moved = 0;
         await mutateLibrary((lib) => {
           for (const id of ids) {
             try {
-              movePage(lib, id, req.target);
+              moveLink(lib, id, req.target);
               moved += 1;
             } catch {
               // Skip entries that disappeared since the page rendered.
@@ -235,9 +249,24 @@ async function handle(req: Req): Promise<Res<unknown>> {
         return ok({ moved });
       }
 
-      case "group:delete":
+      case "links:stash": {
+        await mutateLibrary((lib) => {
+          for (const id of req.ids) {
+            if (req.categoryId) {
+              const hit = findLink(lib, id);
+              if (hit && hit.category.id !== req.categoryId) {
+                moveLink(lib, id, { kind: "category", id: req.categoryId });
+              }
+            }
+            assignStash(lib, id, req.stashId);
+          }
+        });
+        return ok(null);
+      }
+
+      case "stash:delete":
         return ok(
-          await mutateLibrary((lib) => deleteGroup(lib, req.id), { snapshot: "before-delete" }),
+          await mutateLibrary((lib) => deleteStash(lib, req.id), { snapshot: "before-delete" }),
         );
 
       case "category:delete":
@@ -247,20 +276,46 @@ async function handle(req: Req): Promise<Res<unknown>> {
           }),
         );
 
-      case "group:restore": {
-        const hit = findGroup(await readLibrary(), req.id);
+      case "stash:open": {
+        const lib = await readLibrary();
+        const hit = findStash(lib, req.id);
         if (!hit) throw new DataError("E_TARGET_GONE");
-        const opened = await restoreGroup(hit.group.pages);
+        const links: Array<{ url: string; title: string }> = [];
+        const walk = (list: Library["categories"]): void => {
+          for (const category of list) {
+            for (const link of category.links) {
+              if (link.stash_id === req.id) links.push({ url: link.url, title: link.title });
+            }
+            walk(category.categories);
+          }
+        };
+        walk(lib.categories);
+        const opened = await restoreStash(links);
         return ok({ opened });
       }
 
-      case "page:move": {
-        await mutateLibrary((lib) => movePage(lib, req.id, req.target, req.index));
+      case "link:move": {
+        await mutateLibrary((lib) => moveLink(lib, req.id, req.target, req.index));
         return ok(null);
       }
 
-      case "group:move": {
-        await mutateLibrary((lib) => moveGroup(lib, req.id, req.targetCategoryId, req.index));
+      case "link:update": {
+        await mutateLibrary((lib) => updateLink(lib, req.id, req.patch));
+        return ok(null);
+      }
+
+      case "link:stash": {
+        await mutateLibrary((lib) => assignStash(lib, req.id, req.stashId));
+        return ok(null);
+      }
+
+      case "stash:move": {
+        await mutateLibrary((lib) => moveStash(lib, req.id, req.targetCategoryId));
+        return ok(null);
+      }
+
+      case "stash:unstash": {
+        await mutateLibrary((lib) => unstash(lib, req.id));
         return ok(null);
       }
 
@@ -294,11 +349,11 @@ async function handle(req: Req): Promise<Res<unknown>> {
         return ok(null);
       }
 
-      case "group:rename": {
+      case "stash:rename": {
         await mutateLibrary((lib) => {
-          const hit = findGroup(lib, req.id);
+          const hit = findStash(lib, req.id);
           if (!hit) throw new DataError("E_TARGET_GONE");
-          hit.group.name = req.name.trim() || hit.group.name;
+          hit.stash.name = req.name.trim() || hit.stash.name;
         });
         return ok(null);
       }
@@ -319,12 +374,12 @@ async function handle(req: Req): Promise<Res<unknown>> {
       }
 
       case "import:onetab": {
-        if (!Array.isArray(req.groups)) throw new DataError("E_BAD_FILE");
-        if (req.groups.length > MAX_IMPORT_NODES) throw new DataError("E_IMPORT_TOO_DEEP");
+        if (!Array.isArray(req.stashes)) throw new DataError("E_BAD_FILE");
+        if (req.stashes.length > MAX_IMPORT_NODES) throw new DataError("E_IMPORT_TOO_DEEP");
         const at = nowMs();
         const categoryName = t("oneTabCategoryName", [stampShort(at)]);
         const summary = await mutateLibrary(
-          (lib) => importOneTabGroups(lib, req.groups, at, categoryName),
+          (lib) => importOneTabStashes(lib, req.stashes, at, categoryName),
           { snapshot: "before-import" },
         );
         return ok({ ...summary, skipped: summary.skipped + (req.skipped ?? 0) });
@@ -339,6 +394,27 @@ async function handle(req: Req): Promise<Res<unknown>> {
           await captureSnapshotSafely(lib, "manual");
         });
         return ok(await listSnapshots());
+      }
+
+      case "backup:export": {
+        if (typeof req.id !== "string" || !req.id) throw new DataError("E_BAD_FILE");
+        return ok(await exportSnapshotText(req.id));
+      }
+
+      case "backup:delete": {
+        if (typeof req.id !== "string" || !req.id) throw new DataError("E_BAD_FILE");
+        await runInQueue(() => deleteSnapshot(req.id));
+        return ok(await listSnapshots());
+      }
+
+      case "quarantine:clear": {
+        await mutateLibrary(
+          (lib) => {
+            lib.quarantine = [];
+          },
+          { snapshot: "before-delete" },
+        );
+        return ok(null);
       }
 
       case "backup:restore": {
@@ -357,7 +433,7 @@ async function handle(req: Req): Promise<Res<unknown>> {
         return ok(await readSettings());
 
       case "settings:set": {
-        const settings = await writeSettings(req.settings);
+        const settings = await runInQueue(() => writeSettings(req.settings));
         applyLanguage(settings);
         languageReady = Promise.resolve();
         await createContextMenus();
@@ -369,12 +445,21 @@ async function handle(req: Req): Promise<Res<unknown>> {
   }
 }
 
+async function handle(req: Req): Promise<Res<unknown>> {
+  const failuresBefore = snapshotFailures();
+  const res = await dispatch(req);
+  if (res.ok && snapshotFailures() > failuresBefore) {
+    return { ...res, warning: "E_BACKUP_FAILED" };
+  }
+  return res;
+}
+
 browser.runtime.onMessage.addListener((message: unknown) => handle(message as Req));
 
 browser.action.onClicked.addListener(() => {
   void (async () => {
     const settings = await readSettings();
-    await captureTabs(settings.leftClickAction);
+    await stashTabs(settings.leftClickAction);
   })().catch(() => flashBadge("!", t("badgeFailed"), 3000));
 });
 
@@ -390,7 +475,12 @@ browser.runtime.onInstalled.addListener(async (details) => {
 
 browser.runtime.onStartup.addListener(() => {
   void ensureLanguage()
-    .then(() => loadLibrary())
+    .then(async () => {
+      // Menus must be rebuilt even when the library read fails (corrupt data
+      // must not leave a stale right-click entry from before a crash).
+      await createContextMenus();
+      await loadLibrary();
+    })
     .catch(() => undefined);
 });
 
@@ -401,8 +491,8 @@ browser.contextMenus.onClicked.addListener((info) => {
       await openLibrary();
       return;
     }
-    if (info.menuItemId === "capture-all") await captureTabs("all");
-    if (info.menuItemId === "capture-current") await captureTabs("current");
+    if (info.menuItemId === "stash-all") await stashTabs("all");
+    if (info.menuItemId === "stash-current") await stashTabs("current");
   })().catch(() => flashBadge("!", t("badgeFailed"), 3000));
 });
 
@@ -410,4 +500,4 @@ browser.commands.onCommand.addListener((command) => {
   if (command === "open-library") void openLibrary();
 });
 
-export { handle, captureTabs, openPage };
+export { handle, stashTabs, openLink };

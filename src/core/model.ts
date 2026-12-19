@@ -1,7 +1,7 @@
 import type { ErrorCode } from "./errors";
 import { sanitizeFaviconUrl } from "./url";
 
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 5;
 export const SYSTEM_CATEGORY_ID = "uncategorized";
 /**
  * Names older builds wrote for the system category. From v3 the stored name is
@@ -14,7 +14,8 @@ export const MAX_IMPORT_NODES = 50_000;
 /** Raw JSON/HTML import size limit, shared by the page and the background. */
 export const MAX_IMPORT_BYTES = 20 * 1024 * 1024;
 
-export interface Page {
+/** A saved URL. A link always lives in exactly one category. */
+export interface Link {
   id: string;
   title: string;
   url: string;
@@ -23,13 +24,22 @@ export interface Page {
   /** Legacy/cached icon representation; kept for backwards-compatible exports. */
   favicon: string;
   captured_at_ms: number;
+  /**
+   * The stash this link came from, or null when it has none. A stash is a
+   * label, not a container: links keep living in their category.
+   */
+  stash_id: string | null;
+  /** Free-form user note. Empty string when unset. */
+  notes: string;
+  /** Preset icon key, or null to fall back to the site favicon. */
+  icon: string | null;
 }
 
-export interface Group {
+/** One stash event (a capture). Global, flat, never nested. */
+export interface Stash {
   id: string;
   name: string;
-  created_at_ms: number;
-  pages: Page[];
+  at_ms: number;
 }
 
 export interface Category {
@@ -38,30 +48,52 @@ export interface Category {
   is_system: boolean;
   created_at_ms: number;
   categories: Category[];
-  groups: Group[];
-  pages: Page[];
+  links: Link[];
 }
 
-export type TrashKind = "page" | "group" | "category";
+export type TrashKind = "link" | "category" | "stash";
 
 export interface TrashOrigin {
   /** Root -> direct parent category. For a deleted category this excludes itself. */
   categoryIds: string[];
-  groupId?: string;
 }
 
-export interface TrashEntry {
-  id: string;
-  kind: TrashKind;
-  deleted_at_ms: number;
+/** A trashed link keeps its own origin: a stash may span several categories. */
+export interface TrashLinkItem {
+  link: Link;
   origin: TrashOrigin;
-  item: Page | Group | Category;
 }
+
+export type TrashEntry =
+  | {
+      id: string;
+      kind: "link";
+      deleted_at_ms: number;
+      origin: TrashOrigin;
+      link: Link;
+    }
+  | {
+      id: string;
+      kind: "category";
+      deleted_at_ms: number;
+      origin: TrashOrigin;
+      category: Category;
+      /** Stashes referenced by the deleted subtree; restored together. */
+      stashes: Stash[];
+    }
+  | {
+      id: string;
+      kind: "stash";
+      deleted_at_ms: number;
+      stash: Stash;
+      links: TrashLinkItem[];
+    };
 
 export interface Library {
   app: "TabDrawer";
   schemaVersion: number;
   categories: Category[];
+  stashes: Stash[];
   trash: TrashEntry[];
   /**
    * Storage-only sidecar for nodes that failed validation. Written back so they
@@ -88,13 +120,16 @@ export function nowMs(): number {
   return Date.now();
 }
 
-export function createPage(input: {
+export function createLink(input: {
   title: string;
   url: string;
   favicon?: string;
   favicon_url?: string;
   captured_at_ms?: number;
-}): Page {
+  stash_id?: string | null;
+  notes?: string;
+  icon?: string | null;
+}): Link {
   return {
     id: newId(),
     title: input.title || input.url,
@@ -102,11 +137,14 @@ export function createPage(input: {
     favicon_url: sanitizeFaviconUrl(input.favicon_url ?? input.favicon),
     favicon: input.favicon ?? "",
     captured_at_ms: input.captured_at_ms ?? nowMs(),
+    stash_id: input.stash_id ?? null,
+    notes: input.notes ?? "",
+    icon: input.icon ?? null,
   };
 }
 
-export function createGroup(name: string, pages: Page[] = [], createdAt = nowMs()): Group {
-  return { id: newId(), name, created_at_ms: createdAt, pages };
+export function createStash(name: string, at = nowMs()): Stash {
+  return { id: newId(), name, at_ms: at };
 }
 
 export function createCategory(
@@ -119,8 +157,7 @@ export function createCategory(
     is_system: options.is_system ?? false,
     created_at_ms: options.createdAt ?? nowMs(),
     categories: [],
-    groups: [],
-    pages: [],
+    links: [],
   };
 }
 
@@ -134,6 +171,7 @@ export function createLibrary(at = nowMs()): Library {
     app: "TabDrawer",
     schemaVersion: SCHEMA_VERSION,
     categories: [system],
+    stashes: [],
     trash: [],
   };
 }
@@ -162,7 +200,7 @@ function num(value: unknown, fallback = 0): number {
  * include this list (see serializeCategories).
  */
 export interface QuarantineEntry {
-  kind: "page" | "group" | "category" | "trash";
+  kind: "link" | "stash" | "category" | "trash";
   raw: unknown;
 }
 
@@ -191,7 +229,7 @@ function isTooDeep(error: unknown): boolean {
   return error instanceof DataError && error.code === "E_IMPORT_TOO_DEEP";
 }
 
-function quarantine(state: ParseState, kind: QuarantineEntry["kind"], raw: unknown): void {
+function quarantineNode(state: ParseState, kind: QuarantineEntry["kind"], raw: unknown): void {
   state.quarantine.push({ kind, raw });
 }
 
@@ -205,7 +243,7 @@ function countNode(state: ParseState, depth: number): void {
   if (state.nodes > state.maxNodes) throw new DataError("E_IMPORT_TOO_DEEP");
 }
 
-function parsePageStrict(raw: unknown): Page {
+function parseLinkStrict(raw: unknown, stashId: string | null = null): Link {
   if (!isRecord(raw)) throw new DataError("E_BAD_FILE");
   const url = str(raw.url);
   const favicon = str(raw.favicon);
@@ -213,50 +251,52 @@ function parsePageStrict(raw: unknown): Page {
     id: str(raw.id) || newId(),
     title: str(raw.title) || url,
     url,
-    favicon_url: sanitizeFaviconUrl(str(raw.favicon_url)) || sanitizeFaviconUrl(str(raw.favicon)),
+    favicon_url: sanitizeFaviconUrl(str(raw.favicon_url)) || sanitizeFaviconUrl(favicon),
     favicon,
     captured_at_ms: num(raw.captured_at_ms),
+    stash_id: typeof raw.stash_id === "string" && raw.stash_id ? raw.stash_id : stashId,
+    notes: str(raw.notes),
+    icon: typeof raw.icon === "string" && raw.icon ? raw.icon : null,
   };
 }
 
-function parsePageList(value: unknown, state: ParseState): Page[] {
-  const pages: Page[] = [];
+function parseLinkList(value: unknown, state: ParseState, stashId: string | null = null): Link[] {
+  const links: Link[] = [];
   for (const raw of asArray(value)) {
     state.nodes += 1;
     if (state.nodes > state.maxNodes) throw new DataError("E_IMPORT_TOO_DEEP");
     try {
-      pages.push(parsePageStrict(raw));
+      links.push(parseLinkStrict(raw, stashId));
     } catch (error) {
       if (isTooDeep(error)) throw error;
-      quarantine(state, "page", raw);
+      quarantineNode(state, "link", raw);
     }
   }
-  return pages;
+  return links;
 }
 
-function parseGroupStrict(raw: unknown, state: ParseState): Group {
+function parseStashStrict(raw: unknown): Stash {
   if (!isRecord(raw)) throw new DataError("E_BAD_FILE");
   return {
     id: str(raw.id) || newId(),
     name: str(raw.name),
-    created_at_ms: num(raw.created_at_ms),
-    pages: parsePageList(raw.pages, state),
+    at_ms: num(raw.at_ms, num(raw.created_at_ms)),
   };
 }
 
-function parseGroupList(value: unknown, state: ParseState): Group[] {
-  const groups: Group[] = [];
+function parseStashList(value: unknown, state: ParseState): Stash[] {
+  const stashes: Stash[] = [];
   for (const raw of asArray(value)) {
     state.nodes += 1;
     if (state.nodes > state.maxNodes) throw new DataError("E_IMPORT_TOO_DEEP");
     try {
-      groups.push(parseGroupStrict(raw, state));
+      stashes.push(parseStashStrict(raw));
     } catch (error) {
       if (isTooDeep(error)) throw error;
-      quarantine(state, "group", raw);
+      quarantineNode(state, "stash", raw);
     }
   }
-  return groups;
+  return stashes;
 }
 
 function parseCategoryStrict(raw: unknown, state: ParseState, depth: number): Category {
@@ -267,8 +307,7 @@ function parseCategoryStrict(raw: unknown, state: ParseState, depth: number): Ca
     is_system: raw.is_system === true,
     created_at_ms: num(raw.created_at_ms),
     categories: parseCategoryListInto(asArray(raw.categories), state, depth + 1),
-    groups: parseGroupList(raw.groups, state),
-    pages: parsePageList(raw.pages, state),
+    links: parseLinkList(raw.links, state),
   };
 }
 
@@ -280,7 +319,7 @@ function parseCategoryListInto(value: unknown[], state: ParseState, depth: numbe
       categories.push(parseCategoryStrict(raw, state, depth));
     } catch (error) {
       if (isTooDeep(error)) throw error;
-      quarantine(state, "category", raw);
+      quarantineNode(state, "category", raw);
     }
   }
   return categories;
@@ -291,40 +330,61 @@ function readQuarantine(raw: unknown): QuarantineEntry[] {
   for (const item of asArray(raw)) {
     if (!isRecord(item)) continue;
     const kind = str(item.kind);
-    if (kind === "page" || kind === "group" || kind === "category" || kind === "trash") {
+    if (kind === "link" || kind === "stash" || kind === "category" || kind === "trash") {
       entries.push({ kind, raw: item.raw });
     }
   }
   return entries;
 }
 
+function parseOrigin(raw: unknown): TrashOrigin {
+  const originRaw = isRecord(raw) ? raw : {};
+  return {
+    categoryIds: asArray(originRaw.categoryIds).filter(
+      (id): id is string => typeof id === "string",
+    ),
+  };
+}
+
 function parseTrashEntryStrict(raw: unknown, state: ParseState): TrashEntry {
   if (!isRecord(raw)) throw new DataError("E_BAD_FILE");
   const kind = str(raw.kind);
-  if (kind !== "page" && kind !== "group" && kind !== "category") {
-    throw new DataError("E_BAD_FILE");
-  }
-  const originRaw = isRecord(raw.origin) ? raw.origin : {};
-  const groupId = str(originRaw.groupId);
-  const item =
-    kind === "page"
-      ? parsePageStrict(raw.item)
-      : kind === "group"
-        ? parseGroupStrict(raw.item, state)
-        : parseCategoryStrict(raw.item, state, 1);
+  const id = str(raw.id) || newId();
+  const deleted_at_ms = num(raw.deleted_at_ms);
 
-  return {
-    id: str(raw.id) || newId(),
-    kind,
-    deleted_at_ms: num(raw.deleted_at_ms),
-    origin: {
-      categoryIds: asArray(originRaw.categoryIds).filter(
-        (id): id is string => typeof id === "string",
-      ),
-      ...(groupId ? { groupId } : {}),
-    },
-    item,
-  };
+  if (kind === "stash") {
+    const stash = parseStashStrict(raw.stash);
+    const links: TrashLinkItem[] = [];
+    for (const item of asArray(raw.links)) {
+      if (!isRecord(item)) throw new DataError("E_BAD_FILE");
+      links.push({
+        link: parseLinkStrict(item.link, stash.id),
+        origin: parseOrigin(item.origin),
+      });
+    }
+    return { id, kind: "stash", deleted_at_ms, stash, links };
+  }
+
+  if (kind === "link") {
+    const link = parseLinkStrict(raw.link ?? raw.item);
+    return { id, kind: "link", deleted_at_ms, origin: parseOrigin(raw.origin), link };
+  }
+
+  if (kind === "category") {
+    const category = parseCategoryStrict(raw.category ?? raw.item, state, 1);
+    const stashes: Stash[] = [];
+    for (const item of asArray(raw.stashes)) stashes.push(parseStashStrict(item));
+    return {
+      id,
+      kind: "category",
+      deleted_at_ms,
+      origin: parseOrigin(raw.origin),
+      category,
+      stashes,
+    };
+  }
+
+  throw new DataError("E_BAD_FILE");
 }
 
 function parseTrashList(value: unknown, state: ParseState): TrashEntry[] {
@@ -334,7 +394,7 @@ function parseTrashList(value: unknown, state: ParseState): TrashEntry[] {
       entries.push(parseTrashEntryStrict(raw, state));
     } catch (error) {
       if (isTooDeep(error)) throw error;
-      quarantine(state, "trash", raw);
+      quarantineNode(state, "trash", raw);
     }
   }
   return entries;
@@ -356,6 +416,163 @@ export function parseCategoryList(value: unknown, limits: ParseLimits = {}): Cat
   return parseCategoryTree(value, limits).categories;
 }
 
+export function parseStashes(value: unknown, limits: ParseLimits = {}): Stash[] {
+  return parseStashList(value, createParseState(limits));
+}
+
+/** Like parseStashes, but also reports entries that failed validation. */
+export function parseStashTree(
+  value: unknown,
+  limits: ParseLimits = {},
+): { stashes: Stash[]; quarantine: QuarantineEntry[] } {
+  const state = createParseState(limits);
+  const stashes = parseStashList(value, state);
+  return { stashes, quarantine: state.quarantine };
+}
+
+/**
+ * v1–v3 stored groups nested inside categories (`category.groups[].pages[]`) and
+ * a single `pages[]` list per category. v4 flattens stashes into a top-level
+ * list and tags every link with `stash_id`, so old payloads are converted here
+ * instead of keeping both shapes alive in the model.
+ */
+function convertLegacy(raw: Record<string, unknown>, version: number): Library {
+  const state = createParseState({});
+  const stashes: Stash[] = [];
+
+  const convertCategory = (rawCategory: unknown, depth: number): Category => {
+    if (!isRecord(rawCategory)) throw new DataError("E_BAD_FILE");
+    const links: Link[] = parseLinkList(rawCategory.pages, state);
+
+    for (const rawGroup of asArray(rawCategory.groups)) {
+      if (!isRecord(rawGroup)) {
+        quarantineNode(state, "stash", rawGroup);
+        continue;
+      }
+      const stash: Stash = {
+        id: str(rawGroup.id) || newId(),
+        name: str(rawGroup.name),
+        at_ms: num(rawGroup.created_at_ms),
+      };
+      stashes.push(stash);
+      links.push(...parseLinkList(rawGroup.pages, state, stash.id));
+    }
+
+    return {
+      id: str(rawCategory.id) || newId(),
+      name: str(rawCategory.name),
+      is_system: rawCategory.is_system === true,
+      created_at_ms: num(rawCategory.created_at_ms),
+      categories: asArray(rawCategory.categories)
+        .map((child) => {
+          countNode(state, depth + 1);
+          try {
+            return convertCategory(child, depth + 1);
+          } catch (error) {
+            if (isTooDeep(error)) throw error;
+            quarantineNode(state, "category", child);
+            return null;
+          }
+        })
+        .filter((child): child is Category => child !== null),
+      links,
+    };
+  };
+
+  const categories = asArray(raw.categories)
+    .map((rawCategory) => {
+      countNode(state, 1);
+      try {
+        return convertCategory(rawCategory, 1);
+      } catch (error) {
+        if (isTooDeep(error)) throw error;
+        quarantineNode(state, "category", rawCategory);
+        return null;
+      }
+    })
+    .filter((category): category is Category => category !== null);
+
+  if (!categories.some((category) => category.is_system)) {
+    categories.unshift(createCategory("", { id: SYSTEM_CATEGORY_ID, is_system: true }));
+  }
+
+  const trash: TrashEntry[] = [];
+  for (const rawEntry of asArray(raw.trash)) {
+    try {
+      if (!isRecord(rawEntry)) throw new DataError("E_BAD_FILE");
+      const id = str(rawEntry.id) || newId();
+      const deleted_at_ms = num(rawEntry.deleted_at_ms);
+      const origin = parseOrigin(rawEntry.origin);
+      const kind = str(rawEntry.kind);
+      const item = rawEntry.item;
+      if (kind === "link") {
+        trash.push({ id, kind: "link", deleted_at_ms, origin, link: parseLinkStrict(item) });
+      } else if (kind === "stash" && isRecord(item)) {
+        const stash: Stash = {
+          id: str(item.id) || newId(),
+          name: str(item.name),
+          at_ms: num(item.created_at_ms),
+        };
+        stashes.push(stash);
+        const links = parseLinkList(item.pages, state, stash.id).map((link) => ({
+          link,
+          origin,
+        }));
+        trash.push({ id, kind: "stash", deleted_at_ms, stash, links });
+      } else if (kind === "category") {
+        const category = convertCategory(item, 1) as Category;
+        const referenced = new Set<string>();
+        const collect = (node: Category): void => {
+          for (const link of node.links) if (link.stash_id) referenced.add(link.stash_id);
+          for (const child of node.categories) collect(child);
+        };
+        collect(category);
+        const kept = stashes.filter((stash) => referenced.has(stash.id));
+        for (const stash of kept) {
+          const index = stashes.indexOf(stash);
+          if (index >= 0) stashes.splice(index, 1);
+        }
+        trash.push({
+          id,
+          kind: "category",
+          deleted_at_ms,
+          origin,
+          category,
+          stashes: kept,
+        });
+      } else {
+        throw new DataError("E_BAD_FILE");
+      }
+    } catch (error) {
+      if (isTooDeep(error)) throw error;
+      quarantineNode(state, "trash", rawEntry);
+    }
+  }
+
+  // Old files may have been written before v3 blanked the system name.
+  if (version < 3) {
+    const blankSystemNames = (nodes: Category[]): void => {
+      for (const category of nodes) {
+        if (category.is_system && SYSTEM_CATEGORY_LEGACY_NAMES.includes(category.name.trim())) {
+          category.name = "";
+        }
+        blankSystemNames(category.categories);
+      }
+    };
+    blankSystemNames(categories);
+  }
+
+  const quarantine = [...readQuarantine(raw.quarantine), ...state.quarantine];
+  return {
+    app: "TabDrawer",
+    schemaVersion: SCHEMA_VERSION,
+    categories,
+    stashes,
+    trash,
+    ...(quarantine.length > 0 ? { quarantine } : {}),
+  };
+}
+
 export function parseLibrary(raw: unknown): Library {
   if (!isRecord(raw) || raw.app !== "TabDrawer") throw new DataError("E_BAD_FILE");
 
@@ -368,6 +585,8 @@ export function parseLibrary(raw: unknown): Library {
     throw new DataError("E_BAD_FILE");
   }
 
+  if (version < 4) return convertLegacy(raw, version);
+
   const state = createParseState({});
   const categories = parseCategoryListInto(asArray(raw.categories), state, 1);
   if (!categories.some((category) => category.is_system)) {
@@ -378,41 +597,21 @@ export function parseLibrary(raw: unknown): Library {
       }),
     );
   }
+  const stashes = parseStashList(raw.stashes, state);
   const trash = parseTrashList(raw.trash, state);
   const quarantine = [...readQuarantine(raw.quarantine), ...state.quarantine];
 
-  const library: Library = {
+  return {
     app: "TabDrawer",
     schemaVersion: SCHEMA_VERSION,
     categories,
+    stashes,
     trash,
     ...(quarantine.length > 0 ? { quarantine } : {}),
   };
-  migrateLibrary(library, version);
-  return library;
 }
 
-/**
- * Schema v3 keeps no language in data: the system category stores an empty
- * name and is localized while rendering. Only the known legacy defaults are
- * blanked, so a custom name (hand-edited, or a user's own "未命名") survives.
- */
-export function migrateLibrary(lib: Library, fromVersion = SCHEMA_VERSION): void {
-  if (fromVersion < 3) {
-    const blankSystemNames = (categories: Category[]): void => {
-      for (const category of categories) {
-        if (category.is_system && SYSTEM_CATEGORY_LEGACY_NAMES.includes(category.name.trim())) {
-          category.name = "";
-        }
-        blankSystemNames(category.categories);
-      }
-    };
-    blankSystemNames(lib.categories);
-  }
-  lib.schemaVersion = SCHEMA_VERSION;
-}
-
-export function clonePage(source: Page, at = nowMs()): Page {
+export function cloneLink(source: Link, at = nowMs()): Link {
   return {
     id: newId(),
     title: source.title || source.url,
@@ -420,7 +619,14 @@ export function clonePage(source: Page, at = nowMs()): Page {
     favicon_url: sanitizeFaviconUrl(source.favicon_url) || sanitizeFaviconUrl(source.favicon),
     favicon: source.favicon ?? "",
     captured_at_ms: source.captured_at_ms || at,
+    stash_id: source.stash_id ?? null,
+    notes: source.notes ?? "",
+    icon: source.icon ?? null,
   };
+}
+
+export function cloneStash(source: Stash, at = nowMs()): Stash {
+  return { id: newId(), name: source.name, at_ms: source.at_ms || at };
 }
 
 export function cloneCategoryDeep(source: Category, at = nowMs()): Category {
@@ -430,12 +636,6 @@ export function cloneCategoryDeep(source: Category, at = nowMs()): Category {
     is_system: false,
     created_at_ms: at,
     categories: source.categories.map((child) => cloneCategoryDeep(child, at)),
-    groups: source.groups.map((group) => ({
-      id: newId(),
-      name: group.name,
-      created_at_ms: at,
-      pages: group.pages.map((page) => clonePage(page, at)),
-    })),
-    pages: source.pages.map((page) => clonePage(page, at)),
+    links: source.links.map((link) => cloneLink(link, at)),
   };
 }

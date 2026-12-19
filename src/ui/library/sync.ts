@@ -4,12 +4,20 @@ import type { Req, Res } from "../../shared/messages";
 import { errorText, t } from "../shared/i18n";
 import { banner, h, notice } from "./dom";
 import { exportRaw } from "./download";
+import { openConfirm } from "./dialogs";
 import { rebuildCounts, renderContent, renderTree } from "./render";
 import { pruneSelectionToVisible } from "./selection";
 import { state } from "./state";
 
 export async function send<T>(req: Req): Promise<Res<T>> {
-  return (await browser.runtime.sendMessage(req)) as Res<T>;
+  try {
+    return (await browser.runtime.sendMessage(req)) as Res<T>;
+  } catch {
+    // The background worker can stop between messages (browser crash/update,
+    // or MV3 eviction). Treat it as a failed request instead of throwing into
+    // the click handler; nothing was confirmed as written.
+    return { ok: false, code: "E_UNKNOWN" };
+  }
 }
 
 export function showBanner(text: string, danger = false): void {
@@ -59,9 +67,24 @@ export function renderQuarantineNotice(): void {
   }
   const raw = h("button", { type: "button" }, t("libraryExportRaw"));
   raw.addEventListener("click", () => void exportRaw());
+  const clear = h(
+    "button",
+    { type: "button", class: "danger", "data-clear-quarantine": "true" },
+    t("libraryQuarantineClear"),
+  );
+  clear.addEventListener("click", () => {
+    openConfirm(
+      {
+        title: t("confirmClearQuarantineTitle"),
+        body: t("confirmClearQuarantineBody", [String(count)]),
+        confirmText: t("libraryQuarantineClear"),
+      },
+      () => void run({ type: "quarantine:clear" }),
+    );
+  });
   notice.replaceChildren(
     h("span", {}, t("libraryQuarantine", [String(count)])),
-    h("div", { class: "banner-actions" }, raw),
+    h("div", { class: "banner-actions" }, raw, clear),
   );
   notice.hidden = false;
 }
@@ -112,5 +135,6 @@ export async function run(req: Req): Promise<boolean> {
     return false;
   }
   await refresh();
+  if (res.warning) showBanner(t("libraryBackupWarning"), false);
   return true;
 }

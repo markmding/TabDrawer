@@ -1,24 +1,25 @@
 import "./style.css";
 import type { BackupSummary, SnapshotReason } from "../../core/backup";
+import { stampFile } from "../../core/datetime";
 import { BACKUP_KEY, browser } from "../../platform/browser";
-import { DEFAULT_SETTINGS } from "../../platform/settings";
+import { DEFAULT_SETTINGS, SETTINGS_VERSION } from "../../platform/settings";
 import type { Req, Res, Settings } from "../../shared/messages";
 import { getLanguage, resolveLanguage, setLanguage } from "../../shared/i18n";
 import { errorText, formatDateTime, t } from "../shared/i18n";
 import { mountBrand } from "../shared/brand";
+import { icon, type IconName } from "../shared/icons";
 import { applyTheme } from "../shared/theme";
 
 const PROJECT_URL = "https://github.com/markmding/TabDrawer";
 
-const closeAfterCapture = document.querySelector<HTMLInputElement>("#close-after-capture")!;
-const captureAsBatch = document.querySelector<HTMLInputElement>("#capture-as-batch")!;
+const closeAfterStash = document.querySelector<HTMLInputElement>("#close-after-stash")!;
+const autoStash = document.querySelector<HTMLInputElement>("#auto-stash")!;
 const theme = document.querySelector<HTMLSelectElement>("#theme")!;
 const language = document.querySelector<HTMLSelectElement>("#language")!;
 const leftClick = document.querySelector<HTMLSelectElement>("#left-click")!;
-const menuCaptureAll = document.querySelector<HTMLInputElement>("#menu-capture-all")!;
-const menuCaptureCurrent = document.querySelector<HTMLInputElement>("#menu-capture-current")!;
+const menuStashAll = document.querySelector<HTMLInputElement>("#menu-stash-all")!;
+const menuStashCurrent = document.querySelector<HTMLInputElement>("#menu-stash-current")!;
 const shortcutValue = document.querySelector<HTMLElement>("#shortcut-value")!;
-const shortcutPath = document.querySelector<HTMLElement>("#shortcut-path")!;
 const shortcutOpen = document.querySelector<HTMLButtonElement>("#shortcut-open")!;
 const status = document.querySelector<HTMLElement>("#status")!;
 const brand = document.querySelector<HTMLElement>("#brand")!;
@@ -28,6 +29,9 @@ const backupInterval = document.querySelector<HTMLSelectElement>("#backup-interv
 const backupNow = document.querySelector<HTMLButtonElement>("#backup-now")!;
 const backupLast = document.querySelector<HTMLElement>("#backup-last")!;
 const backupList = document.querySelector<HTMLElement>("#backup-list")!;
+const backupToggle = document.querySelector<HTMLButtonElement>("#backup-toggle")!;
+const backupToggleLabel = document.querySelector<HTMLElement>("#backup-toggle-label")!;
+const backupToggleArrow = document.querySelector<HTMLElement>("#backup-toggle-arrow")!;
 const confirmDialog = document.querySelector<HTMLDialogElement>("#confirm-dialog")!;
 const confirmTitle = document.querySelector<HTMLElement>("#confirm-title")!;
 const confirmText = document.querySelector<HTMLElement>("#confirm-text")!;
@@ -51,11 +55,11 @@ function applyStaticText(): void {
   document.documentElement.lang = getLanguage() === "zh_CN" ? "zh-CN" : "en";
   document.title = t("optionsTitle");
   setText("heading", t("optionsHeading"));
-  setText("section-capture", t("optionsSectionCapture"));
-  setText("close-label", t("optionsCloseAfterCapture"));
+  setText("section-stash", t("optionsSectionStash"));
+  setText("close-label", t("optionsCloseAfterStash"));
   setText("close-hint", t("optionsCloseHint"));
-  setText("capture-batch-label", t("optionsCaptureAsBatch"));
-  setText("capture-batch-hint", t("optionsCaptureAsBatchHint"));
+  setText("auto-stash-label", t("optionsAutoStash"));
+  setText("auto-stash-hint", t("optionsAutoStashHint"));
   setText("section-backup", t("optionsSectionBackup"));
   setText("backup-hint", t("optionsBackupHint"));
   setText("backup-interval-label", t("optionsBackupInterval"));
@@ -65,25 +69,18 @@ function applyStaticText(): void {
   setText("section-appearance", t("optionsSectionAppearance"));
   setText("theme-label", t("optionsTheme"));
   setText("language-label", t("optionsLanguage"));
-  setText("language-hint", t("optionsLanguageHint"));
   setText("section-mouse", t("optionsSectionMouse"));
   setText("left-click-label", t("optionsLeftClick"));
   setText("right-menu-label", t("optionsRightMenu"));
-  setText("right-menu-hint", t("optionsRightMenuHint"));
-  setText("menu-all-label", t("optionsMenuCaptureAll"));
-  setText("menu-current-label", t("optionsMenuCaptureCurrent"));
+  setText("menu-all-label", t("optionsMenuStashAll"));
+  setText("menu-current-label", t("optionsMenuStashCurrent"));
   setText("section-shortcut", t("optionsSectionShortcut"));
   setText("shortcut-label", t("optionsShortcut"));
-  setText("shortcut-hint", t("optionsShortcutHint"));
-  setText("shortcut-path-hint", t("optionsShortcutPathHint"));
-  shortcutPath.textContent = shortcutSettingsUrl();
   setText("section-about", t("optionsSectionAbout"));
   setText("about-version-label", t("optionsAboutVersion"));
   setText("about-permissions-label", t("optionsAboutPermissions"));
   setText("about-license-label", t("optionsAboutLicense"));
-  setText("about-privacy", t("optionsAboutPrivacy"));
   setText("about-source-label", t("optionsAboutSource"));
-  setText("data-note", t("optionsDataNote"));
   back.textContent = t("optionsBack");
   back.setAttribute("aria-label", t("optionsBack"));
 
@@ -107,26 +104,27 @@ function applyStaticText(): void {
 }
 
 function fillForm(value: Settings): void {
-  closeAfterCapture.checked = value.closeAfterCapture;
-  captureAsBatch.checked = value.captureAsBatch;
+  closeAfterStash.checked = value.closeAfterStash;
+  autoStash.checked = value.autoStash;
   theme.value = value.theme;
   language.value = value.language;
   backupInterval.value = value.backupInterval;
   leftClick.value = value.leftClickAction;
-  menuCaptureAll.checked = value.menuCaptureAll;
-  menuCaptureCurrent.checked = value.menuCaptureCurrent;
+  menuStashAll.checked = value.menuStashAll;
+  menuStashCurrent.checked = value.menuStashCurrent;
 }
 
 function readForm(): Settings {
   return {
-    closeAfterCapture: closeAfterCapture.checked,
-    captureAsBatch: captureAsBatch.checked,
+    settingsVersion: SETTINGS_VERSION,
+    closeAfterStash: closeAfterStash.checked,
+    autoStash: autoStash.checked,
     theme: theme.value as Settings["theme"],
     language: language.value as Settings["language"],
     backupInterval: backupInterval.value as Settings["backupInterval"],
     leftClickAction: leftClick.value as Settings["leftClickAction"],
-    menuCaptureAll: menuCaptureAll.checked,
-    menuCaptureCurrent: menuCaptureCurrent.checked,
+    menuStashAll: menuStashAll.checked,
+    menuStashCurrent: menuStashCurrent.checked,
   };
 }
 
@@ -169,14 +167,14 @@ function queueSave(): void {
 }
 
 for (const control of [
-  closeAfterCapture,
-  captureAsBatch,
+  closeAfterStash,
+  autoStash,
   theme,
   language,
   backupInterval,
   leftClick,
-  menuCaptureAll,
-  menuCaptureCurrent,
+  menuStashAll,
+  menuStashCurrent,
 ]) {
   control.addEventListener("change", queueSave);
 }
@@ -196,7 +194,7 @@ async function loadShortcut(): Promise<void> {
 }
 
 /**
- * Browsers refuse `tabs.create` for their own privileged pages, so the inline
+ * Browsers refuse `tabs.create` for their own privileged links, so the inline
  * path is the reliable route and this only tries the shortcut.
  */
 function shortcutSettingsUrl(): string {
@@ -230,12 +228,23 @@ function formatBytes(bytes: number): string {
 }
 
 function backupSummaryText(snapshot: BackupSummary): string {
-  const { categories, groups, pages } = snapshot.counts;
-  const counts = t("optionsBackupCounts", [String(categories), String(groups), String(pages)]);
+  const { categories, stashes, links } = snapshot.counts;
+  const counts = t("optionsBackupCounts", [String(categories), String(stashes), String(links)]);
   return `${counts} · ${formatBytes(snapshot.bytes)}`;
 }
 
+function iconButton(name: IconName, label: string): HTMLButtonElement {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "backup-action";
+  button.title = label;
+  button.setAttribute("aria-label", label);
+  button.append(icon(name));
+  return button;
+}
+
 function renderBackups(list: BackupSummary[]): void {
+  backupToggleLabel.textContent = t("optionsBackupListTitle", [String(list.length)]);
   if (list.length === 0) {
     const empty = document.createElement("p");
     empty.className = "backup-empty";
@@ -250,23 +259,30 @@ function renderBackups(list: BackupSummary[]): void {
 
   backupList.replaceChildren(
     ...list.map((snapshot) => {
-      const restore = document.createElement("button");
-      restore.type = "button";
+      const restore = iconButton("rotate", t("commonRestore"));
       restore.dataset.restoreBackup = snapshot.id;
-      restore.textContent = t("commonRestore");
       restore.addEventListener("click", () => askRestore(snapshot));
+
+      const exportBtn = iconButton("download", t("commonExport"));
+      exportBtn.dataset.exportBackup = snapshot.id;
+      exportBtn.addEventListener("click", () => void exportBackup(snapshot));
+
+      const remove = iconButton("trash", t("commonDelete"));
+      remove.classList.add("danger");
+      remove.dataset.deleteBackup = snapshot.id;
+      remove.addEventListener("click", () => askDeleteBackup(snapshot));
 
       const row = document.createElement("div");
       row.className = "backup-row";
       const time = document.createElement("span");
       time.textContent = formatDateTime(snapshot.at_ms);
       const reason = document.createElement("span");
-      reason.className = "muted";
+      reason.className = "hint";
       reason.textContent = t(REASON_KEYS[snapshot.reason]);
       const meta = document.createElement("span");
       meta.className = "backup-meta";
       meta.textContent = backupSummaryText(snapshot);
-      row.append(time, reason, meta, restore);
+      row.append(time, reason, meta, exportBtn, restore, remove);
       return row;
     }),
   );
@@ -294,7 +310,10 @@ async function createBackup(): Promise<void> {
       return;
     }
     renderBackups(res.data);
-    showStatus(t("optionsBackupCreated"));
+    showStatus(
+      res.warning ? t("libraryBackupWarning") : t("optionsBackupCreated"),
+      Boolean(res.warning),
+    );
   } catch {
     showStatus(t("optionsBackupFailed", [errorText("E_STORAGE_WRITE")]), true);
   } finally {
@@ -302,13 +321,61 @@ async function createBackup(): Promise<void> {
   }
 }
 
-let pendingRestore: string | null = null;
+let pendingConfirm: { kind: "restore" | "delete"; id: string } | null = null;
 
 function askRestore(snapshot: BackupSummary): void {
-  pendingRestore = snapshot.id;
+  pendingConfirm = { kind: "restore", id: snapshot.id };
   confirmTitle.textContent = t("confirmRestoreBackupTitle");
   confirmText.textContent = t("confirmRestoreBackupBody", [formatDateTime(snapshot.at_ms)]);
+  // The dialog is shared; every opener must label both buttons.
+  confirmOk.textContent = t("commonRestore");
+  confirmCancel.textContent = t("commonCancel");
   confirmDialog.showModal();
+}
+
+function askDeleteBackup(snapshot: BackupSummary): void {
+  pendingConfirm = { kind: "delete", id: snapshot.id };
+  confirmTitle.textContent = t("confirmDeleteBackupTitle");
+  confirmText.textContent = t("confirmDeleteBackupBody", [formatDateTime(snapshot.at_ms)]);
+  confirmOk.textContent = t("commonDelete");
+  confirmCancel.textContent = t("commonCancel");
+  confirmDialog.showModal();
+}
+
+async function deleteBackup(id: string): Promise<void> {
+  try {
+    const res = await send<BackupSummary[]>({ type: "backup:delete", id });
+    if (!res.ok) {
+      showStatus(t("optionsBackupFailed", [errorText(res.code)]), true);
+      return;
+    }
+    renderBackups(res.data);
+    showStatus(t("optionsBackupDeleted"));
+  } catch {
+    showStatus(t("optionsBackupFailed", [errorText("E_STORAGE_WRITE")]), true);
+  }
+}
+
+async function exportBackup(snapshot: BackupSummary): Promise<void> {
+  try {
+    const res = await send<{ text: string; at_ms: number }>({
+      type: "backup:export",
+      id: snapshot.id,
+    });
+    if (!res.ok) {
+      showStatus(t("optionsBackupFailed", [errorText(res.code)]), true);
+      return;
+    }
+    const blob = new Blob([res.data.text], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `tabdrawer_snapshot_${stampFile(res.data.at_ms)}.json`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  } catch {
+    showStatus(t("optionsBackupFailed", [errorText("E_STORAGE_READ")]), true);
+  }
 }
 
 async function restoreBackup(id: string): Promise<void> {
@@ -319,7 +386,10 @@ async function restoreBackup(id: string): Promise<void> {
       return;
     }
     renderBackups(res.data);
-    showStatus(t("optionsBackupRestored"));
+    showStatus(
+      res.warning ? t("libraryBackupWarning") : t("optionsBackupRestored"),
+      Boolean(res.warning),
+    );
   } catch {
     showStatus(t("optionsBackupFailed", [errorText("E_STORAGE_WRITE")]), true);
   }
@@ -328,20 +398,37 @@ async function restoreBackup(id: string): Promise<void> {
 backupNow.addEventListener("click", () => void createBackup());
 
 confirmCancel.addEventListener("click", () => {
-  pendingRestore = null;
+  pendingConfirm = null;
   confirmDialog.close();
 });
 
 confirmDialog.addEventListener("close", () => {
-  pendingRestore = null;
+  pendingConfirm = null;
 });
 
 confirmOk.addEventListener("click", () => {
-  const id = pendingRestore;
-  pendingRestore = null;
+  const pending = pendingConfirm;
+  pendingConfirm = null;
   confirmDialog.close();
-  if (id) void restoreBackup(id);
+  if (!pending) return;
+  if (pending.kind === "restore") void restoreBackup(pending.id);
+  else void deleteBackup(pending.id);
 });
+
+let backupsCollapsed = true;
+
+function applyBackupListState(): void {
+  backupList.hidden = backupsCollapsed;
+  backupToggle.setAttribute("aria-expanded", String(!backupsCollapsed));
+  backupToggleArrow.textContent = backupsCollapsed ? "▸" : "▾";
+}
+
+backupToggle.addEventListener("click", () => {
+  backupsCollapsed = !backupsCollapsed;
+  applyBackupListState();
+});
+
+applyBackupListState();
 
 // Backups also change from the background (deletes, interval snapshots), so
 // keep the list live instead of showing a stale one.

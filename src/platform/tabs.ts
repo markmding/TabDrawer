@@ -1,22 +1,22 @@
-import { DataError, type Page } from "../core/model";
-import { isRestorableUrl, pageTitle, sanitizeFaviconUrl } from "../core/url";
+import { DataError } from "../core/model";
+import { isRestorableUrl, tabTitle, sanitizeFaviconUrl } from "../core/url";
 import { browser } from "./browser";
 
-export interface CapturedPage {
+export interface CapturedLink {
   title: string;
   url: string;
   favicon: string;
   favicon_url: string;
 }
 
-export interface Capture {
-  pages: CapturedPage[];
+export interface StashCapture {
+  links: CapturedLink[];
   tabIds: number[];
   windowId: number;
   skipped: number;
 }
 
-export async function captureWindowTabs(): Promise<Capture> {
+export async function stashWindowTabs(): Promise<StashCapture> {
   const [focused] = await browser.tabs.query({ active: true, lastFocusedWindow: true });
   let windowId = focused?.windowId;
 
@@ -29,7 +29,7 @@ export async function captureWindowTabs(): Promise<Capture> {
   const tabs = await browser.tabs.query({ windowId });
   tabs.sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
 
-  const pages: CapturedPage[] = [];
+  const links: CapturedLink[] = [];
   const tabIds: number[] = [];
   let skipped = 0;
 
@@ -40,8 +40,8 @@ export async function captureWindowTabs(): Promise<Capture> {
       skipped += 1;
       continue;
     }
-    pages.push({
-      title: pageTitle(tab.title, url),
+    links.push({
+      title: tabTitle(tab.title, url),
       url,
       favicon: tab.favIconUrl ?? "",
       favicon_url: sanitizeFaviconUrl(tab.favIconUrl ?? ""),
@@ -49,22 +49,22 @@ export async function captureWindowTabs(): Promise<Capture> {
     if (tab.id !== undefined) tabIds.push(tab.id);
   }
 
-  return { pages, tabIds, windowId, skipped };
+  return { links, tabIds, windowId, skipped };
 }
 
-export async function captureActiveTab(): Promise<Capture> {
+export async function stashActiveTab(): Promise<StashCapture> {
   const [tab] = await browser.tabs.query({ active: true, lastFocusedWindow: true });
   if (!tab || tab.windowId === undefined) throw new DataError("E_NO_TABS");
 
   const url = tab.url ?? "";
   if (tab.pinned || !url || !isRestorableUrl(url)) {
-    return { pages: [], tabIds: [], windowId: tab.windowId, skipped: tab.pinned ? 0 : 1 };
+    return { links: [], tabIds: [], windowId: tab.windowId, skipped: tab.pinned ? 0 : 1 };
   }
 
   return {
-    pages: [
+    links: [
       {
-        title: pageTitle(tab.title, url),
+        title: tabTitle(tab.title, url),
         url,
         favicon: tab.favIconUrl ?? "",
         favicon_url: sanitizeFaviconUrl(tab.favIconUrl ?? ""),
@@ -103,13 +103,13 @@ export async function openLibrary(): Promise<void> {
   await browser.tabs.create({ url });
 }
 
-export async function openPage(url: string): Promise<void> {
+export async function openLink(url: string): Promise<void> {
   if (!isRestorableUrl(url)) return;
   await browser.tabs.create({ url, active: true });
 }
 
-export async function restoreGroup(pages: Page[]): Promise<number> {
-  const urls = pages.map((page) => page.url).filter(isRestorableUrl);
+export async function restoreStash(links: Array<{ url: string; title?: string }>): Promise<number> {
+  const urls = links.map((link) => link.url).filter(isRestorableUrl);
   if (urls.length === 0) return 0;
   await browser.windows.create({ url: urls });
   return urls.length;

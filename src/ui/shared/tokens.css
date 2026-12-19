@@ -6,6 +6,21 @@
 
 html {
   scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+html::-webkit-scrollbar {
+  width: 8px;
+}
+html::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+html::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+}
+html::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 :root {
@@ -13,13 +28,14 @@ html {
   --surface: #f4f7f6;
   --fg: #0f1f1e;
   --muted: #5c6f6d;
+  --hint: #7a8b88;
   --border: #dce7e4;
   --accent: #0e4f49;
   --accent-strong: #0a3b36;
   --danger: #b4302a;
   --type-category: #0e4f49;
-  --type-group: #16794f;
-  --type-page: #2f5fd0;
+  --type-stash: #16794f;
+  --type-link: #2f5fd0;
   --type-trash: #a8631b;
   --radius: 8px;
   --row-height: 32px;
@@ -33,13 +49,14 @@ html {
   --surface: #162523;
   --fg: #e8f1ef;
   --muted: #93a9a5;
+  --hint: #7f9491;
   --border: #263a37;
   --accent: #7fd1c0;
   --accent-strong: #9bdccf;
   --danger: #f08a7f;
   --type-category: #7fd1c0;
-  --type-group: #56a896;
-  --type-page: #7fa8d9;
+  --type-stash: #56a896;
+  --type-link: #7fa8d9;
   --type-trash: #d6a25a;
 }
 
@@ -49,13 +66,14 @@ html {
     --surface: #162523;
     --fg: #e8f1ef;
     --muted: #93a9a5;
+    --hint: #7f9491;
     --border: #263a37;
     --accent: #7fd1c0;
     --accent-strong: #9bdccf;
     --danger: #f08a7f;
     --type-category: #7fd1c0;
-    --type-group: #56a896;
-    --type-page: #7fa8d9;
+    --type-stash: #56a896;
+    --type-link: #7fa8d9;
     --type-trash: #d6a25a;
   }
 }
@@ -88,6 +106,10 @@ html {
   font-weight: 400;
   white-space: nowrap;
 }
+.hint {
+  color: var(--hint);
+  font-size: 0.72rem;
+}
 .type-icon {
   display: inline-flex;
   align-items: center;
@@ -101,11 +123,11 @@ html {
 .type-category {
   color: var(--type-category);
 }
-.type-group {
-  color: var(--type-group);
+.type-stash {
+  color: var(--type-stash);
 }
-.type-page {
-  color: var(--type-page);
+.type-link {
+  color: var(--type-link);
 }
 .type-trash {
   color: var(--type-trash);

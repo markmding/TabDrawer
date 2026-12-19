@@ -12,7 +12,7 @@ export function sanitizeFaviconUrl(value: string | undefined): string {
   return isRestorableUrl(value) ? value : "";
 }
 
-export function pageTitle(title: string | undefined, url: string): string {
+export function tabTitle(title: string | undefined, url: string): string {
   const trimmed = title?.trim();
   return trimmed ? trimmed : url;
 }

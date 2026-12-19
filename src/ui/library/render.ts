@@ -1,10 +1,11 @@
-import { findCategory, countPages } from "../../core/library";
-import type { Category, Group, Page, TrashEntry } from "../../core/model";
-import { searchPages } from "../../core/search";
-import { isRestorableUrl } from "../../core/url";
-import { formatDateTime, formatTimestamp, t } from "../shared/i18n";
-import { icon } from "../shared/icons";
+import { findCategory, countLinks, totalLinks } from "../../core/library";
+import type { Category, Link, Stash, TrashEntry } from "../../core/model";
+import { searchLinks } from "../../core/search";
+import { isRestorableUrl, sanitizeFaviconUrl } from "../../core/url";
+import { formatTimestamp, t } from "../shared/i18n";
+import { icon, PRESET_ICON_NAMES, type IconName } from "../shared/icons";
 import { content, h, selectionBar, tree } from "./dom";
+import { updateSelectionBar } from "./selection";
 import { state } from "./state";
 
 export function categoryLabel(category: Category): string {
@@ -14,30 +15,51 @@ export function categoryLabel(category: Category): string {
   return category.is_system ? t("categoryUncategorized") : t("libraryUntitled");
 }
 
-export function groupLabel(group: Group): string {
-  return group.name.trim() || t("libraryUntitled");
+export function stashLabel(stash: Stash): string {
+  return stash.name.trim() || t("libraryUntitled");
 }
 
-export function pagesLabel(count: number): string {
-  return t("commonPages", [String(count)]);
+export function linksLabel(count: number): string {
+  return t("commonLinks", [String(count)]);
 }
 
 function categoryHasChildren(category: Category): boolean {
-  return category.categories.length > 0 || category.groups.length > 0 || category.pages.length > 0;
+  return category.categories.length > 0 || category.links.length > 0;
+}
+
+/** Stash ids referenced by links directly inside this category, newest first. */
+function stashesIn(category: Category): Stash[] {
+  const lib = state.lib;
+  if (!lib) return [];
+  const used = new Set<string>();
+  for (const link of category.links) if (link.stash_id) used.add(link.stash_id);
+  return lib.stashes.filter((stash) => used.has(stash.id)).sort((a, b) => b.at_ms - a.at_ms);
+}
+
+function linksOfStash(category: Category, stashId: string): Link[] {
+  return category.links.filter((link) => link.stash_id === stashId);
+}
+
+export function linksWithoutStash(category: Category): Link[] {
+  const lib = state.lib;
+  const known = new Set(lib ? lib.stashes.map((stash) => stash.id) : []);
+  return category.links.filter((link) => !link.stash_id || !known.has(link.stash_id));
 }
 
 export function collectOutlineIds(
   category: Category,
   categories: string[],
-  groups: string[],
+  stashes: string[],
   includeSelf = false,
 ): void {
   if (includeSelf) categories.push(category.id);
   for (const child of category.categories) {
     categories.push(child.id);
-    collectOutlineIds(child, categories, groups);
+    collectOutlineIds(child, categories, stashes);
   }
-  for (const group of category.groups) groups.push(group.id);
+  for (const link of category.links) {
+    if (link.stash_id) stashes.push(link.stash_id);
+  }
 }
 
 export function collectDescendantIds(category: Category, out: Set<string>): void {
@@ -52,32 +74,30 @@ function sectionTitle(text: string): HTMLHeadingElement {
 }
 
 export function rebuildCounts(): void {
-  state.pageCounts = new Map();
-  state.totalPageCount = 0;
+  state.linkCounts = new Map();
+  state.totalLinkCount = 0;
   const lib = state.lib;
   if (!lib) return;
 
   const walk = (categories: Category[]): number => {
     let total = 0;
     for (const category of categories) {
-      let count = category.pages.length;
-      for (const group of category.groups) count += group.pages.length;
-      count += walk(category.categories);
-      state.pageCounts.set(category.id, count);
+      const count = category.links.length + walk(category.categories);
+      state.linkCounts.set(category.id, count);
       total += count;
     }
     return total;
   };
 
-  state.totalPageCount = walk(lib.categories);
+  state.totalLinkCount = walk(lib.categories);
 }
 
 export function categoryCount(category: Category): number {
-  return state.pageCounts.get(category.id) ?? countPages(category);
+  return state.linkCounts.get(category.id) ?? countLinks(category);
 }
 
 function treeItem(category: Category, depth: number): HTMLElement {
-  const hasChildren = category.categories.length > 0;
+  const hasChildren = categoryHasChildren(category);
   const isCollapsed = state.collapsed.has(category.id);
   const attrs: Record<string, string | boolean> = {
     type: "button",
@@ -115,22 +135,76 @@ function treeItem(category: Category, depth: number): HTMLElement {
       )
     : h("span", { class: "twisty", "aria-hidden": "true" });
 
-  return h("div", { class: "tree-row", style: `--depth:${depth}` }, toggle, main);
+  const add = h(
+    "button",
+    {
+      type: "button",
+      class: "tree-add",
+      "data-new-subcategory": category.id,
+      "data-write": "true",
+      title: t("commonNewSubcategory"),
+      "aria-label": t("commonNewSubcategory"),
+    },
+    "+",
+  );
+
+  return h("div", { class: "tree-row", style: `--depth:${depth}` }, toggle, main, add);
+}
+
+/** A stash is a leaf in the sidebar: selecting it opens its category. */
+function treeStashItem(
+  category: Category,
+  stash: Stash,
+  depth: number,
+  count: number,
+): HTMLElement {
+  const item = h(
+    "button",
+    {
+      type: "button",
+      class: "tree-item stash-item",
+      "data-select-stash": stash.id,
+      "data-category-id": category.id,
+    },
+    h("span", { class: "type-icon type-stash" }, icon("stack")),
+    h("span", { class: "tree-name" }, stashLabel(stash)),
+    h("span", { class: "count" }, String(count)),
+  );
+
+  return h(
+    "div",
+    { class: "tree-row", style: `--depth:${depth}` },
+    h("span", { class: "twisty", "aria-hidden": "true" }),
+    item,
+  );
 }
 
 export function renderTree(): void {
   const lib = state.lib;
   if (!lib) return;
-  const nodes: Array<Node | string> = [
+  const nodes: Array<Node | string> = [];
+
+  nodes.push(
     h(
       "div",
-      { class: "side-head" },
-      h("span", { class: "side-title" }, t("libraryCategories")),
+      { class: "tree-row", style: "--depth:0" },
+      h("span", { class: "twisty", "aria-hidden": "true" }),
       h(
         "button",
         {
           type: "button",
-          class: "icon-btn",
+          class: `tree-item ${state.selected === "all" ? "is-active" : ""}`,
+          "data-select": "all",
+          "data-root-drop": "true",
+        },
+        h("span", { class: "tree-name" }, t("libraryAllCategories")),
+        h("span", { class: "count" }, String(state.totalLinkCount)),
+      ),
+      h(
+        "button",
+        {
+          type: "button",
+          class: "tree-add",
           "data-new-category": "true",
           "data-write": "true",
           title: t("commonNewCategory"),
@@ -139,26 +213,19 @@ export function renderTree(): void {
         "+",
       ),
     ),
-  ];
-
-  nodes.push(
-    h(
-      "button",
-      {
-        type: "button",
-        class: `tree-item ${state.selected === "all" ? "is-active" : ""}`,
-        "data-select": "all",
-        "data-root-drop": "true",
-      },
-      h("span", {}, t("commonAll")),
-      h("span", { class: "count" }, String(state.totalPageCount)),
-    ),
   );
 
   const walk = (categories: Category[], depth: number): void => {
     for (const category of categories) {
       nodes.push(treeItem(category, depth));
-      if (!state.collapsed.has(category.id)) walk(category.categories, depth + 1);
+      if (!state.collapsed.has(category.id)) {
+        walk(category.categories, depth + 1);
+        for (const stash of stashesIn(category)) {
+          nodes.push(
+            treeStashItem(category, stash, depth + 1, linksOfStash(category, stash.id).length),
+          );
+        }
+      }
     }
   };
   walk(lib.categories, 0);
@@ -180,22 +247,108 @@ export function renderTree(): void {
   tree.replaceChildren(...nodes);
 }
 
+const PRESET_ICONS = new Set<string>(PRESET_ICON_NAMES);
+
+function iconButton(
+  attrs: Record<string, string | boolean>,
+  label: string,
+  name: IconName,
+): HTMLButtonElement {
+  return h(
+    "button",
+    { type: "button", class: "icon-action", title: label, "aria-label": label, ...attrs },
+    icon(name),
+  );
+}
+
+function contentTop(header: HTMLElement): HTMLElement {
+  const top = h("div", { class: "content-top" });
+  if (state.selectedLinks.size > 0) {
+    selectionBar.hidden = false;
+    top.append(selectionBar);
+    updateSelectionBar();
+  } else {
+    top.append(header);
+  }
+  return top;
+}
+
+function linkIconElement(link: Link): HTMLElement {
+  const wrap = h("span", { class: "link-icon type-link" });
+  if (link.icon && PRESET_ICONS.has(link.icon)) {
+    wrap.append(icon(link.icon as IconName));
+    return wrap;
+  }
+  const faviconUrl = sanitizeFaviconUrl(link.favicon_url);
+  if (faviconUrl) {
+    const img = document.createElement("img");
+    img.className = "link-favicon";
+    img.alt = "";
+    img.loading = "lazy";
+    img.src = faviconUrl;
+    img.addEventListener("error", () => img.replaceWith(icon("globe")));
+    wrap.append(img);
+    return wrap;
+  }
+  wrap.append(icon("globe"));
+  return wrap;
+}
+
+function categoryActions(category: Category): HTMLElement {
+  const actions = h("div", { class: "actions" });
+  if (categoryHasChildren(category)) {
+    actions.append(
+      iconButton({ "data-expand-all": category.id }, t("libraryExpandAll"), "expand"),
+      iconButton({ "data-collapse-all": category.id }, t("libraryCollapseAll"), "collapse"),
+    );
+  }
+  actions.append(
+    iconButton(
+      { "data-new-subcategory": category.id, "data-write": "true" },
+      t("commonNewSubcategory"),
+      "plus",
+    ),
+    iconButton({ "data-export-category": category.id }, t("libraryExportCategory"), "download"),
+  );
+  if (!category.is_system) {
+    actions.append(
+      iconButton(
+        { "data-move-category": category.id, "data-write": "true" },
+        t("commonMove"),
+        "move",
+      ),
+      iconButton(
+        { "data-rename-category": category.id, "data-write": "true" },
+        t("commonRename"),
+        "pencil",
+      ),
+      iconButton(
+        { "data-delete-category": category.id, "data-write": "true", class: "danger" },
+        t("commonDelete"),
+        "trash",
+      ),
+    );
+  }
+  return actions;
+}
+
 export function renderContent(): void {
   const lib = state.lib;
   if (!lib) return;
-  // The selection bar belongs to the second level of the content header; detach
-  // it first so views without link selection do not keep a stale copy around.
   selectionBar.remove();
   if (state.query.trim()) {
-    content.replaceChildren(renderSearch());
+    content.replaceChildren(...renderSearchView());
+    updateSelectionBar();
     return;
   }
   if (state.selected === "trash") {
     content.replaceChildren(renderTrash());
+    updateSelectionBar();
     return;
   }
   if (state.selected === "all") {
     content.replaceChildren(renderOverview());
+    updateSelectionBar();
     return;
   }
 
@@ -203,88 +356,42 @@ export function renderContent(): void {
   if (!hit) {
     state.selected = "all";
     content.replaceChildren(renderOverview());
+    updateSelectionBar();
     return;
   }
 
   const category = hit.category;
-  const actions = h("div", { class: "actions" });
-  if (categoryHasChildren(category)) {
-    actions.append(
-      h("button", { type: "button", "data-expand-all": category.id }, t("libraryExpandAll")),
-      h("button", { type: "button", "data-collapse-all": category.id }, t("libraryCollapseAll")),
-    );
-  }
-  actions.append(
-    h(
-      "button",
-      { type: "button", "data-new-subcategory": category.id, "data-write": "true" },
-      t("commonNewSubcategory"),
-    ),
-    h(
-      "button",
-      { type: "button", "data-export-category": category.id },
-      t("libraryExportCategory"),
-    ),
-  );
-  if (!category.is_system) {
-    actions.append(
-      h(
-        "button",
-        { type: "button", "data-move-category": category.id, "data-write": "true" },
-        t("commonMove"),
-      ),
-      h(
-        "button",
-        { type: "button", "data-rename-category": category.id, "data-write": "true" },
-        t("commonRename"),
-      ),
-      h(
-        "button",
-        {
-          type: "button",
-          class: "danger",
-          "data-delete-category": category.id,
-          "data-write": "true",
-        },
-        t("commonDelete"),
-      ),
-    );
-  }
+  const actions = categoryActions(category);
 
-  const nodes: Array<Node | string> = [
+  const header = h(
+    "div",
+    { class: "content-head" },
+    h("div", { class: "crumbs" }, hit.path.map(categoryLabel).join(" / ")),
     h(
       "div",
-      { class: "content-top" },
+      { class: "head-row" },
+      h("h1", { class: "content-title" }, categoryLabel(category)),
       h(
-        "div",
-        { class: "content-head" },
-        h("div", { class: "crumbs" }, hit.path.map(categoryLabel).join(" / ")),
-        h(
-          "div",
-          { class: "head-row" },
-          h("h1", { class: "content-title" }, categoryLabel(category)),
-          h(
-            "span",
-            { class: "content-meta" },
-            t("libraryCategoryMetaSubs", [
-              String(categoryCount(category)),
-              String(category.categories.length),
-            ]),
-          ),
-          actions,
-        ),
+        "span",
+        { class: "content-meta" },
+        t("libraryCategoryMetaSubs", [
+          String(categoryCount(category)),
+          String(category.categories.length),
+        ]),
       ),
-      selectionBar,
+      actions,
     ),
-  ];
+  );
 
+  const nodes: Array<Node | string> = [contentTop(header)];
   if (!categoryHasChildren(category)) {
     content.replaceChildren(...nodes, h("div", { class: "empty" }, t("libraryEmptyCategory")));
+    updateSelectionBar();
     return;
   }
-
   nodes.push(renderOutlineChildren(category, true));
   content.replaceChildren(...nodes);
+  updateSelectionBar();
 }
 
 function renderCategoryBranch(category: Category): HTMLElement {
@@ -318,7 +425,35 @@ function renderCategoryBranch(category: Category): HTMLElement {
       { type: "button", class: "outline-name", "data-select": category.id },
       categoryLabel(category),
     ),
-    h("span", { class: "muted" }, pagesLabel(categoryCount(category))),
+    h("span", { class: "hint" }, linksLabel(categoryCount(category))),
+    h(
+      "span",
+      { class: "outline-actions" },
+      iconButton(
+        { "data-new-subcategory": category.id, "data-write": "true" },
+        t("commonNewSubcategory"),
+        "plus",
+      ),
+      ...(category.is_system
+        ? []
+        : [
+            iconButton(
+              { "data-rename-category": category.id, "data-write": "true" },
+              t("commonRename"),
+              "pencil",
+            ),
+            iconButton(
+              { "data-move-category": category.id, "data-write": "true" },
+              t("commonMove"),
+              "move",
+            ),
+            iconButton(
+              { "data-delete-category": category.id, "data-write": "true", class: "danger" },
+              t("commonDelete"),
+              "trash",
+            ),
+          ]),
+    ),
   );
 
   const block = h("div", { class: "outline-cat" }, row);
@@ -339,83 +474,130 @@ function renderOutlineChildren(category: Category, withHeadings: boolean): HTMLE
     for (const child of category.categories) body.append(renderCategoryBranch(child));
   }
 
-  if (category.groups.length > 0) {
-    body.append(heading(t("libraryGroups")));
-    const groups = h("div", { class: "group-list", "data-group-list": category.id });
-    for (const group of category.groups) groups.append(renderGroup(group));
-    body.append(groups);
+  const stashes = stashesIn(category);
+  if (stashes.length > 0) {
+    body.append(heading(t("libraryStashes")));
+    const list = h("div", { class: "stash-list", "data-stash-list": category.id });
+    for (const stash of stashes) {
+      list.append(renderStash(stash, linksOfStash(category, stash.id), category));
+    }
+    body.append(list);
   }
 
-  body.append(heading(t("libraryLoose")));
-  const loose = h("ul", {
-    class: "pages",
-    "data-page-list": "category",
-    "data-category-id": category.id,
-  });
-  if (category.pages.length > 0) {
-    for (const page of category.pages) loose.append(renderPage(page));
-  } else {
-    loose.append(h("li", { class: "muted empty-row" }, t("commonNoLoose")));
+  const loose = linksWithoutStash(category);
+  const looseCollapsed = state.collapsedNoStash.has(category.id);
+  const looseHead = h(
+    "div",
+    { class: "section-head", "data-drop-nostash": "true" },
+    loose.length > 0
+      ? h(
+          "button",
+          {
+            type: "button",
+            class: "twisty",
+            "data-toggle-no-stash": category.id,
+            "aria-expanded": String(!looseCollapsed),
+            "aria-label": t("treeToggle"),
+          },
+          looseCollapsed ? "▸" : "▾",
+        )
+      : h("span", { class: "twisty", "aria-hidden": "true" }),
+    h("span", { class: "section-label" }, t("libraryNoStash")),
+    h("span", { class: "hint" }, linksLabel(loose.length)),
+    loose.length > 0
+      ? h(
+          "button",
+          {
+            type: "button",
+            class: "icon-action danger",
+            "data-delete-no-stash": category.id,
+            "data-write": "true",
+            title: t("commonDelete"),
+            "aria-label": t("commonDelete"),
+          },
+          icon("trash"),
+        )
+      : null,
+  );
+
+  // "No stash" is a derived view: hide it entirely when there is nothing to show.
+  if (loose.length > 0) {
+    body.append(looseHead);
+    if (!looseCollapsed) {
+      const list = h("ul", {
+        class: "links",
+        "data-link-list": "category",
+        "data-category-id": category.id,
+      });
+      for (const link of loose) list.append(renderLink(link));
+      body.append(list);
+    }
   }
-  body.append(loose);
 
   return body;
 }
 
-function renderGroup(group: Group): HTMLElement {
+function renderStash(stash: Stash, links: Link[], category: Category): HTMLElement {
   const restoreAttrs: Record<string, string | boolean> = {
     type: "button",
-    "data-restore-group": group.id,
+    "data-open-stash": stash.id,
     "data-write": "true",
   };
-  if (group.pages.length === 0) {
+  if (links.length === 0) {
     restoreAttrs.disabled = "true";
     restoreAttrs["data-empty-restore"] = "true";
   }
 
-  const collapsed = state.collapsedGroups.has(group.id);
+  const collapsed = state.collapsedStashes.has(stash.id);
+  // The checkbox lives in the header even when the list is collapsed, because
+  // the header is the only selectable surface while its rows are hidden.
+  const checkbox =
+    links.length > 0
+      ? h("input", {
+          type: "checkbox",
+          class: "stash-check",
+          "data-stash-check": stash.id,
+          "aria-label": t("selectionSelectStash"),
+        })
+      : null;
   const header = h(
     "header",
-    { class: "group-head", draggable: "true", "data-drag-group": group.id },
-    h("span", { class: "drag-handle", "aria-hidden": "true" }, "⠿"),
+    {
+      class: "stash-head",
+      "data-drop-stash": stash.id,
+      "data-category-id": category.id,
+    },
     h(
       "div",
-      { class: "group-title" },
-      group.pages.length > 0
+      { class: "stash-title" },
+      links.length > 0
         ? h(
             "button",
             {
               type: "button",
               class: "twisty",
-              "data-toggle-group": group.id,
+              "data-toggle-stash": stash.id,
               "aria-expanded": String(!collapsed),
               "aria-label": t("treeToggle"),
             },
             collapsed ? "▸" : "▾",
           )
         : h("span", { class: "twisty", "aria-hidden": "true" }),
-      group.pages.length > 0 && !collapsed
-        ? h("input", {
-            type: "checkbox",
-            class: "group-check",
-            "data-group-check": group.id,
-            "aria-label": t("selectionSelectGroup"),
-          })
-        : null,
-      h("span", { class: "type-icon type-group" }, icon("stack")),
-      h("strong", { title: groupLabel(group) }, groupLabel(group)),
-      h("span", { class: "muted" }, pagesLabel(group.pages.length)),
+      checkbox,
+      h("span", { class: "type-icon type-stash" }, icon("stack")),
+      h("strong", { title: stashLabel(stash) }, stashLabel(stash)),
+      h("span", { class: "hint" }, linksLabel(links.length)),
     ),
     h(
       "div",
-      { class: "group-actions" },
+      { class: "stash-actions" },
       h(
         "button",
         {
           ...restoreAttrs,
           class: "icon-action",
-          title: t("commonRestore"),
-          "aria-label": t("commonRestore"),
+          title: t("commonOpen"),
+          "aria-label": t("commonOpen"),
         },
         icon("external"),
       ),
@@ -424,10 +606,10 @@ function renderGroup(group: Group): HTMLElement {
         {
           type: "button",
           class: "icon-action",
-          "data-move-group": group.id,
+          "data-move-stash": stash.id,
           "data-write": "true",
-          title: t("commonMove"),
-          "aria-label": t("commonMove"),
+          title: t("stashMove"),
+          "aria-label": t("stashMove"),
         },
         icon("move"),
       ),
@@ -436,10 +618,10 @@ function renderGroup(group: Group): HTMLElement {
         {
           type: "button",
           class: "icon-action",
-          "data-rename-group": group.id,
+          "data-rename-stash": stash.id,
           "data-write": "true",
-          title: t("commonRename"),
-          "aria-label": t("commonRename"),
+          title: t("stashRename"),
+          "aria-label": t("stashRename"),
         },
         icon("pencil"),
       ),
@@ -447,45 +629,90 @@ function renderGroup(group: Group): HTMLElement {
         "button",
         {
           type: "button",
-          class: "icon-action danger",
-          "data-delete-group": group.id,
+          class: "icon-action",
+          "data-unstash": stash.id,
           "data-write": "true",
-          title: t("commonDelete"),
-          "aria-label": t("commonDelete"),
+          title: t("stashUnstash"),
+          "aria-label": t("stashUnstash"),
+        },
+        icon("unlink"),
+      ),
+      h(
+        "button",
+        {
+          type: "button",
+          class: "icon-action danger",
+          "data-delete-stash": stash.id,
+          "data-write": "true",
+          title: t("stashDelete"),
+          "aria-label": t("stashDelete"),
         },
         icon("trash"),
       ),
     ),
   );
 
-  const pages = h("ul", {
-    class: "pages",
-    "data-page-list": "group",
-    "data-group-id": group.id,
+  const list = h("ul", {
+    class: "links",
+    "data-link-list": "stash",
+    "data-stash-id": stash.id,
   });
-  if (group.pages.length === 0) {
-    pages.append(h("li", { class: "muted empty-row" }, t("commonEmptyGroup")));
+  if (links.length === 0) {
+    list.append(
+      h(
+        "li",
+        { class: "empty-row empty-hint" },
+        h("span", { class: "hint" }, t("commonEmptyStash")),
+        h(
+          "button",
+          {
+            type: "button",
+            class: "icon-action danger",
+            "data-delete-stash": stash.id,
+            "data-write": "true",
+            title: t("stashDelete"),
+            "aria-label": t("stashDelete"),
+          },
+          icon("trash"),
+        ),
+      ),
+    );
   } else if (!collapsed) {
-    for (const page of group.pages) pages.append(renderPage(page));
+    for (const link of links) list.append(renderLink(link));
   }
 
-  return h("section", { class: "group", "data-group-id": group.id }, header, pages);
+  return h(
+    "section",
+    { class: "stash", "data-stash-id": stash.id, "data-category-id": category.id },
+    header,
+    list,
+  );
 }
 
-function renderPage(page: Page): HTMLLIElement {
-  let host = page.url;
+function renderLink(link: Link, opts: { path?: string } = {}): HTMLLIElement {
+  let host = link.url;
   try {
-    host = new URL(page.url).host;
+    host = new URL(link.url).host;
   } catch {
     // keep raw url
   }
 
+  const selected = state.selectedLinks.has(link.id);
   const attrs: Record<string, string | boolean> = {
-    class: "page-row",
+    class: "link-row" + (selected ? " is-selected" : ""),
     draggable: "true",
-    "data-drag-page": page.id,
+    "data-drag-link": link.id,
+    "data-link-id": link.id,
   };
-  if (isRestorableUrl(page.url)) attrs["data-open-url"] = page.url;
+  if (isRestorableUrl(link.url)) attrs["data-open-url"] = link.url;
+
+  const meta = h(
+    "div",
+    { class: "link-meta" },
+    h("span", { class: "link-host" }, host),
+    opts.path ? h("span", { class: "hint" }, opts.path) : null,
+    link.notes ? h("span", { class: "link-note", title: link.notes }, link.notes) : null,
+  );
 
   return h(
     "li",
@@ -493,44 +720,44 @@ function renderPage(page: Page): HTMLLIElement {
     h("span", { class: "drag-handle", "aria-hidden": "true" }, "⠿"),
     h(
       "label",
-      { class: "page-check-hit", "data-page-check-hit": "true" },
+      { class: "link-check-hit", "data-link-check-hit": "true" },
       h("input", {
         type: "checkbox",
-        class: "page-check",
-        "data-page-check": page.id,
+        class: "link-check",
+        "data-link-check": link.id,
         "data-write": "true",
-        "aria-label": page.title,
-        checked: state.selectedPages.has(page.id),
+        "aria-label": link.title,
+        checked: selected,
       }),
     ),
-    h("span", { class: "type-icon type-page" }, icon("globe")),
+    linkIconElement(link),
     h(
       "div",
-      { class: "page-main" },
-      h("span", { class: "page-title", title: page.title }, page.title),
-      h(
-        "div",
-        { class: "page-meta" },
-        h("span", { class: "page-host" }, host),
-        h(
-          "time",
-          {
-            datetime: new Date(page.captured_at_ms).toISOString(),
-            title: formatDateTime(page.captured_at_ms),
-          },
-          formatTimestamp(page.captured_at_ms),
-        ),
-      ),
+      { class: "link-main" },
+      h("span", { class: "link-title", title: link.title }, link.title),
+      meta,
     ),
     h(
       "div",
-      { class: "page-actions" },
+      { class: "link-actions" },
       h(
         "button",
         {
           type: "button",
           class: "icon-action",
-          "data-move-page": page.id,
+          "data-edit-link": link.id,
+          "data-write": "true",
+          title: t("commonEdit"),
+          "aria-label": t("commonEdit"),
+        },
+        icon("pencil"),
+      ),
+      h(
+        "button",
+        {
+          type: "button",
+          class: "icon-action",
+          "data-move-link": link.id,
           "data-write": "true",
           title: t("commonMove"),
           "aria-label": t("commonMove"),
@@ -542,7 +769,7 @@ function renderPage(page: Page): HTMLLIElement {
         {
           type: "button",
           class: "icon-action danger",
-          "data-delete-page": page.id,
+          "data-delete-link": link.id,
           "data-write": "true",
           title: t("commonDelete"),
           "aria-label": t("commonDelete"),
@@ -554,69 +781,70 @@ function renderPage(page: Page): HTMLLIElement {
 }
 
 function renderOverview(): HTMLElement {
-  const fragment = document.createDocumentFragment();
-  fragment.append(sectionTitle(t("libraryTopLevel")));
-  const overview = h("div", { class: "overview" });
-  const lib = state.lib;
-  if (lib) {
-    for (const category of lib.categories) {
-      const count = categoryCount(category);
-      const meta =
-        category.categories.length > 0
-          ? t("libraryCategoryMetaSubs", [String(count), String(category.categories.length)])
-          : t("libraryCategoryMeta", [String(count)]);
-      overview.append(
-        h(
-          "button",
-          { type: "button", class: "card", "data-select": category.id },
-          h(
-            "span",
-            { class: "card-head" },
-            h("span", { class: "type-icon type-category" }, icon("folder")),
-            h("strong", {}, categoryLabel(category)),
-          ),
-          h("span", { class: "muted" }, meta),
-        ),
-      );
-    }
-  }
-  fragment.append(overview);
-  return fragment as unknown as HTMLElement;
-}
-
-function renderSearch(): HTMLElement {
   const lib = state.lib;
   if (!lib) return h("div", {});
-  const hits = searchPages(lib, state.query);
-  if (hits.length === 0) {
-    return h("div", { class: "empty" }, t("librarySearchEmpty", [state.query]));
-  }
-
-  const results = h("div", { class: "search-results" });
-  for (const hit of hits) {
-    const path = [
-      ...hit.categoryPath.map((node) => (node.is_system ? t("categoryUncategorized") : node.name)),
-      hit.groupName ? hit.groupName.trim() || t("libraryUntitled") : t("libraryLoose"),
-    ].join(" / ");
-
-    results.append(
+  const header = h(
+    "div",
+    { class: "content-head" },
+    h("div", { class: "crumbs" }, t("libraryAllCategories")),
+    h(
+      "div",
+      { class: "head-row" },
+      h("h1", { class: "content-title" }, t("libraryAllCategories")),
+      h("span", { class: "content-meta" }, t("libraryCategoryMeta", [String(totalLinks(lib))])),
+    ),
+  );
+  const parts: HTMLElement[] = [contentTop(header)];
+  for (const category of lib.categories) {
+    parts.push(
       h(
         "div",
-        { class: "search-row" },
-        h("span", { class: "type-icon type-page" }, icon("globe")),
+        { class: "overview-category" },
         h(
           "div",
-          { class: "search-main" },
-          h("strong", {}, hit.page.title),
-          h("span", { class: "muted" }, path),
+          { class: "overview-cat-head" },
+          h("span", { class: "type-icon type-category" }, icon("folder")),
+          h("strong", {}, categoryLabel(category)),
+          h("span", { class: "hint" }, linksLabel(categoryCount(category))),
+          categoryActions(category),
         ),
-        isRestorableUrl(hit.page.url)
-          ? h("button", { type: "button", "data-open-url": hit.page.url }, t("commonOpen"))
-          : null,
+        renderOutlineChildren(category, true),
       ),
     );
   }
-  return results;
+  return h("div", {}, ...parts);
+}
+
+function renderSearchView(): HTMLElement[] {
+  const lib = state.lib;
+  if (!lib) return [];
+  const hits = searchLinks(lib, state.query);
+  const header = h(
+    "div",
+    { class: "content-head" },
+    h("div", { class: "crumbs" }, t("librarySearchTitle")),
+    h(
+      "div",
+      { class: "head-row" },
+      h("h1", { class: "content-title" }, t("librarySearchTitle")),
+      h("span", { class: "content-meta" }, t("librarySearchMeta", [String(hits.length)])),
+    ),
+  );
+  const nodes: HTMLElement[] = [contentTop(header)];
+  if (hits.length === 0) {
+    nodes.push(h("div", { class: "empty" }, t("librarySearchEmpty", [state.query])));
+    return nodes;
+  }
+  const list = h("ul", { class: "links" });
+  for (const hit of hits) {
+    const path = [
+      ...hit.categoryPath.map((node) => (node.is_system ? t("categoryUncategorized") : node.name)),
+      hit.stashName ? hit.stashName.trim() || t("libraryUntitled") : t("libraryNoStash"),
+    ].join(" / ");
+    list.append(renderLink(hit.link, { path }));
+  }
+  nodes.push(list);
+  return nodes;
 }
 
 function renderTrash(): HTMLElement {
@@ -628,7 +856,7 @@ function renderTrash(): HTMLElement {
       { class: "empty" },
       t("libraryTrashEmpty"),
       h("br"),
-      h("span", { class: "muted" }, t("libraryTrashRetention")),
+      h("span", { class: "hint" }, t("libraryTrashRetention")),
     );
   }
 
@@ -653,14 +881,14 @@ function renderTrash(): HTMLElement {
         ),
       ),
     ),
-    h("p", { class: "muted" }, t("libraryTrashRetention")),
+    h("p", { class: "hint" }, t("libraryTrashRetention")),
   );
 
   const list = h("div", { class: "trash-list" });
   for (const entry of lib.trash) {
     const meta = t("libraryTrashMeta", [
       formatTimestamp(entry.deleted_at_ms),
-      String(trashPageCount(entry)),
+      String(trashLinkCount(entry)),
     ]);
     list.append(
       h(
@@ -670,21 +898,21 @@ function renderTrash(): HTMLElement {
           "span",
           {
             class: `type-icon ${
-              entry.kind === "page"
-                ? "type-page"
-                : entry.kind === "group"
-                  ? "type-group"
+              entry.kind === "link"
+                ? "type-link"
+                : entry.kind === "stash"
+                  ? "type-stash"
                   : "type-category"
             }`,
           },
-          icon(entry.kind === "page" ? "globe" : entry.kind === "group" ? "stack" : "folder"),
+          icon(entry.kind === "link" ? "globe" : entry.kind === "stash" ? "stack" : "folder"),
         ),
         h("span", { class: "kind" }, trashKind(entry)),
         h(
           "div",
           { class: "search-main" },
           h("strong", {}, trashName(entry)),
-          h("span", { class: "muted" }, meta),
+          h("span", { class: "hint" }, meta),
         ),
         h(
           "button",
@@ -703,20 +931,19 @@ function renderTrash(): HTMLElement {
 }
 
 function trashKind(entry: TrashEntry): string {
-  if (entry.kind === "page") return t("libraryTrashKindPage");
-  if (entry.kind === "group") return t("libraryTrashKindGroup");
+  if (entry.kind === "link") return t("libraryTrashKindLink");
+  if (entry.kind === "stash") return t("libraryTrashKindStash");
   return t("libraryTrashKindCategory");
 }
 
 function trashName(entry: TrashEntry): string {
-  if (entry.kind === "page") return (entry.item as Page).title;
-  if (entry.kind === "group") return groupLabel(entry.item as Group);
-  const category = entry.item as Category;
-  return categoryLabel(category);
+  if (entry.kind === "link") return entry.link.title;
+  if (entry.kind === "stash") return stashLabel(entry.stash);
+  return categoryLabel(entry.category);
 }
 
-function trashPageCount(entry: TrashEntry): number {
-  if (entry.kind === "page") return 1;
-  if (entry.kind === "group") return (entry.item as Group).pages.length;
-  return countPages(entry.item as Category);
+function trashLinkCount(entry: TrashEntry): number {
+  if (entry.kind === "link") return 1;
+  if (entry.kind === "stash") return entry.links.length;
+  return countLinks(entry.category);
 }

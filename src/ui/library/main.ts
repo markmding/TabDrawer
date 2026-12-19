@@ -1,6 +1,6 @@
 import "./style.css";
 import { browser, SETTINGS_KEY, STORAGE_KEY } from "../../platform/browser";
-import { searchPages } from "../../core/search";
+import { searchLinks } from "../../core/search";
 import { isRestorableUrl } from "../../core/url";
 import { getLanguage, resolveLanguage, setLanguage } from "../../shared/i18n";
 import type { Settings } from "../../shared/messages";
@@ -29,14 +29,19 @@ import {
   promptCancel,
   promptOk,
   search,
-  selectAllPages,
+  selectAllLinks,
   selectionClear,
   selectionDelete,
+  selectionEdit,
   selectionMove,
+  selectionStash,
   settingsLink,
   summaryClose,
   tree,
 } from "./dom";
+import { handleContextMenu, closeContextMenu } from "./context";
+import { openEditLink } from "./edit";
+import { icon, type IconName } from "../shared/icons";
 import { setIoMenu } from "./io";
 import { renderContent } from "./render";
 import { clearSelection, selectAllVisible, updateSelectionBar } from "./selection";
@@ -72,14 +77,23 @@ function applyStaticText(): void {
   pasteInput.placeholder = t("pasteDialogPlaceholder");
   pasteCancel.textContent = t("commonCancel");
   pasteRun.textContent = t("commonImportNow");
-  selectionMove.textContent = t("commonMove");
-  selectionDelete.textContent = t("commonDelete");
-  selectionClear.textContent = t("selectionClear");
-  selectAllPages.setAttribute("aria-label", t("selectionSelectAll"));
+  selectAllLinks.setAttribute("aria-label", t("selectionSelectAll"));
   brand.setAttribute("aria-label", "TabDrawer");
+  setIconButton(selectionStash, t("commonAddToStash"), "stack");
+  setIconButton(selectionEdit, t("commonEdit"), "pencil");
+  setIconButton(selectionMove, t("commonMove"), "move");
+  setIconButton(selectionDelete, t("commonDelete"), "trash");
+  setIconButton(selectionClear, t("selectionClear"), "x");
+}
+
+function setIconButton(button: HTMLButtonElement, label: string, name: IconName): void {
+  button.replaceChildren(icon(name));
+  button.title = label;
+  button.setAttribute("aria-label", label);
 }
 
 document.addEventListener("click", handleClick);
+document.addEventListener("contextmenu", handleContextMenu);
 
 search.addEventListener("input", () => {
   window.clearTimeout(searchTimer);
@@ -95,9 +109,9 @@ search.addEventListener("keydown", (event) => {
     event.preventDefault();
     const lib = state.lib;
     if (!lib) return;
-    const hit = searchPages(lib, search.value)[0];
-    if (hit && isRestorableUrl(hit.page.url)) {
-      void browser.tabs.create({ url: hit.page.url, active: true });
+    const hit = searchLinks(lib, search.value)[0];
+    if (hit && isRestorableUrl(hit.link.url)) {
+      void browser.tabs.create({ url: hit.link.url, active: true });
     }
     return;
   }
@@ -145,6 +159,7 @@ document.addEventListener("keydown", (event) => {
   ) {
     event.preventDefault();
     selectAllVisible();
+    renderContent();
     return;
   }
   if (event.key === "/" && !isEditable(event.target) && !anyDialogOpen()) {
@@ -154,14 +169,22 @@ document.addEventListener("keydown", (event) => {
     return;
   }
   if (event.key === "Escape" && !anyDialogOpen()) {
-    if (state.selectedPages.size > 0) {
+    closeContextMenu();
+    if (state.selectedLinks.size > 0) {
       event.preventDefault();
       clearSelection();
+      renderContent();
       return;
     }
     if (document.activeElement === search) {
       event.preventDefault();
       clearSearch();
+    }
+  }
+  if (event.key === "F2" && !isEditable(event.target) && !anyDialogOpen()) {
+    if (state.selectedLinks.size === 1) {
+      event.preventDefault();
+      openEditLink([...state.selectedLinks][0]!);
     }
   }
 });
@@ -193,9 +216,20 @@ async function boot(): Promise<void> {
   setLanguage(resolveLanguage(state.settings.language, browser.i18n.getUILanguage()));
   applyTheme(state.settings.theme);
   applyStaticText();
+  syncTopHeight();
   updateSelectionBar();
   await refresh();
   if (!window.matchMedia("(pointer: coarse)").matches) search.focus();
+}
+
+function syncTopHeight(): void {
+  const top = document.querySelector<HTMLElement>(".top");
+  if (!top) return;
+  const apply = (): void => {
+    document.documentElement.style.setProperty("--top-height", `${top.offsetHeight}px`);
+  };
+  apply();
+  new ResizeObserver(apply).observe(top);
 }
 
 void boot();

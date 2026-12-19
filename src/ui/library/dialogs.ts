@@ -25,10 +25,10 @@ import {
   summaryText,
   summaryTitle,
 } from "./dom";
-import { categoryLabel, collectDescendantIds, groupLabel } from "./render";
+import { categoryLabel, collectDescendantIds, stashLabel } from "./render";
 import { state } from "./state";
 
-export type MoveKind = "page" | "group" | "category" | "pages";
+export type MoveKind = "link" | "stash" | "category" | "links";
 
 let pendingConfirm: (() => void) | null = null;
 let pendingPrompt: ((value: string | null) => void) | null = null;
@@ -115,17 +115,30 @@ export function closeMove(): void {
 interface CategoryOption {
   category: Category;
   path: string[];
+  depth: number;
 }
 
-function flattenCategories(list: Category[], path: string[], out: CategoryOption[]): void {
+function flattenCategories(
+  list: Category[],
+  path: string[],
+  out: CategoryOption[],
+  depth = 0,
+): void {
   for (const category of list) {
     const next = [...path, categoryLabel(category)];
-    out.push({ category, path: next });
-    flattenCategories(category.categories, next, out);
+    out.push({ category, path: next, depth });
+    flattenCategories(category.categories, next, out, depth + 1);
   }
 }
 
-export function openMove(kind: MoveKind, id: string, name: string): void {
+export type MoveFilter = "both" | "category" | "stash";
+
+export function openMove(
+  kind: MoveKind,
+  id: string,
+  name: string,
+  filter: MoveFilter = "both",
+): void {
   const lib = state.lib;
   if (!lib) return;
   movePayload = { kind, id };
@@ -146,21 +159,25 @@ export function openMove(kind: MoveKind, id: string, name: string): void {
   const categories: CategoryOption[] = [];
   flattenCategories(lib.categories, [], categories);
 
-  for (const item of categories) {
-    if (kind === "category" && blocked.has(item.category.id)) continue;
+  if (filter !== "stash") {
+    for (const item of categories) {
+      if (kind === "category" && blocked.has(item.category.id)) continue;
 
-    moveSelect.append(h("option", { value: `cat:${item.category.id}` }, item.path.join(" / ")));
+      moveSelect.append(
+        h(
+          "option",
+          { value: `cat:${item.category.id}`, title: item.path.join(" / ") },
+          `${"\u00A0".repeat(item.depth * 4)}${categoryLabel(item.category)}`,
+        ),
+      );
+    }
+  }
 
-    if (kind === "page" || kind === "pages") {
-      for (const group of item.category.groups) {
-        moveSelect.append(
-          h(
-            "option",
-            { value: `grp:${group.id}` },
-            `${item.path.join(" / ")} / ${groupLabel(group)}`,
-          ),
-        );
-      }
+  // Links can be assigned to a stash without changing their category.
+  if ((kind === "link" || kind === "links") && filter !== "category") {
+    moveSelect.append(h("option", { value: "none" }, t("libraryNoStash")));
+    for (const stash of [...lib.stashes].sort((a, b) => b.at_ms - a.at_ms)) {
+      moveSelect.append(h("option", { value: `stash:${stash.id}` }, stashLabel(stash)));
     }
   }
 

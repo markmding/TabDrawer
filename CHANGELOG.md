@@ -2,6 +2,159 @@
 
 All notable changes to TabDrawer are documented here.
 
+## [0.8.5] - 2026-12-19
+
+### Changed
+
+- English UI and docs now consistently use the product name **TabDrawer**: extension description, toolbar action, command and context menus, stash actions ("Stash all to TabDrawer" etc.), settings labels and page title.
+- Chinese command label now matches the context menu: 「打开链屉管理页」.
+- README, brand, privacy, store and Firefox manual wording aligned to the current model (links, stashes, 链屉) and stale README version lines removed.
+
+## [0.8.4] - 2026-12-19
+
+### Fixed
+
+- Bulk stash assignment/removal now happens in one background mutation, so an interrupted operation cannot leave half the selected links changed.
+- Library requests no longer throw when the background worker stops; a failed request shows the normal action error instead.
+- If a backup snapshot cannot be created, the operation still completes and the UI now says the backup was not created.
+- Settings are saved through the same serialized queue, and the extension-icon context menu is rebuilt on browser startup.
+- Deleting the newest snapshot now resets the interval-backup anchor correctly.
+- The extension icon's right-click menu item is now "打开链屉管理页" (en: Open TabDrawer).
+
+## [0.8.3] - 2026-12-19
+
+### Changed
+
+- Settings: removed the language hint and the right-click menu hint; the row label is now "插件图标的右键菜单" (en: Right-click menu on the extension icon).
+- Settings: the shortcut label is now "打开链屉管理页" (en: Open TabDrawer).
+
+## [0.8.2] - 2026-12-19
+
+### Fixed
+
+- Settings backup rows: restore/export/delete are proper icon buttons; the delete button keeps its danger styling.
+- Selection survives collapsing a stash: the stash checkbox stays visible and the bulk toolbar still operates on its links.
+- The move dialog indents category options by hierarchy (four non-breaking spaces per level).
+- Library and page scrollbars use the custom thin style on both pages.
+- The all-categories view now shows each category's full contents with action buttons (new subcategory, rename, move, delete, export) instead of the sparse card overview; subcategory rows also expose those actions.
+
+## [0.8.1] - 2026-12-17
+
+### Changed
+
+- The library and settings headers stay sticky while scrolling.
+- Selection toolbar buttons are proper icon buttons grouped on the right.
+- Category options in the move dialog are indented by depth (non-breaking spaces).
+- Draggable rows show a move cursor; interactive controls keep the pointer cursor.
+- User-facing name for the library page is now **链屉 / TabDrawer** (title "TabDrawer 链屉", command "打开链屉", stash actions "收纳进屉"); internal names unchanged.
+
+## [0.8.0] - 2026-12-17
+
+### Added
+
+- Link editing: title, URL, notes, and icon (preset icons or "update to latest icon"). Notes are searchable.
+- Unified link management: checkboxes, Ctrl/Cmd+click toggle, Shift+click range, Ctrl/Cmd+A select all, Esc clear; the selection toolbar replaces the content header; context menus on links, stashes and categories; multi-select drag with insertion line and auto-scroll.
+- Search results now use the same link rows with actions and selection.
+- Icon-only action buttons for category headers, the selection toolbar and backup rows.
+
+### Changed
+
+- Link rows are two lines (title; host, path in search, notes); the captured time moved to the edit dialog.
+- Schema version 5: links gain `notes` and `icon`; older libraries and exports get defaults.
+
+## [0.7.5] - 2026-12-17
+
+### Changed
+
+- The auto-stash hint is now one line ("Off: links go straight into Uncategorized."); all hint text on the settings and library pages uses a new, smaller and lighter `--hint` style.
+- Removed the "data stays on this device" note from the settings page.
+
+## [0.7.4] - 2026-12-17
+
+### Changed
+
+- Settings: the backup history list is collapsible (collapsed by default) and each backup can be deleted with a confirmation.
+- The backup retention hint moved next to the "Automatic backup interval" label as small text.
+- Shortcut section: the command is now "Open TabDrawer"; the button reads "Shortcut settings"; the hint line and the manual-path line were removed.
+- About section: removed the "Local-first..." line; "Project" became "Open-source project"; the URL is right-aligned.
+- The library's unparsable-records notice now has a **Clear** action (with confirmation) in addition to exporting the raw data.
+
+## [0.7.3] - 2026-12-17
+
+### Changed
+
+- The stash action formerly called "Ungroup" is now **Unstash** (Chinese stays 解散集合): it removes the stash label from all its links and keeps them in their categories.
+- The move dialog now offers **No stash** for links, so a single link can be removed from its stash.
+- Definitions for Stash / Unstash / Open all / Delete stash and links are now in the design docs.
+
+## [0.7.2] - 2026-12-17
+
+### Changed
+
+- Internal naming aligned with the stash vocabulary: the message type `capture` became `stash`; settings fields were renamed (`closeAfterCapture` → `closeAfterStash`, `stashOnCapture` → `autoStash`, `menuCapture*` → `menuStash*`) with old stored names still read; drag kinds `page`/`group` became `link`/`stash`; `openPage` → `openLink`; `collapsedLoose` → `collapsedNoStash`. No user-visible behavior change.
+- Settings schema is now `settingsVersion` 4; values stored under the old field names are read and normalized on load.
+
+## [0.7.1] - 2026-12-17
+
+### Fixed
+
+- Exporting a single category now carries its stashes, so re-importing keeps the stash names and link membership.
+- Deleting the "No stash" section now deletes only unstashed links; it used to delete every link in the category.
+- A stash record survives while any of its links sits in the trash; restoring the link brings the stash back. Purging the trash now prunes orphan stashes.
+- Deleting a category keeps stashes still used by other categories; restoring a category or stash reuses an existing shared stash instead of re-keying it.
+- The "No stash" section is hidden when the category has no unstashed links.
+- Dropping a link on a stash card assigns it to that stash; dropping on a stash list no longer applies a wrong index.
+- A v4 export whose `categories` is not an array is rejected as a bad file; stashes dropped during parsing count as skipped.
+- Browser bookmark import parses once and reports skipped links in the summary.
+- Import only creates stashes referenced by links that survive validation.
+
+### Changed
+
+- Wording: the store description, the English setting hint, README and pdd now say "categories and stashes".
+
+## [0.7.0] - 2026-12-17
+
+### Changed
+
+- Data model rebuilt: **a category is the only container**. Links live in a category and carry an optional `stash_id`; a **Stash** is now a source label on links, not a container. `schemaVersion` 4.
+- Terminology unified: page → **Link**, group → **Stash**, "ungrouped" → **No stash** (a derived view, shown only when non-empty).
+- Stash cards aggregate links by `stash_id`; actions: open all, move, rename, **ungroup** (keep links), or **delete** (links go to trash).
+- Trash keeps three kinds: link, category and **stash** (deleting a stash creates one restorable entry).
+- Import is now a set of adapters: TabDrawer JSON v4, v1–v3 conversion, OneTab HTML/text, **browser bookmarks HTML** (folders → categories, no stashes), URL lists.
+- Settings: each backup snapshot can now be exported as a standard JSON file (no trash).
+- Setting renamed: `captureAsBatch` → `stashOnCapture` (`settingsVersion` 3, old storage is read-compatible).
+
+### Migration
+
+- Old libraries upgrade automatically on read: groups → stashes, links get `stash_id`; old export files are converted on import.
+
+## [0.6.3] - 2026-12-17
+
+### Fixed
+
+- The “restore backup” confirmation in the settings page now labels both buttons. The confirm button had no text, so it rendered as an empty red pill beside Cancel.
+- Dialog action buttons keep a minimum width, so a dialog can no longer open with an unlabelled button.
+
+## [0.6.2] - 2026-12-16
+
+### Changed
+
+- The sidebar no longer has a “分类” header row: “全部” became “全部分类”, and every row carries a `+` next to its count — root category on the All row, a subcategory on any other row.
+- Categories in the sidebar now list their groups as leaf rows; clicking a group opens its parent category, expands the group and scrolls to it.
+- “未分组” can be collapsed, deleted as a whole, and shows an inline hint when empty. Empty groups show a hint with an inline delete button.
+- The system “未分类” category is muted so it reads as a special, fixed node.
+
+## [0.6.1] - 2026-12-16
+
+### Changed
+
+- Stashing now creates a group named after the time (“收纳 2026-12-16 13:00” / “Stashed …”) by default. Turning the option off still sends the links straight into Uncategorized.
+- Existing installs adopt the new default once; the next save pins whatever the user chose (`settingsVersion`).
+
+### Fixed
+
+- “未分组” (links placed directly under a category) and “未命名” (a group whose stored name is empty) are separate states and are no longer conflated; stashing never produces an unnamed group.
+
 ## [0.6.0] - 2026-12-16
 
 ### Changed

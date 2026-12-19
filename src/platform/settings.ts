@@ -1,15 +1,26 @@
 import type { Settings } from "../shared/messages";
 import { browser, SETTINGS_KEY } from "./browser";
 
+/**
+ * Bumped when a default changes in a way existing installs must pick up.
+ * v2: stashing creates a dated stash; links only land in 无集合 when the user
+ * turns that off.
+ * v3: captureAsBatch renamed to stashOnCapture.
+ * v4: field names aligned with the stash vocabulary (closeAfterStash,
+ * autoStash, menuStashAll, menuStashCurrent); old names are still read.
+ */
+export const SETTINGS_VERSION = 4;
+
 export const DEFAULT_SETTINGS: Settings = {
-  closeAfterCapture: true,
-  captureAsBatch: false,
+  settingsVersion: SETTINGS_VERSION,
+  closeAfterStash: true,
+  autoStash: true,
   language: "auto",
   theme: "system",
   backupInterval: "daily",
   leftClickAction: "all",
-  menuCaptureAll: false,
-  menuCaptureCurrent: false,
+  menuStashAll: false,
+  menuStashCurrent: false,
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -18,9 +29,32 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 export function normalizeSettings(raw: unknown): Settings {
   if (!isRecord(raw)) return { ...DEFAULT_SETTINGS };
+  const version = typeof raw.settingsVersion === "number" ? raw.settingsVersion : 1;
+  const closeAfterStash =
+    typeof raw.closeAfterStash === "boolean"
+      ? raw.closeAfterStash
+      : raw.closeAfterCapture !== false;
+  // v2 flipped the default to "create a stash"; v3 renamed captureAsBatch to
+  // stashOnCapture; v4 renamed that to autoStash. A pre-v2 stored `false` is
+  // indistinguishable from the old default, so those installs use the new default.
+  const autoStash =
+    typeof raw.autoStash === "boolean"
+      ? raw.autoStash
+      : typeof raw.stashOnCapture === "boolean"
+        ? raw.stashOnCapture
+        : version < 2
+          ? true
+          : raw.captureAsBatch !== false;
+  const menuStashAll =
+    typeof raw.menuStashAll === "boolean" ? raw.menuStashAll : raw.menuCaptureAll === true;
+  const menuStashCurrent =
+    typeof raw.menuStashCurrent === "boolean"
+      ? raw.menuStashCurrent
+      : raw.menuCaptureCurrent === true;
   return {
-    closeAfterCapture: raw.closeAfterCapture !== false,
-    captureAsBatch: raw.captureAsBatch === true,
+    settingsVersion: SETTINGS_VERSION,
+    closeAfterStash,
+    autoStash,
     language:
       raw.language === "zh_CN" || raw.language === "en" || raw.language === "auto"
         ? raw.language
@@ -37,8 +71,8 @@ export function normalizeSettings(raw: unknown): Settings {
         ? raw.backupInterval
         : DEFAULT_SETTINGS.backupInterval,
     leftClickAction: raw.leftClickAction === "current" ? "current" : "all",
-    menuCaptureAll: raw.menuCaptureAll === true,
-    menuCaptureCurrent: raw.menuCaptureCurrent === true,
+    menuStashAll,
+    menuStashCurrent,
   };
 }
 

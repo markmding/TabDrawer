@@ -1,134 +1,201 @@
 import { t } from "../shared/i18n";
+import { collectStashLinkIds, findCategory } from "../../core/library";
 import {
-  selectAllPages,
+  selectAllLinks,
   selectionBar,
   selectionClear,
   selectionCount,
   selectionDelete,
+  selectionEdit,
   selectionMove,
+  selectionStash,
 } from "./dom";
 import { state } from "./state";
 
-let lastPageCheckId: string | null = null;
+let lastLinkCheckId: string | null = null;
 
-function visiblePageChecks(): HTMLInputElement[] {
-  return Array.from(document.querySelectorAll<HTMLInputElement>("[data-page-check]"));
+function visibleLinkChecks(): HTMLInputElement[] {
+  return Array.from(document.querySelectorAll<HTMLInputElement>("[data-link-check]"));
 }
 
-export function visiblePageIds(): string[] {
-  return visiblePageChecks()
-    .map((element) => element.dataset.pageCheck)
+function stashChecks(): HTMLInputElement[] {
+  return Array.from(document.querySelectorAll<HTMLInputElement>("[data-stash-check]"));
+}
+
+/** Links belonging to the stash card that owns this checkbox (category-local). */
+function stashCardLinkIds(element: HTMLInputElement): string[] {
+  const lib = state.lib;
+  const stashId = element.dataset.stashCheck;
+  if (!lib || !stashId) return [];
+  const categoryId = element.closest<HTMLElement>(".stash")?.dataset.categoryId;
+  const hit = categoryId ? findCategory(lib, categoryId) : null;
+  if (hit) {
+    return hit.category.links.filter((link) => link.stash_id === stashId).map((link) => link.id);
+  }
+  return collectStashLinkIds(lib, stashId);
+}
+
+/**
+ * Every link the current view exposes: the rendered rows plus the links of
+ * rendered stash cards, whose rows may be hidden by collapsing the card.
+ */
+function viewLinkIds(): string[] {
+  const ids = new Set(visibleLinkIds());
+  for (const check of stashChecks()) {
+    for (const id of stashCardLinkIds(check)) ids.add(id);
+  }
+  return [...ids];
+}
+
+export function visibleLinkIds(): string[] {
+  return visibleLinkChecks()
+    .map((element) => element.dataset.linkCheck)
     .filter((id): id is string => Boolean(id));
 }
 
 /** Selection in on-screen order; bulk actions must not follow click order. */
 export function selectionInViewOrder(): string[] {
-  return visiblePageIds().filter((id) => state.selectedPages.has(id));
+  return viewLinkIds().filter((id) => state.selectedLinks.has(id));
 }
 
-export function syncPageCheckboxes(): void {
-  for (const element of visiblePageChecks()) {
-    const id = element.dataset.pageCheck;
-    if (id) element.checked = state.selectedPages.has(id);
+export function syncLinkCheckboxes(): void {
+  for (const element of visibleLinkChecks()) {
+    const id = element.dataset.linkCheck;
+    if (id) element.checked = state.selectedLinks.has(id);
   }
 }
 
-function updateGroupChecks(): void {
-  document.querySelectorAll<HTMLInputElement>("[data-group-check]").forEach((element) => {
-    const group = element.closest(".group");
-    if (!group) return;
-    const pages = Array.from(group.querySelectorAll<HTMLInputElement>("[data-page-check]"));
-    const selected = pages.filter(
-      (page) => page.dataset.pageCheck && state.selectedPages.has(page.dataset.pageCheck),
-    ).length;
-    element.checked = pages.length > 0 && selected === pages.length;
-    element.indeterminate = selected > 0 && selected < pages.length;
-    element.disabled = state.readonly || pages.length === 0;
-  });
+function updateStashChecks(): void {
+  for (const element of stashChecks()) {
+    // A collapsed stash renders no rows, so resolve its links from the library
+    // instead of the DOM.
+    const all = stashCardLinkIds(element);
+    const selected = all.filter((id) => state.selectedLinks.has(id)).length;
+    const total = all.length;
+    element.checked = total > 0 && selected === total;
+    element.indeterminate = selected > 0 && selected < total;
+    element.disabled = state.readonly || total === 0;
+  }
 }
 
+/**
+ * The bar lives inside the sticky content header and replaces the normal
+ * header while anything is selected, so the header never grows.
+ */
 export function updateSelectionBar(): void {
-  const checks = visiblePageChecks();
-  const visible = checks.length;
-  const selectedVisible = checks.filter(
-    (element) => element.dataset.pageCheck && state.selectedPages.has(element.dataset.pageCheck),
-  ).length;
+  const view = new Set(viewLinkIds());
+  const visible = view.size;
+  const selectedVisible = [...state.selectedLinks].filter((id) => view.has(id)).length;
+  const hasSelection = state.selectedLinks.size > 0;
 
-  selectionBar.hidden = visible === 0 && state.selectedPages.size === 0;
-  if (selectionBar.hidden) return;
-  selectionBar.classList.toggle("has-selection", selectedVisible > 0);
+  selectionBar.hidden = !hasSelection;
+  selectionBar.classList.toggle("has-selection", hasSelection);
+  if (!hasSelection) {
+    updateStashChecks();
+    return;
+  }
 
-  selectAllPages.disabled = visible === 0 || state.readonly;
-  selectAllPages.checked = visible > 0 && selectedVisible === visible;
-  selectAllPages.indeterminate = selectedVisible > 0 && selectedVisible < visible;
-  selectionCount.textContent =
-    selectedVisible === 0
-      ? t("selectionSelectAllCount", [String(visible)])
-      : t("selectionCount", [String(selectedVisible), String(visible)]);
+  selectAllLinks.disabled = visible === 0 || state.readonly;
+  selectAllLinks.checked = visible > 0 && selectedVisible === visible;
+  selectAllLinks.indeterminate = selectedVisible > 0 && selectedVisible < visible;
+  selectionCount.textContent = t("selectionCount", [String(selectedVisible), String(visible)]);
 
   selectionMove.disabled = state.readonly || selectedVisible === 0;
   selectionDelete.disabled = state.readonly || selectedVisible === 0;
+  selectionStash.disabled = state.readonly || selectedVisible === 0;
+  selectionEdit.disabled = state.readonly || state.selectedLinks.size !== 1;
   selectionClear.disabled = selectedVisible === 0;
-  updateGroupChecks();
+  updateStashChecks();
 }
 
 export function clearSelection(): void {
-  state.selectedPages.clear();
-  lastPageCheckId = null;
-  syncPageCheckboxes();
+  state.selectedLinks.clear();
+  lastLinkCheckId = null;
+  syncLinkCheckboxes();
   updateSelectionBar();
 }
 
 /** The master checkbox and select-all must not anchor a later Shift range. */
-export function resetLastPageCheck(): void {
-  lastPageCheckId = null;
+export function resetLastLinkCheck(): void {
+  lastLinkCheckId = null;
 }
 
 export function pruneSelectionToVisible(): void {
-  if (state.selectedPages.size === 0) {
+  if (state.selectedLinks.size === 0) {
     updateSelectionBar();
     return;
   }
-  const visible = new Set(visiblePageIds());
-  for (const id of [...state.selectedPages]) {
-    if (!visible.has(id)) state.selectedPages.delete(id);
+  const visible = new Set(viewLinkIds());
+  for (const id of [...state.selectedLinks]) {
+    if (!visible.has(id)) state.selectedLinks.delete(id);
   }
   updateSelectionBar();
 }
 
 export function selectAllVisible(): void {
-  for (const id of visiblePageIds()) state.selectedPages.add(id);
-  lastPageCheckId = null;
-  syncPageCheckboxes();
+  for (const id of viewLinkIds()) state.selectedLinks.add(id);
+  lastLinkCheckId = null;
+  syncLinkCheckboxes();
   updateSelectionBar();
 }
 
-export function applyPageSelection(target: HTMLInputElement, shift: boolean): void {
-  const id = target.dataset.pageCheck;
+/** Ctrl/Cmd+click on a row toggles it without opening the link. */
+export function toggleLinkSelection(id: string): void {
+  if (state.selectedLinks.has(id)) state.selectedLinks.delete(id);
+  else state.selectedLinks.add(id);
+  lastLinkCheckId = id;
+  syncLinkCheckboxes();
+  updateSelectionBar();
+}
+
+/** Shift+click on a row selects/deselects the visible range from the anchor. */
+export function rangeSelectLinks(id: string): void {
+  const ids = visibleLinkIds();
+  const from = lastLinkCheckId ? ids.indexOf(lastLinkCheckId) : -1;
+  const to = ids.indexOf(id);
+  if (from < 0 || to < 0) {
+    toggleLinkSelection(id);
+    return;
+  }
+  const start = Math.min(from, to);
+  const end = Math.max(from, to);
+  const select = !state.selectedLinks.has(id);
+  for (let index = start; index <= end; index += 1) {
+    const linkId = ids[index]!;
+    if (select) state.selectedLinks.add(linkId);
+    else state.selectedLinks.delete(linkId);
+  }
+  lastLinkCheckId = id;
+  syncLinkCheckboxes();
+  updateSelectionBar();
+}
+
+export function applyLinkSelection(target: HTMLInputElement, shift: boolean): void {
+  const id = target.dataset.linkCheck;
   if (!id) return;
   const checked = target.checked;
 
-  if (shift && lastPageCheckId && lastPageCheckId !== id) {
-    const ids = visiblePageIds();
-    const from = ids.indexOf(lastPageCheckId);
+  if (shift && lastLinkCheckId && lastLinkCheckId !== id) {
+    const ids = visibleLinkIds();
+    const from = ids.indexOf(lastLinkCheckId);
     const to = ids.indexOf(id);
     if (from >= 0 && to >= 0) {
       const start = Math.min(from, to);
       const end = Math.max(from, to);
       for (let index = start; index <= end; index += 1) {
-        const pageId = ids[index]!;
-        if (checked) state.selectedPages.add(pageId);
-        else state.selectedPages.delete(pageId);
+        const linkId = ids[index]!;
+        if (checked) state.selectedLinks.add(linkId);
+        else state.selectedLinks.delete(linkId);
       }
-      lastPageCheckId = id;
-      syncPageCheckboxes();
+      lastLinkCheckId = id;
+      syncLinkCheckboxes();
       updateSelectionBar();
       return;
     }
   }
 
-  if (checked) state.selectedPages.add(id);
-  else state.selectedPages.delete(id);
-  lastPageCheckId = id;
+  if (checked) state.selectedLinks.add(id);
+  else state.selectedLinks.delete(id);
+  lastLinkCheckId = id;
   updateSelectionBar();
 }

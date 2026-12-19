@@ -19,7 +19,6 @@
           <h1 id="heading"></h1>
           <p class="status" id="status" role="status"></p>
         </div>
-        <p class="muted" id="data-note"></p>
       </div>
 
       <div class="settings-grid">
@@ -37,7 +36,6 @@
             <label class="row">
               <span>
                 <strong id="language-label"></strong>
-                <span class="muted" id="language-hint"></span>
               </span>
               <select id="language">
                 <option value="auto"></option>
@@ -49,21 +47,21 @@
         </section>
 
         <section class="settings-card">
-          <h2 id="section-capture"></h2>
+          <h2 id="section-stash"></h2>
           <div class="card-body">
             <label class="row">
               <span>
                 <strong id="close-label"></strong>
-                <span class="muted" id="close-hint"></span>
+                <span class="hint" id="close-hint"></span>
               </span>
-              <input id="close-after-capture" type="checkbox" />
+              <input id="close-after-stash" type="checkbox" />
             </label>
             <label class="row">
               <span>
-                <strong id="capture-batch-label"></strong>
-                <span class="muted" id="capture-batch-hint"></span>
+                <strong id="auto-stash-label"></strong>
+                <span class="hint" id="auto-stash-hint"></span>
               </span>
-              <input id="capture-as-batch" type="checkbox" />
+              <input id="auto-stash" type="checkbox" />
             </label>
           </div>
         </section>
@@ -71,9 +69,11 @@
         <section class="settings-card span-2">
           <h2 id="section-backup"></h2>
           <div class="card-body">
-            <p class="muted" id="backup-hint"></p>
             <label class="row">
-              <span><strong id="backup-interval-label"></strong></span>
+              <span class="label-with-hint">
+                <strong id="backup-interval-label"></strong>
+                <span class="hint" id="backup-hint"></span>
+              </span>
               <select id="backup-interval">
                 <option value="off"></option>
                 <option value="daily"></option>
@@ -88,7 +88,17 @@
               </span>
               <button type="button" id="backup-now"></button>
             </div>
-            <div class="backup-list" id="backup-list"></div>
+            <button
+              type="button"
+              class="backup-toggle"
+              id="backup-toggle"
+              aria-expanded="false"
+              aria-controls="backup-list"
+            >
+              <span id="backup-toggle-label"></span>
+              <span id="backup-toggle-arrow" aria-hidden="true">▸</span>
+            </button>
+            <div class="backup-list" id="backup-list" hidden></div>
           </div>
         </section>
 
@@ -105,14 +115,13 @@
             <div class="row column">
               <span>
                 <strong id="right-menu-label"></strong>
-                <span class="muted" id="right-menu-hint"></span>
               </span>
               <label class="check">
-                <input id="menu-capture-all" type="checkbox" />
+                <input id="menu-stash-all" type="checkbox" />
                 <span id="menu-all-label"></span>
               </label>
               <label class="check">
-                <input id="menu-capture-current" type="checkbox" />
+                <input id="menu-stash-current" type="checkbox" />
                 <span id="menu-current-label"></span>
               </label>
             </div>
@@ -125,11 +134,6 @@
             <div class="row">
               <span>
                 <strong id="shortcut-label"></strong>
-                <span class="muted" id="shortcut-hint"></span>
-                <span class="shortcut-path-line">
-                  <span class="muted" id="shortcut-path-hint"></span>
-                  <code id="shortcut-path"></code>
-                </span>
               </span>
               <span class="shortcut-value">
                 <kbd id="shortcut-value"></kbd>
@@ -154,11 +158,10 @@
               <span id="about-license-label"></span>
               <span>ISC</span>
             </div>
-            <p class="muted" id="about-privacy"></p>
-            <p class="about-source">
+            <div class="about-row about-source">
               <span id="about-source-label"></span>
               <a id="about-source" target="_blank" rel="noreferrer"></a>
-            </p>
+            </div>
           </div>
         </section>
       </div>

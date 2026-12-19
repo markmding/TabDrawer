@@ -3,13 +3,13 @@
     "message": "TabDrawer"
   },
   "extDescription": {
-    "message": "An offline link library: keep categories and groups, export anytime."
+    "message": "TabDrawer: an offline library for categories and stashes; export anytime."
   },
   "actionTitle": {
-    "message": "Stash tabs from the current window"
+    "message": "Stash tabs from the current window to TabDrawer"
   },
   "commandOpenLibrary": {
-    "message": "Open tab library"
+    "message": "Open TabDrawer"
   },
   "contextOpenLibrary": {
     "message": "Open TabDrawer"
@@ -68,17 +68,17 @@
   "libraryImportHint": {
     "message": "Detects TabDrawer JSON, OneTab HTML, or a URL list automatically"
   },
-  "commonPages": {
+  "commonLinks": {
     "message": "$1 links"
   },
   "commonSubcategories": {
     "message": "$1 subcategories"
   },
-  "commonEmptyGroup": {
-    "message": "Empty group"
+  "commonEmptyStash": {
+    "message": "Empty stash"
   },
-  "commonNoLoose": {
-    "message": "No unfiled links"
+  "commonNoStash": {
+    "message": "No links"
   },
   "commonSearchPlaceholder": {
     "message": "Search titles or URLs…"
@@ -113,11 +113,11 @@
   "libraryUntitled": {
     "message": "Untitled"
   },
-  "contextCaptureAll": {
-    "message": "Stash all tabs"
+  "contextStashAll": {
+    "message": "Stash all to TabDrawer"
   },
-  "contextCaptureCurrent": {
-    "message": "Stash current tab"
+  "contextStashCurrent": {
+    "message": "Stash current to TabDrawer"
   },
   "selectionCount": {
     "message": "$1 selected / $2 visible"
@@ -128,8 +128,8 @@
   "selectionSelectAllCount": {
     "message": "Select all visible ($1 links)"
   },
-  "selectionSelectGroup": {
-    "message": "Select all links in this group"
+  "selectionSelectStash": {
+    "message": "Select all links in this stash"
   },
   "selectionMoveTitle": {
     "message": "Move $1 links"
@@ -162,13 +162,16 @@
     "message": "Paste here…"
   },
   "libraryTitle": {
-    "message": "TabDrawer · Library"
+    "message": "TabDrawer"
   },
   "libraryStash": {
-    "message": "Stash this window"
+    "message": "Stash this window to TabDrawer"
   },
   "libraryCategories": {
     "message": "Categories"
+  },
+  "libraryAllCategories": {
+    "message": "All categories"
   },
   "libraryTopLevel": {
     "message": "Top-level categories"
@@ -182,14 +185,14 @@
   "libraryCollapseAll": {
     "message": "Collapse all"
   },
-  "libraryGroups": {
-    "message": "Groups"
+  "libraryStashes": {
+    "message": "Stashes"
   },
-  "libraryLoose": {
-    "message": "Unfiled"
+  "libraryNoStash": {
+    "message": "No stash"
   },
   "libraryEmptyCategory": {
-    "message": "This category has no subcategories, groups, or links yet."
+    "message": "This category has no subcategories, stashes, or links yet."
   },
   "libraryTrashEmpty": {
     "message": "Trash is empty."
@@ -209,7 +212,7 @@
   "libraryCategoryMetaSubs": {
     "message": "$1 links · $2 subcategories"
   },
-  "libraryCaptured": {
+  "libraryStashed": {
     "message": "Stashed $1 tabs."
   },
   "libraryReadonly": {
@@ -228,13 +231,10 @@
     "message": "Import failed: $1"
   },
   "libraryOneTabDone": {
-    "message": "Imported $1 groups, $2 links."
+    "message": "Imported $1 stashes, $2 links."
   },
   "libraryOneTabSkipped": {
-    "message": "Imported $1 groups, $2 links; skipped $3 invalid links."
-  },
-  "libraryCaptureFailed": {
-    "message": "Stash failed: $1"
+    "message": "Imported $1 stashes, $2 links; skipped $3 invalid links."
   },
   "libraryStashFailed": {
     "message": "Stash failed; tabs were not closed"
@@ -245,11 +245,11 @@
   "libraryTrashMeta": {
     "message": "$1 · $2 links"
   },
-  "libraryTrashKindPage": {
+  "libraryTrashKindLink": {
     "message": "Link"
   },
-  "libraryTrashKindGroup": {
-    "message": "Group"
+  "libraryTrashKindStash": {
+    "message": "Stash"
   },
   "libraryTrashKindCategory": {
     "message": "Category"
@@ -278,8 +278,8 @@
   "promptRenameCategory": {
     "message": "Category name"
   },
-  "promptRenameGroup": {
-    "message": "Group name"
+  "promptRenameStash": {
+    "message": "Stash name"
   },
   "promptCategoryTitle": {
     "message": "New category"
@@ -290,20 +290,20 @@
   "promptRenameCategoryTitle": {
     "message": "Rename category"
   },
-  "promptRenameGroupTitle": {
-    "message": "Rename group"
+  "promptRenameStashTitle": {
+    "message": "Rename stash"
   },
-  "confirmDeletePage": {
+  "confirmDeleteLink": {
     "message": "Delete this link? It will move to trash for 30 days."
   },
-  "confirmDeletePagesTitle": {
+  "confirmDeleteLinksTitle": {
     "message": "Delete selected links?"
   },
-  "confirmDeletePages": {
+  "confirmDeleteLinks": {
     "message": "Delete the $1 selected links? Each becomes its own trash entry, restorable for 30 days."
   },
-  "confirmDeleteGroup": {
-    "message": "Delete this group? It will move to trash for 30 days."
+  "confirmDeleteStash": {
+    "message": "Delete this stash? It will move to trash for 30 days."
   },
   "confirmDeleteCategory": {
     "message": "Delete this category and everything in it? It will move to trash for 30 days."
@@ -311,11 +311,11 @@
   "confirmEmptyTrash": {
     "message": "Empty the trash? Everything will be permanently deleted."
   },
-  "confirmDeletePageTitle": {
+  "confirmDeleteLinkTitle": {
     "message": "Delete link?"
   },
-  "confirmDeleteGroupTitle": {
-    "message": "Delete group?"
+  "confirmDeleteStashTitle": {
+    "message": "Delete stash?"
   },
   "confirmDeleteCategoryTitle": {
     "message": "Delete category?"
@@ -327,7 +327,7 @@
     "message": "Import complete"
   },
   "libraryImportSummary": {
-    "message": "Added $1 categories, $2 groups, $3 links; skipped $4."
+    "message": "Added $1 categories, $2 stashes, $3 links; skipped $4."
   },
   "commonClose": {
     "message": "Close"
@@ -338,19 +338,19 @@
   "optionsHeading": {
     "message": "Settings"
   },
-  "optionsCloseAfterCapture": {
+  "optionsCloseAfterStash": {
     "message": "Close tabs after stashing"
   },
   "optionsCloseHint": {
     "message": "At least one tab stays open."
   },
-  "optionsCaptureAsBatch": {
-    "message": "Create a group when stashing"
+  "optionsAutoStash": {
+    "message": "Create a stash when stashing"
   },
-  "optionsCaptureAsBatchHint": {
-    "message": "Off: captured tabs go directly into Uncategorized without a group."
+  "optionsAutoStashHint": {
+    "message": "Off: links go straight into Uncategorized."
   },
-  "optionsSectionCapture": {
+  "optionsSectionStash": {
     "message": "Stashing"
   },
   "optionsSectionAppearance": {
@@ -380,9 +380,6 @@
   "optionsLanguageEn": {
     "message": "English"
   },
-  "optionsLanguageHint": {
-    "message": "Affects extension pages and background messages; the extension name and description follow the browser language."
-  },
   "optionsSectionMouse": {
     "message": "Mouse"
   },
@@ -390,40 +387,31 @@
     "message": "Left-click the icon"
   },
   "optionsLeftClickAll": {
-    "message": "Stash all tabs"
+    "message": "Stash all to TabDrawer"
   },
   "optionsLeftClickCurrent": {
-    "message": "Stash current tab only"
+    "message": "Stash current to TabDrawer only"
   },
   "optionsRightMenu": {
-    "message": "Right-click menu"
+    "message": "Right-click menu on the extension icon"
   },
-  "optionsRightMenuHint": {
-    "message": "The browser always opens a menu on right-click; choose which capture items it includes."
+  "optionsMenuStashAll": {
+    "message": "Show “Stash all to TabDrawer”"
   },
-  "optionsMenuCaptureAll": {
-    "message": "Show “Stash all tabs”"
-  },
-  "optionsMenuCaptureCurrent": {
-    "message": "Show “Stash current tab”"
+  "optionsMenuStashCurrent": {
+    "message": "Show “Stash current to TabDrawer”"
   },
   "optionsSectionShortcut": {
     "message": "Shortcut"
   },
   "optionsShortcut": {
-    "message": "Open tab library"
+    "message": "Open TabDrawer"
   },
   "optionsShortcutUnknown": {
     "message": "Not set"
   },
-  "optionsShortcutHint": {
-    "message": "Shortcuts are managed by the browser; extensions cannot change them at runtime."
-  },
-  "optionsShortcutPathHint": {
-    "message": "Or open it manually:"
-  },
   "optionsOpenShortcutSettings": {
-    "message": "Open browser shortcut settings"
+    "message": "Shortcut settings"
   },
   "optionsOpenShortcutsFailed": {
     "message": "Could not open it. Visit: $1"
@@ -433,9 +421,6 @@
   },
   "optionsSaveFailed": {
     "message": "Save failed: $1"
-  },
-  "optionsDataNote": {
-    "message": "Data stays on this device. Import and export live in the library."
   },
   "optionsBack": {
     "message": "Back"
@@ -452,17 +437,14 @@
   "optionsAboutLicense": {
     "message": "License"
   },
-  "optionsAboutPrivacy": {
-    "message": "Local-first: no host permissions, no page content, and no network requests."
-  },
   "optionsAboutSource": {
-    "message": "Project"
+    "message": "Open-source project"
   },
-  "groupCaptureName": {
+  "stashDefaultName": {
     "message": "Stashed $1"
   },
-  "oneTabGroupName": {
-    "message": "Imported group $1"
+  "oneTabStashName": {
+    "message": "Imported stash $1"
   },
   "oneTabCategoryName": {
     "message": "Imported $1"
@@ -470,10 +452,10 @@
   "importSuffix": {
     "message": " (Imported $1)"
   },
-  "badgeCaptured": {
+  "badgeStashed": {
     "message": "Stashed $1 tabs"
   },
-  "badgeCapturedSkipped": {
+  "badgeStashedSkipped": {
     "message": "Stashed $1, skipped $2 internal pages"
   },
   "badgeNoTabs": {
@@ -522,7 +504,7 @@
     "message": "Backup failed: $1"
   },
   "optionsBackupCounts": {
-    "message": "$1 categories / $2 groups / $3 links"
+    "message": "$1 categories / $2 stashes / $3 links"
   },
   "backupReasonInterval": {
     "message": "Scheduled"
@@ -583,5 +565,113 @@
   },
   "errorE_UNKNOWN": {
     "message": "Something went wrong. Please retry."
+  },
+  "stashMove": {
+    "message": "Move stash"
+  },
+  "stashRename": {
+    "message": "Rename stash"
+  },
+  "stashDelete": {
+    "message": "Delete stash and links"
+  },
+  "stashDeleteTitle": {
+    "message": "Delete this stash?"
+  },
+  "stashDeleteBody": {
+    "message": "Its $1 links go to the trash too; restorable for 30 days."
+  },
+  "stashUnstash": {
+    "message": "Unstash"
+  },
+  "stashUnstashTitle": {
+    "message": "Unstash these links?"
+  },
+  "stashUnstashBody": {
+    "message": "The links stay in their categories as “No stash”."
+  },
+  "optionsExportSnapshot": {
+    "message": "Export"
+  },
+  "optionsBackupListTitle": {
+    "message": "Backup history ($1)"
+  },
+  "confirmDeleteBackupTitle": {
+    "message": "Delete this backup?"
+  },
+  "confirmDeleteBackupBody": {
+    "message": "The backup from $1 will be permanently deleted."
+  },
+  "optionsBackupDeleted": {
+    "message": "Backup deleted"
+  },
+  "libraryQuarantineClear": {
+    "message": "Clear"
+  },
+  "confirmClearQuarantineTitle": {
+    "message": "Clear unparsable records?"
+  },
+  "confirmClearQuarantineBody": {
+    "message": "This permanently deletes the $1 records; they cannot be recovered. Export the raw data first if you want a copy."
+  },
+  "commonEdit": {
+    "message": "Edit"
+  },
+  "commonSave": {
+    "message": "Save"
+  },
+  "commonOpenAll": {
+    "message": "Open all"
+  },
+  "commonCopyLink": {
+    "message": "Copy link"
+  },
+  "commonMoveToCategory": {
+    "message": "Move to category…"
+  },
+  "commonAddToStash": {
+    "message": "Add to stash…"
+  },
+  "commonRemoveFromStash": {
+    "message": "Remove from stash"
+  },
+  "librarySearchTitle": {
+    "message": "Search results"
+  },
+  "librarySearchMeta": {
+    "message": "$1 links found"
+  },
+  "editLinkTitle": {
+    "message": "Edit link"
+  },
+  "editLinkTitleLabel": {
+    "message": "Title"
+  },
+  "editLinkUrlLabel": {
+    "message": "URL"
+  },
+  "editLinkNotesLabel": {
+    "message": "Notes"
+  },
+  "editLinkIconLabel": {
+    "message": "Icon"
+  },
+  "editLinkIconLatest": {
+    "message": "Update to latest icon"
+  },
+  "editLinkIconClear": {
+    "message": "Clear icon"
+  },
+  "editLinkTime": {
+    "message": "Captured: $1"
+  },
+  "editLinkUrlInvalid": {
+    "message": "URL must start with http:// or https://"
+  },
+  "dragMoveLinks": {
+    "message": "Move $1 links"
+  },
+  "libraryBackupWarning": {
+    "message": "The change was saved, but the backup snapshot could not be created."
   }
 }

@@ -1,6 +1,6 @@
 import { stampFile } from "../../core/datetime";
 import { serializeCategory, serializeFlatLibrary, serializeLibrary } from "../../core/export";
-import { findCategory, findGroup } from "../../core/library";
+import { findCategory, findStash, collectStashLinkIds } from "../../core/library";
 import { isRestorableUrl } from "../../core/url";
 import { browser } from "../../platform/browser";
 import { t } from "../shared/i18n";
@@ -8,17 +8,32 @@ import { askText, closeMove, getMovePayload, openConfirm, openMove } from "./dia
 import { fileInput, moveConfirm, moveSelect, search } from "./dom";
 import { downloadJson } from "./download";
 import { closeIoMenu, openPasteImport } from "./io";
-import { categoryLabel, collectOutlineIds, renderTree } from "./render";
+import { openEditLink } from "./edit";
 import {
-  applyPageSelection,
+  categoryLabel,
+  collectOutlineIds,
+  linksWithoutStash,
+  renderContent,
+  renderTree,
+} from "./render";
+import {
+  applyLinkSelection,
   clearSelection,
-  resetLastPageCheck,
+  rangeSelectLinks,
+  resetLastLinkCheck,
   selectionInViewOrder,
-  syncPageCheckboxes,
+  syncLinkCheckboxes,
+  toggleLinkSelection,
   updateSelectionBar,
-  visiblePageIds,
+  visibleLinkIds,
 } from "./selection";
-import { saveCollapsed, saveCollapsedGroups, saveExpandedCategories, state } from "./state";
+import {
+  saveCollapsed,
+  saveCollapsedStashes,
+  saveCollapsedNoStash,
+  saveExpandedCategories,
+  state,
+} from "./state";
 import { refreshContent, render, run } from "./sync";
 
 export function handleClick(event: MouseEvent): void {
@@ -27,47 +42,75 @@ export function handleClick(event: MouseEvent): void {
   const lib = state.lib;
   if (!target.closest(".menu-wrap")) closeIoMenu();
 
-  const check = target.closest<HTMLInputElement>("[data-page-check]");
-  if (check?.dataset.pageCheck) {
-    applyPageSelection(check, event.shiftKey);
+  const check = target.closest<HTMLInputElement>("[data-link-check]");
+  if (check?.dataset.linkCheck) {
+    applyLinkSelection(check, event.shiftKey);
+    renderContent();
     return;
   }
 
-  if (target.closest("[data-page-check-hit]")) return;
+  if (target.closest("[data-link-check-hit]")) return;
 
-  const master = target.closest<HTMLInputElement>("#select-all-pages");
+  const master = target.closest<HTMLInputElement>("#select-all-links");
   if (master) {
     if (master.checked) {
-      for (const id of visiblePageIds()) state.selectedPages.add(id);
+      for (const id of visibleLinkIds()) state.selectedLinks.add(id);
     } else {
-      for (const id of visiblePageIds()) state.selectedPages.delete(id);
+      for (const id of visibleLinkIds()) state.selectedLinks.delete(id);
     }
-    resetLastPageCheck();
-    syncPageCheckboxes();
+    resetLastLinkCheck();
+    syncLinkCheckboxes();
     updateSelectionBar();
+    renderContent();
     return;
   }
 
-  const groupCheck = target.closest<HTMLInputElement>("[data-group-check]");
-  if (groupCheck?.dataset.groupCheck) {
-    const group = groupCheck.closest(".group");
-    if (group) {
-      const checked = groupCheck.checked;
-      for (const page of group.querySelectorAll<HTMLInputElement>("[data-page-check]")) {
-        const id = page.dataset.pageCheck;
-        if (!id) continue;
-        if (checked) state.selectedPages.add(id);
-        else state.selectedPages.delete(id);
+  const stashCheck = target.closest<HTMLInputElement>("[data-stash-check]");
+  if (stashCheck?.dataset.stashCheck) {
+    const stashId = stashCheck.dataset.stashCheck;
+    const lib = state.lib;
+    if (lib) {
+      const checked = stashCheck.checked;
+      // Collapsed stashes render no rows, so resolve the card's links from the
+      // library instead of the DOM. The card only shows its own category.
+      const categoryId = stashCheck.closest<HTMLElement>(".stash")?.dataset.categoryId;
+      const hit = categoryId ? findCategory(lib, categoryId) : null;
+      const ids = hit
+        ? hit.category.links.filter((link) => link.stash_id === stashId).map((link) => link.id)
+        : collectStashLinkIds(lib, stashId);
+      for (const id of ids) {
+        if (checked) state.selectedLinks.add(id);
+        else state.selectedLinks.delete(id);
       }
-      syncPageCheckboxes();
+      syncLinkCheckboxes();
       updateSelectionBar();
+      renderContent();
     }
     return;
   }
 
   if (target.closest("#selection-move")) {
-    if (state.selectedPages.size > 0) {
-      openMove("pages", "", t("selectionMoveTitle", [String(state.selectedPages.size)]));
+    if (state.selectedLinks.size > 0) {
+      openMove(
+        "links",
+        "",
+        t("selectionMoveTitle", [String(state.selectedLinks.size)]),
+        "category",
+      );
+    }
+    return;
+  }
+
+  if (target.closest("#selection-stash")) {
+    if (state.selectedLinks.size > 0) {
+      openMove("links", "", t("selectionMoveTitle", [String(state.selectedLinks.size)]), "stash");
+    }
+    return;
+  }
+
+  if (target.closest("#selection-edit")) {
+    if (state.selectedLinks.size === 1) {
+      openEditLink([...state.selectedLinks][0]!);
     }
     return;
   }
@@ -77,12 +120,15 @@ export function handleClick(event: MouseEvent): void {
     if (ids.length === 0) return;
     openConfirm(
       {
-        title: t("confirmDeletePagesTitle"),
-        body: t("confirmDeletePages", [String(ids.length)]),
+        title: t("confirmDeleteLinksTitle"),
+        body: t("confirmDeleteLinks", [String(ids.length)]),
       },
       () => {
         void (async () => {
-          if (await run({ type: "pages:delete", ids })) clearSelection();
+          if (await run({ type: "links:delete", ids })) {
+            clearSelection();
+            renderContent();
+          }
         })();
       },
     );
@@ -91,6 +137,7 @@ export function handleClick(event: MouseEvent): void {
 
   if (target.closest("#selection-clear")) {
     clearSelection();
+    renderContent();
     return;
   }
 
@@ -109,6 +156,57 @@ export function handleClick(event: MouseEvent): void {
     state.query = "";
     search.value = "";
     render();
+    return;
+  }
+
+  const selectStash = target.closest<HTMLElement>("[data-select-stash]");
+  if (selectStash?.dataset.selectStash) {
+    const stashId = selectStash.dataset.selectStash;
+    const categoryId = selectStash.dataset.categoryId;
+    if (categoryId) {
+      state.selected = categoryId;
+      state.collapsedStashes.delete(stashId);
+      saveCollapsedStashes();
+      clearSelection();
+      state.query = "";
+      search.value = "";
+      render();
+      const node = document.querySelector<HTMLElement>(`.stash[data-stash-id="${stashId}"]`);
+      node?.scrollIntoView({ block: "center" });
+    }
+    return;
+  }
+
+  const toggleNoStash = target.closest<HTMLElement>("[data-toggle-no-stash]");
+  if (toggleNoStash?.dataset.toggleNoStash) {
+    const id = toggleNoStash.dataset.toggleNoStash;
+    if (state.collapsedNoStash.has(id)) state.collapsedNoStash.delete(id);
+    else state.collapsedNoStash.add(id);
+    saveCollapsedNoStash();
+    render();
+    return;
+  }
+
+  const deleteNoStash = target.closest<HTMLElement>("[data-delete-no-stash]");
+  if (deleteNoStash?.dataset.deleteNoStash) {
+    const id = deleteNoStash.dataset.deleteNoStash;
+    const hit = lib ? findCategory(lib, id) : null;
+    const ids = hit ? linksWithoutStash(hit.category).map((link) => link.id) : [];
+    if (ids.length === 0) return;
+    openConfirm(
+      {
+        title: t("confirmDeleteLinksTitle"),
+        body: t("confirmDeleteLinks", [String(ids.length)]),
+      },
+      () => {
+        void (async () => {
+          if (await run({ type: "links:delete", ids })) {
+            clearSelection();
+            renderContent();
+          }
+        })();
+      },
+    );
     return;
   }
 
@@ -132,12 +230,12 @@ export function handleClick(event: MouseEvent): void {
     return;
   }
 
-  const toggleGroup = target.closest<HTMLElement>("[data-toggle-group]");
-  if (toggleGroup?.dataset.toggleGroup) {
-    const id = toggleGroup.dataset.toggleGroup;
-    if (state.collapsedGroups.has(id)) state.collapsedGroups.delete(id);
-    else state.collapsedGroups.add(id);
-    saveCollapsedGroups();
+  const toggleStash = target.closest<HTMLElement>("[data-toggle-stash]");
+  if (toggleStash?.dataset.toggleStash) {
+    const id = toggleStash.dataset.toggleStash;
+    if (state.collapsedStashes.has(id)) state.collapsedStashes.delete(id);
+    else state.collapsedStashes.add(id);
+    saveCollapsedStashes();
     refreshContent();
     return;
   }
@@ -147,12 +245,12 @@ export function handleClick(event: MouseEvent): void {
     const hit = findCategory(lib, expandAll.dataset.expandAll);
     if (hit) {
       const categories: string[] = [];
-      const groups: string[] = [];
-      collectOutlineIds(hit.category, categories, groups);
+      const stashes: string[] = [];
+      collectOutlineIds(hit.category, categories, stashes);
       for (const id of categories) state.expandedCategories.add(id);
-      for (const id of groups) state.collapsedGroups.delete(id);
+      for (const id of stashes) state.collapsedStashes.delete(id);
       saveExpandedCategories();
-      saveCollapsedGroups();
+      saveCollapsedStashes();
       refreshContent();
     }
     return;
@@ -163,12 +261,12 @@ export function handleClick(event: MouseEvent): void {
     const hit = findCategory(lib, collapseAll.dataset.collapseAll);
     if (hit) {
       const categories: string[] = [];
-      const groups: string[] = [];
-      collectOutlineIds(hit.category, categories, groups);
+      const stashes: string[] = [];
+      collectOutlineIds(hit.category, categories, stashes);
       for (const id of categories) state.expandedCategories.delete(id);
-      for (const id of groups) state.collapsedGroups.add(id);
+      for (const id of stashes) state.collapsedStashes.add(id);
       saveExpandedCategories();
-      saveCollapsedGroups();
+      saveCollapsedStashes();
       refreshContent();
     }
     return;
@@ -208,17 +306,17 @@ export function handleClick(event: MouseEvent): void {
     return;
   }
 
-  const renameGroup = target.closest<HTMLElement>("[data-rename-group]");
-  if (renameGroup?.dataset.renameGroup) {
-    const id = renameGroup.dataset.renameGroup;
-    const hit = lib ? findGroup(lib, id) : null;
+  const renameStash = target.closest<HTMLElement>("[data-rename-stash]");
+  if (renameStash?.dataset.renameStash) {
+    const id = renameStash.dataset.renameStash;
+    const hit = lib ? findStash(lib, id) : null;
     void (async () => {
       const name = await askText(
-        t("promptRenameGroupTitle"),
-        t("promptRenameGroup"),
-        hit ? hit.group.name : "",
+        t("promptRenameStashTitle"),
+        t("promptRenameStash"),
+        hit ? hit.stash.name : "",
       );
-      if (name) await run({ type: "group:rename", id, name });
+      if (name) await run({ type: "stash:rename", id, name });
     })();
     return;
   }
@@ -234,38 +332,44 @@ export function handleClick(event: MouseEvent): void {
     return;
   }
 
-  const movePageBtn = target.closest<HTMLElement>("[data-move-page]");
-  if (movePageBtn?.dataset.movePage) {
-    const row = movePageBtn.closest(".page-row");
-    const name = row?.querySelector(".page-title")?.textContent ?? "";
-    openMove("page", movePageBtn.dataset.movePage, name);
+  const moveLinkBtn = target.closest<HTMLElement>("[data-move-link]");
+  if (moveLinkBtn?.dataset.moveLink) {
+    const row = moveLinkBtn.closest(".link-row");
+    const name = row?.querySelector(".link-title")?.textContent ?? "";
+    openMove("link", moveLinkBtn.dataset.moveLink, name);
     return;
   }
 
-  const moveGroupBtn = target.closest<HTMLElement>("[data-move-group]");
-  if (moveGroupBtn?.dataset.moveGroup) {
-    const group = moveGroupBtn.closest("[data-group-id]");
+  const editLinkBtn = target.closest<HTMLElement>("[data-edit-link]");
+  if (editLinkBtn?.dataset.editLink) {
+    openEditLink(editLinkBtn.dataset.editLink);
+    return;
+  }
+
+  const moveStashBtn = target.closest<HTMLElement>("[data-move-stash]");
+  if (moveStashBtn?.dataset.moveStash) {
+    const group = moveStashBtn.closest("[data-stash-id]");
     const name = group?.querySelector("strong")?.textContent ?? "";
-    openMove("group", moveGroupBtn.dataset.moveGroup, name);
+    openMove("stash", moveStashBtn.dataset.moveStash, name);
     return;
   }
 
-  const deletePageBtn = target.closest<HTMLElement>("[data-delete-page]");
-  if (deletePageBtn?.dataset.deletePage) {
-    const id = deletePageBtn.dataset.deletePage;
+  const deleteLinkBtn = target.closest<HTMLElement>("[data-delete-link]");
+  if (deleteLinkBtn?.dataset.deleteLink) {
+    const id = deleteLinkBtn.dataset.deleteLink;
     openConfirm(
-      { title: t("confirmDeletePageTitle"), body: t("confirmDeletePage") },
-      () => void run({ type: "page:delete", id }),
+      { title: t("confirmDeleteLinkTitle"), body: t("confirmDeleteLink") },
+      () => void run({ type: "link:delete", id }),
     );
     return;
   }
 
-  const deleteGroupBtn = target.closest<HTMLElement>("[data-delete-group]");
-  if (deleteGroupBtn?.dataset.deleteGroup) {
-    const id = deleteGroupBtn.dataset.deleteGroup;
+  const deleteStashBtn = target.closest<HTMLElement>("[data-delete-stash]");
+  if (deleteStashBtn?.dataset.deleteStash) {
+    const id = deleteStashBtn.dataset.deleteStash;
     openConfirm(
-      { title: t("confirmDeleteGroupTitle"), body: t("confirmDeleteGroup") },
-      () => void run({ type: "group:delete", id }),
+      { title: t("confirmDeleteStashTitle"), body: t("confirmDeleteStash") },
+      () => void run({ type: "stash:delete", id }),
     );
     return;
   }
@@ -280,9 +384,19 @@ export function handleClick(event: MouseEvent): void {
     return;
   }
 
-  const restoreGroupBtn = target.closest<HTMLElement>("[data-restore-group]");
-  if (restoreGroupBtn?.dataset.restoreGroup) {
-    void run({ type: "group:restore", id: restoreGroupBtn.dataset.restoreGroup });
+  const restoreStashBtn = target.closest<HTMLElement>("[data-open-stash]");
+  if (restoreStashBtn?.dataset.openStash) {
+    void run({ type: "stash:open", id: restoreStashBtn.dataset.openStash });
+    return;
+  }
+
+  const unstashBtn = target.closest<HTMLElement>("[data-unstash]");
+  if (unstashBtn?.dataset.unstash) {
+    const id = unstashBtn.dataset.unstash;
+    openConfirm(
+      { title: t("stashUnstashTitle"), body: t("stashUnstashBody") },
+      () => void run({ type: "stash:unstash", id }),
+    );
     return;
   }
 
@@ -308,6 +422,20 @@ export function handleClick(event: MouseEvent): void {
   const open = target.closest<HTMLElement>("[data-open-url]");
   if (open?.dataset.openUrl && isRestorableUrl(open.dataset.openUrl)) {
     if (target.closest("input, label, button, .drag-handle")) return;
+    const row = target.closest<HTMLElement>(".link-row");
+    const linkId = row?.dataset.linkId || row?.dataset.dragLink;
+    if (linkId && event.shiftKey) {
+      event.preventDefault();
+      rangeSelectLinks(linkId);
+      renderContent();
+      return;
+    }
+    if (linkId && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      toggleLinkSelection(linkId);
+      renderContent();
+      return;
+    }
     void browser.tabs.create({ url: open.dataset.openUrl, active: true });
     return;
   }
@@ -333,7 +461,10 @@ export function handleClick(event: MouseEvent): void {
         categoryLabel(hit.category)
           .replace(/[\\/:*?"<>|]+/g, "-")
           .trim() || "category";
-      downloadJson(serializeCategory(hit.category), `tabdrawer-${safeName}-${stamp}.json`);
+      downloadJson(
+        serializeCategory(hit.category, lib.stashes),
+        `tabdrawer-${safeName}-${stamp}.json`,
+      );
     }
     return;
   }
@@ -373,27 +504,59 @@ moveConfirm.addEventListener("click", () => {
     return;
   }
 
+  if (value === "none") {
+    closeMove();
+    if (payload.kind === "link") {
+      void run({ type: "link:stash", id: payload.id, stashId: null });
+    } else if (payload.kind === "links") {
+      const ids = selectionInViewOrder();
+      void (async () => {
+        await run({ type: "links:stash", ids, stashId: null });
+        clearSelection();
+        renderContent();
+      })();
+    }
+    return;
+  }
+
   const [prefix, targetId] = value.split(":");
   if (!targetId) return;
   closeMove();
 
-  if (payload.kind === "page") {
+  if (prefix === "stash") {
+    if (payload.kind === "link") {
+      void run({ type: "link:stash", id: payload.id, stashId: targetId });
+    } else if (payload.kind === "links") {
+      const ids = selectionInViewOrder();
+      void (async () => {
+        await run({ type: "links:stash", ids, stashId: targetId });
+        clearSelection();
+        renderContent();
+      })();
+    }
+    return;
+  }
+
+  if (payload.kind === "link") {
     void run({
-      type: "page:move",
+      type: "link:move",
       id: payload.id,
-      target: { kind: prefix === "grp" ? "group" : "category", id: targetId },
+      target: { kind: "category", id: targetId },
     });
-  } else if (payload.kind === "pages") {
+  } else if (payload.kind === "links") {
     const ids = selectionInViewOrder();
     void (async () => {
       const moved = await run({
-        type: "pages:move",
+        type: "links:move",
         ids,
-        target: { kind: prefix === "grp" ? "group" : "category", id: targetId },
+        target: { kind: "category", id: targetId },
       });
-      if (moved) clearSelection();
+      if (moved) {
+        clearSelection();
+        renderContent();
+      }
     })();
   } else {
-    void run({ type: "group:move", id: payload.id, targetCategoryId: targetId });
+    void run({ type: "stash:move", id: payload.id, targetCategoryId: targetId });
   }
 });

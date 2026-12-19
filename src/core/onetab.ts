@@ -1,26 +1,26 @@
-import { DataError, createCategory, createGroup, createPage, nowMs, type Library } from "./model";
+import { DataError, createCategory, createLink, createStash, nowMs, type Library } from "./model";
 import { isRestorableUrl } from "./url";
 
-export interface OneTabPageInput {
+export interface OneTabLinkInput {
   title: string;
   url: string;
   favicon?: string;
 }
 
-export interface OneTabGroup {
+export interface OneTabStash {
   name: string;
-  pages: OneTabPageInput[];
+  links: OneTabLinkInput[];
 }
 
 export interface OneTabParseResult {
-  groups: OneTabGroup[];
+  stashes: OneTabStash[];
   total: number;
   skipped: number;
 }
 
 export interface OneTabImportSummary {
-  groups: number;
-  pages: number;
+  stashes: number;
+  links: number;
   skipped: number;
 }
 
@@ -29,12 +29,12 @@ export function parseOneTabText(
   nameFor: (index: number) => string,
 ): OneTabParseResult {
   const blocks = text.split(/\r?\n\s*\r?\n/);
-  const groups: OneTabGroup[] = [];
+  const stashes: OneTabStash[] = [];
   let total = 0;
   let skipped = 0;
 
   for (const block of blocks) {
-    const pages: OneTabPageInput[] = [];
+    const links: OneTabLinkInput[] = [];
     for (const rawLine of block.split(/\r?\n/)) {
       const line = rawLine.trim();
       if (!line) continue;
@@ -48,57 +48,60 @@ export function parseOneTabText(
         continue;
       }
 
-      pages.push({ url, title: title || url });
+      links.push({ url, title: title || url });
       total += 1;
     }
 
-    if (pages.length > 0) {
-      groups.push({ name: nameFor(groups.length + 1), pages });
+    if (links.length > 0) {
+      stashes.push({ name: nameFor(stashes.length + 1), links });
     }
   }
 
-  return { groups, total, skipped };
+  return { stashes, total, skipped };
 }
 
-export function importOneTabGroups(
+export function importOneTabStashes(
   lib: Library,
-  groups: OneTabGroup[],
+  stashes: OneTabStash[],
   at = nowMs(),
   categoryName = `导入 ${new Date(at).toLocaleString()}`,
 ): OneTabImportSummary {
-  if (!Array.isArray(groups)) throw new DataError("E_BAD_FILE");
+  if (!Array.isArray(stashes)) throw new DataError("E_BAD_FILE");
 
   const category = createCategory(categoryName, { createdAt: at });
-  let groupCount = 0;
-  let pageCount = 0;
+  let stashCount = 0;
+  let linkCount = 0;
   let skipped = 0;
 
-  for (const group of groups) {
-    if (!group || !Array.isArray(group.pages)) continue;
+  for (const stash of stashes) {
+    if (!stash || !Array.isArray(stash.links)) continue;
 
-    const pages = [];
-    for (const page of group.pages) {
-      if (!page || !isRestorableUrl(page.url)) {
+    const record = createStash(stash.name || "导入集合", at);
+    const links = [];
+    for (const input of stash.links) {
+      if (!input || !isRestorableUrl(input.url)) {
         skipped += 1;
         continue;
       }
-      pages.push(
-        createPage({
-          title: page.title || page.url,
-          url: page.url,
-          favicon: page.favicon,
+      links.push(
+        createLink({
+          title: input.title || input.url,
+          url: input.url,
+          favicon: input.favicon,
           captured_at_ms: at,
+          stash_id: record.id,
         }),
       );
     }
 
-    if (pages.length === 0) continue;
-    category.groups.push(createGroup(group.name || "导入组", pages, at));
-    groupCount += 1;
-    pageCount += pages.length;
+    if (links.length === 0) continue;
+    lib.stashes.push(record);
+    category.links.push(...links);
+    stashCount += 1;
+    linkCount += links.length;
   }
 
-  if (pageCount === 0) throw new DataError("E_IMPORT_EMPTY");
+  if (linkCount === 0) throw new DataError("E_IMPORT_EMPTY");
   lib.categories.push(category);
-  return { groups: groupCount, pages: pageCount, skipped };
+  return { stashes: stashCount, links: linkCount, skipped };
 }

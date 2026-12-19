@@ -3,6 +3,7 @@ import { MAX_IMPORT_BYTES } from "../../core/model";
 import { parseOneTabText } from "../../core/onetab";
 import type { OneTabImportSummary } from "../../core/onetab";
 import { parseOneTabHtml } from "../../platform/onetab-html";
+import { bookmarksEnvelope, parseBookmarksHtml } from "../../platform/bookmarks-html";
 import type { Res } from "../../shared/messages";
 import { errorText, t } from "../shared/i18n";
 import { openSummary } from "./dialogs";
@@ -51,14 +52,26 @@ async function importText(text: string, fileName: string): Promise<void> {
   }
 
   const isJson = fileName.endsWith(".json") || text.trimStart().startsWith("{");
+  const isBookmarks =
+    !isJson && (/<!DOCTYPE NETSCAPE-Bookmark-file-1>/i.test(text) || /<dt[^>]*>\s*<h3/i.test(text));
 
   let response: Res<unknown>;
   let oneTab = false;
+  let bookmarksSkipped = 0;
 
   if (isJson) {
     response = await send({ type: "import:json", text });
+  } else if (isBookmarks) {
+    const parsed = parseBookmarksHtml(text);
+    if (parsed.links === 0) {
+      await refresh(false);
+      importFailed("E_IMPORT_EMPTY");
+      return;
+    }
+    bookmarksSkipped = parsed.skipped;
+    response = await send({ type: "import:json", text: bookmarksEnvelope(parsed) });
   } else {
-    const nameFor = (index: number) => t("oneTabGroupName", [String(index)]);
+    const nameFor = (index: number) => t("oneTabStashName", [String(index)]);
     const looksHtml = /<a\b/i.test(text) || fileName.endsWith(".html") || fileName.endsWith(".htm");
     const parsed = looksHtml ? parseOneTabHtml(text, nameFor) : parseOneTabText(text, nameFor);
 
@@ -71,7 +84,7 @@ async function importText(text: string, fileName: string): Promise<void> {
     oneTab = true;
     response = await send({
       type: "import:onetab",
-      groups: parsed.groups,
+      stashes: parsed.stashes,
       skipped: parsed.skipped,
     });
   }
@@ -88,9 +101,9 @@ async function importText(text: string, fileName: string): Promise<void> {
       t("importSummaryTitle"),
       t("libraryImportSummary", [
         String(summary.categories),
-        String(summary.groups),
-        String(summary.pages),
-        String(summary.skipped),
+        String(summary.stashes),
+        String(summary.links),
+        String(summary.skipped + bookmarksSkipped),
       ]),
     );
     return;
@@ -101,11 +114,11 @@ async function importText(text: string, fileName: string): Promise<void> {
     t("importSummaryTitle"),
     summary.skipped > 0
       ? t("libraryOneTabSkipped", [
-          String(summary.groups),
-          String(summary.pages),
+          String(summary.stashes),
+          String(summary.links),
           String(summary.skipped),
         ])
-      : t("libraryOneTabDone", [String(summary.groups), String(summary.pages)]),
+      : t("libraryOneTabDone", [String(summary.stashes), String(summary.links)]),
   );
 }
 

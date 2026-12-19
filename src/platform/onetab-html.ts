@@ -1,4 +1,4 @@
-import type { OneTabGroup, OneTabParseResult } from "../core/onetab";
+import type { OneTabParseResult, OneTabStash } from "../core/onetab";
 import { isRestorableUrl } from "../core/url";
 
 function splitContainers(root: Element): Element[] {
@@ -29,7 +29,7 @@ function splitContainers(root: Element): Element[] {
   return blockChildren.flatMap((element) => splitContainers(element));
 }
 
-function groupName(container: Element, index: number, nameFor: (index: number) => string): string {
+function stashName(container: Element, index: number, nameFor: (index: number) => string): string {
   const explicit = container.getAttribute("data-title") ?? container.getAttribute("aria-label");
   if (explicit?.trim()) return explicit.trim();
 
@@ -59,12 +59,12 @@ export function parseOneTabHtml(
   doc.querySelectorAll("script, style, noscript").forEach((element) => element.remove());
 
   const containers = splitContainers(doc.body);
-  const groups: OneTabGroup[] = [];
+  const stashes: OneTabStash[] = [];
   let total = 0;
   let skipped = 0;
 
   for (const container of containers) {
-    const pages: OneTabGroup["pages"] = [];
+    const links: OneTabStash["links"] = [];
 
     for (const anchor of Array.from(container.querySelectorAll("a[href]"))) {
       const url = anchor.getAttribute("href")?.trim() ?? "";
@@ -74,17 +74,17 @@ export function parseOneTabHtml(
       }
 
       const title = anchor.textContent?.trim() || url;
-      pages.push({ url, title });
+      links.push({ url, title });
       total += 1;
     }
 
-    if (pages.length > 0) {
-      groups.push({
-        name: groupName(container, groups.length + 1, nameFor),
-        pages,
+    if (links.length > 0) {
+      stashes.push({
+        name: stashName(container, stashes.length + 1, nameFor),
+        links,
       });
     }
   }
 
-  return { groups, total, skipped };
+  return { stashes, total, skipped };
 }

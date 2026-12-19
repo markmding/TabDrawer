@@ -3,16 +3,16 @@
     "message": "TabDrawer"
   },
   "extDescription": {
-    "message": "不联网的链接库：保留分类与分组，随时导出"
+    "message": "不联网的链屉：保留分类与集合，随时导出"
   },
   "actionTitle": {
-    "message": "收纳当前窗口的标签页"
+    "message": "收纳当前窗口的标签页进屉"
   },
   "commandOpenLibrary": {
-    "message": "打开标签库"
+    "message": "打开链屉管理页"
   },
   "contextOpenLibrary": {
-    "message": "打开 TabDrawer"
+    "message": "打开链屉管理页"
   },
   "categoryUncategorized": {
     "message": "未分类"
@@ -68,17 +68,17 @@
   "libraryImportHint": {
     "message": "自动识别 TabDrawer JSON、OneTab HTML 或 URL 列表"
   },
-  "commonPages": {
+  "commonLinks": {
     "message": "$1 个链接"
   },
   "commonSubcategories": {
     "message": "$1 个子分类"
   },
-  "commonEmptyGroup": {
-    "message": "空分组"
+  "commonEmptyStash": {
+    "message": "空集合"
   },
-  "commonNoLoose": {
-    "message": "没有直挂链接"
+  "commonNoStash": {
+    "message": "没有链接"
   },
   "commonSearchPlaceholder": {
     "message": "搜索标题或网址…"
@@ -113,11 +113,11 @@
   "libraryUntitled": {
     "message": "未命名"
   },
-  "contextCaptureAll": {
-    "message": "收纳全部标签页"
+  "contextStashAll": {
+    "message": "全部收纳进屉"
   },
-  "contextCaptureCurrent": {
-    "message": "收纳当前标签页"
+  "contextStashCurrent": {
+    "message": "当前收纳进屉"
   },
   "selectionCount": {
     "message": "已选 $1 / 可见 $2"
@@ -128,8 +128,8 @@
   "selectionSelectAllCount": {
     "message": "全选当前视图（$1 个链接）"
   },
-  "selectionSelectGroup": {
-    "message": "选择本分组全部链接"
+  "selectionSelectStash": {
+    "message": "选择本集合全部链接"
   },
   "selectionMoveTitle": {
     "message": "移动 $1 个链接"
@@ -162,13 +162,16 @@
     "message": "在此粘贴…"
   },
   "libraryTitle": {
-    "message": "TabDrawer · 标签库"
+    "message": "TabDrawer 链屉"
   },
   "libraryStash": {
-    "message": "收纳当前窗口"
+    "message": "收纳当前窗口进屉"
   },
   "libraryCategories": {
     "message": "分类"
+  },
+  "libraryAllCategories": {
+    "message": "全部分类"
   },
   "libraryTopLevel": {
     "message": "顶层分类"
@@ -182,14 +185,14 @@
   "libraryCollapseAll": {
     "message": "全部折叠"
   },
-  "libraryGroups": {
-    "message": "分组"
+  "libraryStashes": {
+    "message": "集合"
   },
-  "libraryLoose": {
-    "message": "未分组"
+  "libraryNoStash": {
+    "message": "无集合"
   },
   "libraryEmptyCategory": {
-    "message": "这个分类还没有子分类、分组或链接。"
+    "message": "这个分类还没有子分类、集合或链接。"
   },
   "libraryTrashEmpty": {
     "message": "回收站是空的。"
@@ -209,7 +212,7 @@
   "libraryCategoryMetaSubs": {
     "message": "$1 个链接 · $2 个子分类"
   },
-  "libraryCaptured": {
+  "libraryStashed": {
     "message": "已收纳 $1 个标签页。"
   },
   "libraryReadonly": {
@@ -228,13 +231,10 @@
     "message": "导入失败：$1"
   },
   "libraryOneTabDone": {
-    "message": "已导入 $1 个分组、$2 个链接。"
+    "message": "已导入 $1 个集合、$2 个链接。"
   },
   "libraryOneTabSkipped": {
-    "message": "已导入 $1 个分组、$2 个链接，跳过 $3 个无效链接。"
-  },
-  "libraryCaptureFailed": {
-    "message": "收纳失败：$1"
+    "message": "已导入 $1 个集合、$2 个链接，跳过 $3 个无效链接。"
   },
   "libraryStashFailed": {
     "message": "收纳失败，标签未关闭"
@@ -245,11 +245,11 @@
   "libraryTrashMeta": {
     "message": "$1 · $2 个链接"
   },
-  "libraryTrashKindPage": {
+  "libraryTrashKindLink": {
     "message": "链接"
   },
-  "libraryTrashKindGroup": {
-    "message": "分组"
+  "libraryTrashKindStash": {
+    "message": "集合"
   },
   "libraryTrashKindCategory": {
     "message": "分类"
@@ -278,8 +278,8 @@
   "promptRenameCategory": {
     "message": "分类名称"
   },
-  "promptRenameGroup": {
-    "message": "分组名称"
+  "promptRenameStash": {
+    "message": "集合名称"
   },
   "promptCategoryTitle": {
     "message": "新建分类"
@@ -290,20 +290,20 @@
   "promptRenameCategoryTitle": {
     "message": "重命名分类"
   },
-  "promptRenameGroupTitle": {
-    "message": "重命名分组"
+  "promptRenameStashTitle": {
+    "message": "重命名集合"
   },
-  "confirmDeletePage": {
+  "confirmDeleteLink": {
     "message": "删除这个链接？它会进入回收站，30 天内可恢复。"
   },
-  "confirmDeletePagesTitle": {
+  "confirmDeleteLinksTitle": {
     "message": "删除所选链接？"
   },
-  "confirmDeletePages": {
+  "confirmDeleteLinks": {
     "message": "删除所选的 $1 个链接？每项各生成一条回收站记录，30 天内可恢复。"
   },
-  "confirmDeleteGroup": {
-    "message": "删除这个分组？它会进入回收站，30 天内可恢复。"
+  "confirmDeleteStash": {
+    "message": "删除这个集合？它会进入回收站，30 天内可恢复。"
   },
   "confirmDeleteCategory": {
     "message": "删除这个分类及其全部内容？会进入回收站，30 天内可恢复。"
@@ -311,11 +311,11 @@
   "confirmEmptyTrash": {
     "message": "清空回收站？所有内容将被永久删除。"
   },
-  "confirmDeletePageTitle": {
+  "confirmDeleteLinkTitle": {
     "message": "删除链接？"
   },
-  "confirmDeleteGroupTitle": {
-    "message": "删除分组？"
+  "confirmDeleteStashTitle": {
+    "message": "删除集合？"
   },
   "confirmDeleteCategoryTitle": {
     "message": "删除分类？"
@@ -327,7 +327,7 @@
     "message": "导入完成"
   },
   "libraryImportSummary": {
-    "message": "新增 $1 个分类、$2 个分组、$3 个链接；跳过 $4 个。"
+    "message": "新增 $1 个分类、$2 个集合、$3 个链接；跳过 $4 个。"
   },
   "commonClose": {
     "message": "关闭"
@@ -338,19 +338,19 @@
   "optionsHeading": {
     "message": "设置"
   },
-  "optionsCloseAfterCapture": {
+  "optionsCloseAfterStash": {
     "message": "收纳后关闭标签页"
   },
   "optionsCloseHint": {
     "message": "窗口至少保留一个标签页。"
   },
-  "optionsCaptureAsBatch": {
-    "message": "收纳时创建分组"
+  "optionsAutoStash": {
+    "message": "收纳时自动创建集合"
   },
-  "optionsCaptureAsBatchHint": {
-    "message": "关闭时直接放入「未分类」，不生成分组。"
+  "optionsAutoStashHint": {
+    "message": "关闭后链接直接放入「未分类」。"
   },
-  "optionsSectionCapture": {
+  "optionsSectionStash": {
     "message": "收纳"
   },
   "optionsSectionAppearance": {
@@ -380,9 +380,6 @@
   "optionsLanguageEn": {
     "message": "English"
   },
-  "optionsLanguageHint": {
-    "message": "只影响扩展页面与后台提示；扩展名称与描述由浏览器语言决定。"
-  },
   "optionsSectionMouse": {
     "message": "鼠标"
   },
@@ -390,40 +387,31 @@
     "message": "左键点击图标"
   },
   "optionsLeftClickAll": {
-    "message": "收纳全部标签页"
+    "message": "全部收纳进屉"
   },
   "optionsLeftClickCurrent": {
-    "message": "仅收纳当前标签页"
+    "message": "仅当前收纳进屉"
   },
   "optionsRightMenu": {
-    "message": "右键菜单"
+    "message": "插件图标的右键菜单"
   },
-  "optionsRightMenuHint": {
-    "message": "浏览器强制右键弹出菜单，不能直接收纳；可配置菜单项。"
+  "optionsMenuStashAll": {
+    "message": "显示「全部收纳进屉」"
   },
-  "optionsMenuCaptureAll": {
-    "message": "显示「收纳全部标签页」"
-  },
-  "optionsMenuCaptureCurrent": {
-    "message": "显示「收纳当前标签页」"
+  "optionsMenuStashCurrent": {
+    "message": "显示「当前收纳进屉」"
   },
   "optionsSectionShortcut": {
     "message": "快捷键"
   },
   "optionsShortcut": {
-    "message": "打开标签库"
+    "message": "打开链屉管理页"
   },
   "optionsShortcutUnknown": {
     "message": "未设置"
   },
-  "optionsShortcutHint": {
-    "message": "快捷键由浏览器管理，扩展不能运行时改键。"
-  },
-  "optionsShortcutPathHint": {
-    "message": "也可手动打开："
-  },
   "optionsOpenShortcutSettings": {
-    "message": "打开浏览器快捷键设置"
+    "message": "快捷键设置"
   },
   "optionsOpenShortcutsFailed": {
     "message": "无法自动打开，请手动访问：$1"
@@ -433,9 +421,6 @@
   },
   "optionsSaveFailed": {
     "message": "保存失败：$1"
-  },
-  "optionsDataNote": {
-    "message": "数据仅保存在本机，不上传。导入与导出在标签库页面。"
   },
   "optionsBack": {
     "message": "返回"
@@ -452,17 +437,14 @@
   "optionsAboutLicense": {
     "message": "许可证"
   },
-  "optionsAboutPrivacy": {
-    "message": "本地优先：不申请主机权限、不读取页面内容、不发起网络请求。"
-  },
   "optionsAboutSource": {
-    "message": "项目地址"
+    "message": "开源项目"
   },
-  "groupCaptureName": {
+  "stashDefaultName": {
     "message": "收纳 $1"
   },
-  "oneTabGroupName": {
-    "message": "导入分组 $1"
+  "oneTabStashName": {
+    "message": "导入集合 $1"
   },
   "oneTabCategoryName": {
     "message": "导入 $1"
@@ -470,10 +452,10 @@
   "importSuffix": {
     "message": "（导入 $1）"
   },
-  "badgeCaptured": {
+  "badgeStashed": {
     "message": "已收纳 $1 个标签页"
   },
-  "badgeCapturedSkipped": {
+  "badgeStashedSkipped": {
     "message": "已收纳 $1 个，跳过 $2 个内部页"
   },
   "badgeNoTabs": {
@@ -522,7 +504,7 @@
     "message": "备份操作失败：$1"
   },
   "optionsBackupCounts": {
-    "message": "$1 分类 / $2 分组 / $3 链接"
+    "message": "$1 分类 / $2 集合 / $3 链接"
   },
   "backupReasonInterval": {
     "message": "定时"
@@ -583,5 +565,113 @@
   },
   "errorE_UNKNOWN": {
     "message": "操作失败，请重试。"
+  },
+  "stashMove": {
+    "message": "移动集合"
+  },
+  "stashRename": {
+    "message": "重命名集合"
+  },
+  "stashDelete": {
+    "message": "删除集合及链接"
+  },
+  "stashDeleteTitle": {
+    "message": "删除这个集合？"
+  },
+  "stashDeleteBody": {
+    "message": "集合中的 $1 个链接会一并进入回收站，30 天内可恢复。"
+  },
+  "stashUnstash": {
+    "message": "解散集合"
+  },
+  "stashUnstashTitle": {
+    "message": "解散这个集合？"
+  },
+  "stashUnstashBody": {
+    "message": "链接会保留在原分类，变成「无集合」。"
+  },
+  "optionsExportSnapshot": {
+    "message": "导出"
+  },
+  "optionsBackupListTitle": {
+    "message": "备份记录（$1）"
+  },
+  "confirmDeleteBackupTitle": {
+    "message": "删除这份备份？"
+  },
+  "confirmDeleteBackupBody": {
+    "message": "将永久删除 $1 的备份，无法恢复。"
+  },
+  "optionsBackupDeleted": {
+    "message": "已删除备份"
+  },
+  "libraryQuarantineClear": {
+    "message": "清除"
+  },
+  "confirmClearQuarantineTitle": {
+    "message": "清除无法解析的记录？"
+  },
+  "confirmClearQuarantineBody": {
+    "message": "将永久删除这 $1 条记录，无法恢复。建议先导出原始数据。"
+  },
+  "commonEdit": {
+    "message": "编辑"
+  },
+  "commonSave": {
+    "message": "保存"
+  },
+  "commonOpenAll": {
+    "message": "打开全部"
+  },
+  "commonCopyLink": {
+    "message": "复制链接"
+  },
+  "commonMoveToCategory": {
+    "message": "移动到分类…"
+  },
+  "commonAddToStash": {
+    "message": "归入集合…"
+  },
+  "commonRemoveFromStash": {
+    "message": "移出集合"
+  },
+  "librarySearchTitle": {
+    "message": "搜索结果"
+  },
+  "librarySearchMeta": {
+    "message": "找到 $1 个链接"
+  },
+  "editLinkTitle": {
+    "message": "编辑链接"
+  },
+  "editLinkTitleLabel": {
+    "message": "标题"
+  },
+  "editLinkUrlLabel": {
+    "message": "URL"
+  },
+  "editLinkNotesLabel": {
+    "message": "备注"
+  },
+  "editLinkIconLabel": {
+    "message": "图标"
+  },
+  "editLinkIconLatest": {
+    "message": "更新为最新图标"
+  },
+  "editLinkIconClear": {
+    "message": "清除图标"
+  },
+  "editLinkTime": {
+    "message": "收纳时间：$1"
+  },
+  "editLinkUrlInvalid": {
+    "message": "URL 需以 http:// 或 https:// 开头"
+  },
+  "dragMoveLinks": {
+    "message": "移动 $1 个链接"
+  },
+  "libraryBackupWarning": {
+    "message": "操作已完成，但本次备份快照创建失败。"
   }
 }

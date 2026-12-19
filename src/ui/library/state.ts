@@ -4,7 +4,8 @@ import { DEFAULT_SETTINGS } from "../../platform/settings";
 
 const COLLAPSED_KEY = "tabdrawer.collapsed";
 const EXPANDED_KEY = "tabdrawer.outline-expanded";
-const GROUP_COLLAPSED_KEY = "tabdrawer.outline-groups-collapsed";
+const STASH_COLLAPSED_KEY = "tabdrawer.outline-stashes-collapsed";
+const NO_STASH_COLLAPSED_KEY = "tabdrawer.no-stash-collapsed";
 
 function loadSavedSet(key: string): Set<string> {
   try {
@@ -33,12 +34,13 @@ export interface LibraryUiState {
   selected: string;
   query: string;
   readonly: boolean;
-  selectedPages: Set<string>;
+  selectedLinks: Set<string>;
   collapsed: Set<string>;
   expandedCategories: Set<string>;
-  collapsedGroups: Set<string>;
-  pageCounts: Map<string, number>;
-  totalPageCount: number;
+  collapsedStashes: Set<string>;
+  collapsedNoStash: Set<string>;
+  linkCounts: Map<string, number>;
+  totalLinkCount: number;
   refreshGeneration: number;
 }
 
@@ -48,12 +50,13 @@ export const state: LibraryUiState = {
   selected: "all",
   query: "",
   readonly: false,
-  selectedPages: new Set<string>(),
+  selectedLinks: new Set<string>(),
   collapsed: loadSavedSet(COLLAPSED_KEY),
   expandedCategories: loadSavedSet(EXPANDED_KEY),
-  collapsedGroups: loadSavedSet(GROUP_COLLAPSED_KEY),
-  pageCounts: new Map<string, number>(),
-  totalPageCount: 0,
+  collapsedStashes: loadSavedSet(STASH_COLLAPSED_KEY),
+  collapsedNoStash: loadSavedSet(NO_STASH_COLLAPSED_KEY),
+  linkCounts: new Map<string, number>(),
+  totalLinkCount: 0,
   refreshGeneration: 0,
 };
 
@@ -65,6 +68,10 @@ export function saveExpandedCategories(): void {
   saveSet(EXPANDED_KEY, state.expandedCategories);
 }
 
-export function saveCollapsedGroups(): void {
-  saveSet(GROUP_COLLAPSED_KEY, state.collapsedGroups);
+export function saveCollapsedStashes(): void {
+  saveSet(STASH_COLLAPSED_KEY, state.collapsedStashes);
+}
+
+export function saveCollapsedNoStash(): void {
+  saveSet(NO_STASH_COLLAPSED_KEY, state.collapsedNoStash);
 }

@@ -10,7 +10,24 @@ export type IconName =
   | "keyboard"
   | "pencil"
   | "external"
-  | "move";
+  | "move"
+  | "unlink"
+  | "plus"
+  | "download"
+  | "x"
+  | "rotate"
+  | "star"
+  | "bookmark"
+  | "code"
+  | "doc"
+  | "video"
+  | "music"
+  | "shop"
+  | "mail"
+  | "news"
+  | "chat"
+  | "expand"
+  | "collapse";
 
 const PATHS: Record<IconName, string[]> = {
   folder: [
@@ -43,7 +60,40 @@ const PATHS: Record<IconName, string[]> = {
     "M9 13.5h6",
     "m13 11.5 2 2-2 2",
   ],
+  unlink: ["M9 15 7 17a3 3 0 0 1-4-4l2-2", "m15 9 2-2a3 3 0 0 1 4 4l-2 2", "M8 12h8"],
+  plus: ["M12 5v14", "M5 12h14"],
+  download: ["M12 4v11", "m8 11 4 4 4-4", "M5 20h14"],
+  x: ["m6 6 12 12", "M18 6 6 18"],
+  rotate: ["M4 12a8 8 0 1 0 2.3-5.7", "M4 4v5h5"],
+  star: ["m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"],
+  bookmark: ["M6 3h12v18l-6-4-6 4z"],
+  code: ["M8 9l-4 3 4 3", "M16 9l4 3-4 3", "M13 6l-2 12"],
+  doc: ["M6 3h9l4 4v14H6z", "M8 8h8", "M8 12h8", "M8 16h5"],
+  video: ["M3 6h13v12H3z", "m16 10 5-3v10l-5-3z"],
+  music: ["M9 18V6l10-2v12", "M6.5 18a2.5 2.5 0 1 0 5 0", "M16.5 16a2.5 2.5 0 1 0 5 0"],
+  shop: ["M5 8h14l-1 12H6z", "M9 8a3 3 0 0 1 6 0"],
+  mail: ["M3 5h18v14H3z", "m4 7 8 6 8-6"],
+  news: ["M4 4h16v16H4z", "M8 8h8", "M8 12h8", "M8 16h5"],
+  chat: ["M4 5h16v11H9l-5 4z"],
+  expand: ["m6 9 6 6 6-6"],
+  collapse: ["m6 15 6-6 6 6"],
 };
+
+/** Keys users may store in `Link.icon`. */
+export const PRESET_ICON_NAMES: IconName[] = [
+  "globe",
+  "star",
+  "bookmark",
+  "code",
+  "doc",
+  "video",
+  "music",
+  "shop",
+  "folder",
+  "mail",
+  "news",
+  "chat",
+];
 
 export function icon(name: IconName, className = ""): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, "svg");

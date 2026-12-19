@@ -14,6 +14,9 @@ body {
 }
 
 .top {
+  position: sticky;
+  top: 0;
+  z-index: 30;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -23,6 +26,7 @@ body {
   margin: 0 auto;
   padding: 0 24px;
   border-bottom: 1px solid var(--border);
+  background: var(--bg);
 }
 .top-spacer {
   flex: 1 1 auto;
@@ -197,13 +201,28 @@ select {
 }
 .backup-row .backup-meta {
   margin-left: auto;
-  color: var(--muted);
+  color: var(--hint);
 }
 .backup-empty {
   margin: 0;
   padding: 6px 2px;
-  color: var(--muted);
+  color: var(--hint);
   font-size: 0.8125rem;
+}
+.backup-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+}
+.backup-action svg {
+  width: 14px;
+  height: 14px;
+}
+.backup-action.danger {
+  color: var(--danger);
 }
 
 dialog {
@@ -237,6 +256,10 @@ dialog::backdrop {
   justify-content: flex-end;
   gap: 8px;
   padding: 16px 20px 20px;
+}
+.dialog-actions button {
+  /* Guard against a dialog opening with an unlabelled button. */
+  min-width: 72px;
 }
 .dialog-actions button.danger {
   background: var(--danger);
@@ -330,4 +353,43 @@ a {
   .shortcut-value {
     justify-content: flex-start;
   }
+}
+
+.label-with-hint {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+.label-with-hint strong {
+  display: inline;
+}
+.small {
+  font-size: 0.75rem;
+}
+.backup-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px 2px;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  white-space: normal;
+  text-align: left;
+}
+.backup-toggle:hover {
+  background: none;
+  color: var(--fg);
+}
+.about-source a {
+  text-align: right;
+}
+.backup-list[hidden] {
+  display: none;
 }

@@ -7,9 +7,12 @@ import {
   newId,
   nowMs,
   parseCategoryTree,
+  parseLibrary,
+  parseStashes,
   type Category,
   type Library,
   type QuarantineEntry,
+  type Stash,
 } from "./model";
 
 export const MAX_BACKUPS = 5;
@@ -27,8 +30,8 @@ export type SnapshotReason =
 
 export interface SnapshotCounts {
   categories: number;
-  groups: number;
-  pages: number;
+  stashes: number;
+  links: number;
 }
 
 export interface BackupSnapshot {
@@ -42,6 +45,8 @@ export interface BackupSnapshot {
   counts: SnapshotCounts;
   /** Content only: trash is excluded by design. */
   categories: Category[];
+  /** Stash records referenced by `categories[].links[].stash_id`. */
+  stashes: Stash[];
   quarantine?: QuarantineEntry[];
 }
 
@@ -70,8 +75,12 @@ export function backupIntervalMs(interval: BackupInterval): number | null {
 const encoder = new TextEncoder();
 
 /** Serialized payload size, used for the rolling byte cap. */
-export function payloadBytes(categories: Category[], quarantine?: QuarantineEntry[]): number {
-  return encoder.encode(JSON.stringify({ categories, quarantine })).length;
+export function payloadBytes(
+  categories: Category[],
+  stashes: Stash[] = [],
+  quarantine?: QuarantineEntry[],
+): number {
+  return encoder.encode(JSON.stringify({ categories, stashes, quarantine })).length;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -99,28 +108,26 @@ function isReason(value: string): value is SnapshotReason {
   return (REASONS as string[]).includes(value);
 }
 
-export function countNodes(categories: Category[]): SnapshotCounts {
+export function countNodes(categories: Category[], stashes: Stash[] = []): SnapshotCounts {
   let categoryCount = 0;
-  let groups = 0;
-  let pages = 0;
+  let links = 0;
 
   const walk = (list: Category[]): void => {
     for (const category of list) {
       categoryCount += 1;
-      groups += category.groups.length;
-      pages += category.pages.length;
-      for (const group of category.groups) pages += group.pages.length;
+      links += category.links.length;
       walk(category.categories);
     }
   };
 
   walk(categories);
-  return { categories: categoryCount, groups, pages };
+  return { categories: categoryCount, stashes: stashes.length, links };
 }
 
 export function createSnapshot(lib: Library, reason: SnapshotReason, at = nowMs()): BackupSnapshot {
   // Deep copy: later edits to the live library must not mutate the snapshot.
   const categories = structuredClone(lib.categories);
+  const stashes = structuredClone(lib.stashes);
   const quarantine =
     lib.quarantine && lib.quarantine.length > 0 ? structuredClone(lib.quarantine) : undefined;
 
@@ -129,9 +136,10 @@ export function createSnapshot(lib: Library, reason: SnapshotReason, at = nowMs(
     at_ms: at,
     reason,
     schema_version: SCHEMA_VERSION,
-    bytes: payloadBytes(categories, quarantine),
-    counts: countNodes(categories),
+    bytes: payloadBytes(categories, stashes, quarantine),
+    counts: countNodes(categories, stashes),
     categories,
+    stashes,
     ...(quarantine ? { quarantine } : {}),
   };
 }
@@ -174,21 +182,52 @@ export function parseBackupState(raw: unknown): BackupState {
   for (const item of raw.snapshots) {
     // A corrupt snapshot is disposable: drop it instead of failing the list.
     if (!isRecord(item) || !Array.isArray(item.categories)) continue;
-    const categories = item.categories as Category[];
+
+    const schemaVersion = num(item.schema_version, SCHEMA_VERSION);
     const quarantine = Array.isArray(item.quarantine)
       ? (item.quarantine as QuarantineEntry[])
       : undefined;
     const reason = str(item.reason);
 
+    let categories: Category[];
+    let stashes: Stash[];
+    let extraQuarantine: QuarantineEntry[] = [];
+
+    if (schemaVersion >= 4) {
+      const report = parseCategoryTree(item.categories, {
+        maxDepth: MAX_IMPORT_DEPTH,
+        maxNodes: MAX_IMPORT_NODES,
+      });
+      categories = report.categories;
+      extraQuarantine = report.quarantine;
+      stashes = parseStashes(item.stashes, {
+        maxDepth: MAX_IMPORT_DEPTH,
+        maxNodes: MAX_IMPORT_NODES,
+      });
+    } else {
+      // A snapshot captured before v4 nested groups inside categories.
+      const legacy = parseLibrary({
+        app: "TabDrawer",
+        schemaVersion,
+        categories: item.categories,
+      });
+      categories = legacy.categories;
+      stashes = legacy.stashes;
+      extraQuarantine = legacy.quarantine ?? [];
+    }
+
+    const merged = [...(quarantine ?? []), ...extraQuarantine];
+
     snapshots.push({
       id: str(item.id) || newId(),
       at_ms: num(item.at_ms),
       reason: isReason(reason) ? reason : "manual",
-      schema_version: num(item.schema_version, SCHEMA_VERSION),
-      bytes: num(item.bytes, payloadBytes(categories, quarantine)),
-      counts: countNodes(categories),
+      schema_version: SCHEMA_VERSION,
+      bytes: num(item.bytes, payloadBytes(categories, stashes, quarantine)),
+      counts: countNodes(categories, stashes),
       categories,
-      ...(quarantine ? { quarantine } : {}),
+      stashes,
+      ...(merged.length > 0 ? { quarantine: merged } : {}),
     });
   }
 
@@ -216,6 +255,10 @@ export function restoreSnapshot(lib: Library, snapshot: BackupSnapshot): void {
     maxNodes: MAX_IMPORT_NODES,
   });
   lib.categories = report.categories;
+  lib.stashes = parseStashes(snapshot.stashes, {
+    maxDepth: MAX_IMPORT_DEPTH,
+    maxNodes: MAX_IMPORT_NODES,
+  });
   if (report.quarantine.length > 0) {
     lib.quarantine = [...(lib.quarantine ?? []), ...report.quarantine];
   }
