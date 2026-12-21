@@ -37,6 +37,13 @@ html::-webkit-scrollbar-track {
   --type-stash: #16794f;
   --type-link: #2f5fd0;
   --type-trash: #a8631b;
+  --favicon-tile-bg: transparent;
+  --favicon-tile-size: 16px;
+  --favicon-tile-pad: 0px;
+  --favicon-tile-radius: 3px;
+  --favicon-preview-size: 24px;
+  --favicon-preview-pad: 0px;
+  --favicon-preview-radius: 5px;
   --radius: 8px;
   --row-height: 32px;
   --sidebar-width: 280px;
@@ -58,6 +65,13 @@ html::-webkit-scrollbar-track {
   --type-stash: #56a896;
   --type-link: #7fa8d9;
   --type-trash: #d6a25a;
+  --favicon-tile-bg: #f2f6f5;
+  --favicon-tile-size: 20px;
+  --favicon-tile-pad: 2px;
+  --favicon-tile-radius: 5px;
+  --favicon-preview-size: 28px;
+  --favicon-preview-pad: 2px;
+  --favicon-preview-radius: 6px;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -75,6 +89,13 @@ html::-webkit-scrollbar-track {
     --type-stash: #56a896;
     --type-link: #7fa8d9;
     --type-trash: #d6a25a;
+    --favicon-tile-bg: #f2f6f5;
+    --favicon-tile-size: 20px;
+    --favicon-tile-pad: 2px;
+    --favicon-tile-radius: 5px;
+    --favicon-preview-size: 28px;
+    --favicon-preview-pad: 2px;
+    --favicon-preview-radius: 6px;
   }
 }
 

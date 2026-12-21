@@ -1,7 +1,14 @@
 import { findLink } from "../../core/library";
 import type { Link } from "../../core/model";
+import {
+  countOpens,
+  periodStart,
+  timestampsFor,
+  type StatsPeriod,
+  type StatsVolumes,
+} from "../../core/stats";
 import { isRestorableUrl, sanitizeFaviconUrl } from "../../core/url";
-import { formatDateTime, t } from "../shared/i18n";
+import { formatDateTime, formatTimestamp, t } from "../shared/i18n";
 import { icon, PRESET_ICON_NAMES, type IconName } from "../shared/icons";
 import {
   editCancel,
@@ -15,6 +22,7 @@ import {
   editNotesLabel,
   editPresetGrid,
   editSave,
+  editStats,
   editTime,
   editTitleInput,
   editTitleLabel,
@@ -23,12 +31,23 @@ import {
   h,
 } from "./dom";
 import { state } from "./state";
+import { fetchStats } from "./stats-data";
 import { run } from "./sync";
 
 let editingId: string | null = null;
 let editIcon: string | null = null;
 let pendingFaviconUrl: string | null = null;
 let currentLink: Link | null = null;
+let statsVolumes: StatsVolumes | null = null;
+let statsPeriod: StatsPeriod = "week";
+let statsRequest = 0;
+let iconSaveGeneration = 0;
+
+const PERIOD_KEYS: Record<StatsPeriod, string> = {
+  week: "statsPeriodWeek",
+  month: "statsPeriodMonth",
+  year: "statsPeriodYear",
+};
 
 function presetNames(): string[] {
   return PRESET_ICON_NAMES;
@@ -51,6 +70,8 @@ function previewIcon(): Element {
 
 function renderIconPicker(): void {
   editIconPreview.replaceChildren(previewIcon());
+  editIconLatest.disabled = state.readonly;
+  editIconClear.disabled = state.readonly;
   editPresetGrid.replaceChildren(
     ...presetNames().map((name) => {
       const button = h(
@@ -60,6 +81,8 @@ function renderIconPicker(): void {
           class: editIcon === name ? "preset is-active" : "preset",
           title: name,
           "aria-label": name,
+          "data-write": "true",
+          disabled: state.readonly,
         },
         icon(name as IconName),
       );
@@ -67,10 +90,29 @@ function renderIconPicker(): void {
         editIcon = name;
         pendingFaviconUrl = null;
         renderIconPicker();
+        void persistIcon({ icon: name });
       });
       return button;
     }),
   );
+}
+
+async function persistIcon(patch: {
+  icon?: string | null;
+  favicon_url?: string;
+  url?: string;
+}): Promise<void> {
+  const id = editingId;
+  if (!id || state.readonly) return;
+  const generation = ++iconSaveGeneration;
+  const ok = await run({ type: "link:update", id, patch });
+  if (editingId !== id || !ok) return;
+  const hit = state.lib ? findLink(state.lib, id) : null;
+  if (hit) currentLink = hit.link;
+  if (generation !== iconSaveGeneration) return;
+  editIcon = hit?.link.icon ?? null;
+  pendingFaviconUrl = null;
+  renderIconPicker();
 }
 
 function setLabels(): void {
@@ -85,6 +127,64 @@ function setLabels(): void {
   editSave.textContent = t("commonSave");
 }
 
+function renderEditStats(): void {
+  const link = currentLink;
+  if (!link || !editingId) return;
+  const volumes = statsVolumes ?? {};
+  const all = timestampsFor(volumes, link.id);
+  const now = Date.now();
+  const periodCount = countOpens(all, periodStart(statsPeriod, now), now);
+  const periodButtons = (Object.keys(PERIOD_KEYS) as StatsPeriod[]).map((period) => {
+    const button = h(
+      "button",
+      {
+        type: "button",
+        class: period === statsPeriod ? "is-active" : "",
+        role: "tab",
+        "aria-selected": String(period === statsPeriod),
+      },
+      t(PERIOD_KEYS[period]),
+    );
+    button.addEventListener("click", () => {
+      statsPeriod = period;
+      renderEditStats();
+    });
+    return button;
+  });
+  const recordRows = all.map((at) =>
+    h("tr", {}, h("td", { class: "edit-stats-time" }, formatDateTime(at))),
+  );
+  editStats.replaceChildren(
+    h("h3", { class: "edit-stats-title" }, t("editStatsTitle")),
+    h(
+      "div",
+      { class: "edit-stats-summary" },
+      h("span", {}, t("editStatsTotal", [String(all.length)])),
+      h("span", {}, t("editStatsLast", [all.length ? formatTimestamp(all[0]!, now) : "—"])),
+    ),
+    h(
+      "div",
+      { class: "edit-stats-period" },
+      h("span", { class: "hint" }, t("editStatsPeriod")),
+      h("div", { class: "edit-stats-seg", role: "tablist" }, ...periodButtons),
+      h("span", {}, t("editStatsPeriodOpens", [String(periodCount)])),
+    ),
+    h("h4", { class: "edit-stats-records-title" }, t("editStatsRecords")),
+    all.length > 0
+      ? h(
+          "div",
+          { class: "edit-stats-table-wrap" },
+          h(
+            "table",
+            { class: "edit-stats-table" },
+            h("thead", {}, h("tr", {}, h("th", {}, t("statsColumnOpenedAt")))),
+            h("tbody", {}, ...recordRows),
+          ),
+        )
+      : h("div", { class: "edit-stats-empty" }, t("editStatsEmpty")),
+  );
+}
+
 export function openEditLink(id: string): void {
   const lib = state.lib;
   const hit = lib ? findLink(lib, id) : null;
@@ -94,6 +194,7 @@ export function openEditLink(id: string): void {
   currentLink = link;
   editIcon = link.icon;
   pendingFaviconUrl = null;
+  iconSaveGeneration += 1;
   setLabels();
   editTitleInput.value = link.title;
   editUrlInput.value = link.url;
@@ -101,6 +202,18 @@ export function openEditLink(id: string): void {
   editNotesInput.value = link.notes;
   editTime.textContent = t("editLinkTime", [formatDateTime(link.captured_at_ms)]);
   renderIconPicker();
+  statsVolumes = null;
+  statsPeriod = "week";
+  editStats.hidden = true;
+  editStats.replaceChildren();
+  const request = ++statsRequest;
+  void (async () => {
+    const data = await fetchStats();
+    if (editingId !== id || request !== statsRequest) return;
+    statsVolumes = data ?? {};
+    editStats.hidden = false;
+    renderEditStats();
+  })();
   editDialog.showModal();
 }
 
@@ -114,6 +227,11 @@ editDialog.addEventListener("close", () => {
   editingId = null;
   currentLink = null;
   pendingFaviconUrl = null;
+  statsVolumes = null;
+  statsRequest += 1;
+  iconSaveGeneration += 1;
+  editStats.hidden = true;
+  editStats.replaceChildren();
 });
 
 editSave.addEventListener("click", () => {
@@ -146,18 +264,28 @@ editSave.addEventListener("click", () => {
 
 editIconLatest.addEventListener("click", () => {
   if (!currentLink) return;
-  editIcon = null;
-  try {
-    const parsed = new URL(editUrlInput.value.trim());
-    pendingFaviconUrl = `${parsed.origin}/favicon.ico?v=${Date.now()}`;
-  } catch {
-    pendingFaviconUrl = null;
+  const raw = editUrlInput.value.trim();
+  if (!isRestorableUrl(raw)) {
+    editUrlInput.setCustomValidity(t("editLinkUrlInvalid"));
+    editUrlInput.reportValidity();
+    return;
   }
+  editUrlInput.setCustomValidity("");
+  editIcon = null;
+  const parsed = new URL(raw);
+  pendingFaviconUrl = `${parsed.origin}/favicon.ico?v=${Date.now()}`;
   renderIconPicker();
+  const patch: { icon: null; favicon_url: string; url?: string } = {
+    icon: null,
+    favicon_url: pendingFaviconUrl,
+  };
+  if (raw !== currentLink.url) patch.url = raw;
+  void persistIcon(patch);
 });
 
 editIconClear.addEventListener("click", () => {
   editIcon = null;
   pendingFaviconUrl = null;
   renderIconPicker();
+  void persistIcon({ icon: null });
 });

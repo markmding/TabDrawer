@@ -26,6 +26,7 @@ export type IconName =
   | "mail"
   | "news"
   | "chat"
+  | "chart"
   | "expand"
   | "collapse";
 
@@ -75,6 +76,7 @@ const PATHS: Record<IconName, string[]> = {
   mail: ["M3 5h18v14H3z", "m4 7 8 6 8-6"],
   news: ["M4 4h16v16H4z", "M8 8h8", "M8 12h8", "M8 16h5"],
   chat: ["M4 5h16v11H9l-5 4z"],
+  chart: ["M4 20V10", "M10 20V4", "M16 20v-7", "M22 20H2"],
   expand: ["m6 9 6 6 6-6"],
   collapse: ["m6 15 6-6 6 6"],
 };

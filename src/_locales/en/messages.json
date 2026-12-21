@@ -3,7 +3,7 @@
     "message": "TabDrawer"
   },
   "extDescription": {
-    "message": "TabDrawer: an offline library for categories and stashes; export anytime."
+    "message": "TabDrawer: a local-first library for categories and stashes; export anytime."
   },
   "actionTitle": {
     "message": "Stash tabs from the current window to TabDrawer"
@@ -380,6 +380,12 @@
   "optionsLanguageEn": {
     "message": "English"
   },
+  "optionsShowTop10": {
+    "message": "Show top 10 links"
+  },
+  "optionsShowTop10Hint": {
+    "message": "Show the 10 most-opened links at the top of All categories"
+  },
   "optionsSectionMouse": {
     "message": "Mouse"
   },
@@ -673,5 +679,185 @@
   },
   "libraryBackupWarning": {
     "message": "The change was saved, but the backup snapshot could not be created."
+  },
+  "commonUnstash": {
+    "message": "Unstash"
+  },
+  "libraryRefreshIcons": {
+    "message": "Refresh icons"
+  },
+  "confirmRefreshIconsTitle": {
+    "message": "Refresh link icons?"
+  },
+  "confirmRefreshIconsBody": {
+    "message": "This refreshes the icon of $1 links; custom or preset icons are replaced with each site's favicon."
+  },
+  "libraryIconsRefreshed": {
+    "message": "Refreshed $1 link icons; skipped $2."
+  },
+  "libraryStarred": {
+    "message": "Starred"
+  },
+  "libraryStarredHint": {
+    "message": "Recently starred first"
+  },
+  "libraryTop10Title": {
+    "message": "TOP10"
+  },
+  "libraryTop10Hint": {
+    "message": "By total opens · up to 10 links"
+  },
+  "libraryTop10Empty": {
+    "message": "No opens recorded yet. Open any link to see the 10 most-opened links here."
+  },
+  "libraryTop10Error": {
+    "message": "Couldn't read open history."
+  },
+  "libraryTop10Loading": {
+    "message": "Loading open history…"
+  },
+  "libraryTop10Rank": {
+    "message": "Rank $1"
+  },
+  "libraryVirtualCategory": {
+    "message": "Virtual category"
+  },
+  "libraryOpenCount": {
+    "message": "$1×"
+  },
+  "linkStar": {
+    "message": "Star"
+  },
+  "linkUnstar": {
+    "message": "Unstar"
+  },
+  "libraryNoLinksToRefresh": {
+    "message": "No links to refresh."
+  },
+  "statsTitle": {
+    "message": "Statistics"
+  },
+  "statsMeta": {
+    "message": "Only link opens are recorded · stored on this device"
+  },
+  "statsPeriodLabel": {
+    "message": "Statistics period"
+  },
+  "statsPeriodWeek": {
+    "message": "This week"
+  },
+  "statsPeriodMonth": {
+    "message": "This month"
+  },
+  "statsPeriodYear": {
+    "message": "This year"
+  },
+  "statsFrom": {
+    "message": "From $1"
+  },
+  "statsTotalOpens": {
+    "message": "Total opens"
+  },
+  "statsAllHistory": {
+    "message": "All recorded opens"
+  },
+  "statsPeriodOpensLabel": {
+    "message": "Opens $1"
+  },
+  "statsInPeriod": {
+    "message": "In selected period"
+  },
+  "statsLinksWithOpens": {
+    "message": "Links with opens"
+  },
+  "statsLinksTotal": {
+    "message": "$1 links total"
+  },
+  "statsLastOpened": {
+    "message": "Last opened"
+  },
+  "statsLocalTime": {
+    "message": "Local time"
+  },
+  "statsLinkTableTitle": {
+    "message": "Link opens"
+  },
+  "statsLinkTableHint": {
+    "message": "Sorted by opens in the selected period"
+  },
+  "statsColumnLink": {
+    "message": "Link"
+  },
+  "statsColumnCategory": {
+    "message": "Category"
+  },
+  "statsColumnPeriodOpens": {
+    "message": "This period"
+  },
+  "statsColumnTotalOpens": {
+    "message": "Total"
+  },
+  "statsColumnLastOpened": {
+    "message": "Last opened"
+  },
+  "statsColumnProperties": {
+    "message": "Properties"
+  },
+  "statsRecordsTitle": {
+    "message": "Open history"
+  },
+  "statsRecordsMeta": {
+    "message": "$1 · $2 records"
+  },
+  "statsColumnOpenedAt": {
+    "message": "Opened at"
+  },
+  "statsEmptyPeriod": {
+    "message": "No opens in the selected period."
+  },
+  "statsNoLinks": {
+    "message": "No links."
+  },
+  "statsClear": {
+    "message": "Clear statistics…"
+  },
+  "confirmClearStatsTitle": {
+    "message": "Clear statistics?"
+  },
+  "confirmClearStatsBody": {
+    "message": "This deletes all recorded open times and period counts. Links and categories are not changed."
+  },
+  "statsClearButton": {
+    "message": "Clear statistics"
+  },
+  "statsUnavailable": {
+    "message": "Statistics unavailable."
+  },
+  "statsLoading": {
+    "message": "Loading…"
+  },
+  "statsNote": {
+    "message": "Stored locally in yearly volumes; not uploaded and not included in JSON exports. Periods use the local time zone: weeks start Monday 00:00, months on the 1st, and years on January 1."
+  },
+  "editStatsTitle": {
+    "message": "Open statistics"
+  },
+  "editStatsTotal": {
+    "message": "Total opens: $1"
+  },
+  "editStatsLast": {
+    "message": "Last opened: $1"
+  },
+  "editStatsPeriod": {
+    "message": "Period"
+  },
+  "editStatsPeriodOpens": {
+    "message": "Opens in period: $1"
+  },
+  "editStatsRecords": {
+    "message": "Open history"
+  },
+  "editStatsEmpty": {
+    "message": "No opens recorded yet."
   }
 }

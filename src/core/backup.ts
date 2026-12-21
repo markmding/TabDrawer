@@ -1,7 +1,6 @@
 import {
-  MAX_IMPORT_DEPTH,
-  MAX_IMPORT_NODES,
   SCHEMA_VERSION,
+  STORED_PARSE_LIMITS,
   SYSTEM_CATEGORY_ID,
   createCategory,
   newId,
@@ -183,52 +182,54 @@ export function parseBackupState(raw: unknown): BackupState {
     // A corrupt snapshot is disposable: drop it instead of failing the list.
     if (!isRecord(item) || !Array.isArray(item.categories)) continue;
 
-    const schemaVersion = num(item.schema_version, SCHEMA_VERSION);
-    const quarantine = Array.isArray(item.quarantine)
-      ? (item.quarantine as QuarantineEntry[])
-      : undefined;
-    const reason = str(item.reason);
+    try {
+      const schemaVersion = num(item.schema_version, SCHEMA_VERSION);
+      const quarantine = Array.isArray(item.quarantine)
+        ? (item.quarantine as QuarantineEntry[])
+        : undefined;
+      const reason = str(item.reason);
 
-    let categories: Category[];
-    let stashes: Stash[];
-    let extraQuarantine: QuarantineEntry[] = [];
+      let categories: Category[];
+      let stashes: Stash[];
+      let extraQuarantine: QuarantineEntry[] = [];
 
-    if (schemaVersion >= 4) {
-      const report = parseCategoryTree(item.categories, {
-        maxDepth: MAX_IMPORT_DEPTH,
-        maxNodes: MAX_IMPORT_NODES,
+      if (schemaVersion >= 4) {
+        const report = parseCategoryTree(item.categories, STORED_PARSE_LIMITS);
+        categories = report.categories;
+        extraQuarantine = report.quarantine;
+        stashes = parseStashes(item.stashes, STORED_PARSE_LIMITS);
+      } else {
+        // A snapshot captured before v4 nested groups inside categories.
+        const legacy = parseLibrary(
+          {
+            app: "TabDrawer",
+            schemaVersion,
+            categories: item.categories,
+          },
+          STORED_PARSE_LIMITS,
+        );
+        categories = legacy.categories;
+        stashes = legacy.stashes;
+        extraQuarantine = legacy.quarantine ?? [];
+      }
+
+      const merged = [...(quarantine ?? []), ...extraQuarantine];
+
+      snapshots.push({
+        id: str(item.id) || newId(),
+        at_ms: num(item.at_ms),
+        reason: isReason(reason) ? reason : "manual",
+        schema_version: SCHEMA_VERSION,
+        bytes: num(item.bytes, payloadBytes(categories, stashes, quarantine)),
+        counts: countNodes(categories, stashes),
+        categories,
+        stashes,
+        ...(merged.length > 0 ? { quarantine: merged } : {}),
       });
-      categories = report.categories;
-      extraQuarantine = report.quarantine;
-      stashes = parseStashes(item.stashes, {
-        maxDepth: MAX_IMPORT_DEPTH,
-        maxNodes: MAX_IMPORT_NODES,
-      });
-    } else {
-      // A snapshot captured before v4 nested groups inside categories.
-      const legacy = parseLibrary({
-        app: "TabDrawer",
-        schemaVersion,
-        categories: item.categories,
-      });
-      categories = legacy.categories;
-      stashes = legacy.stashes;
-      extraQuarantine = legacy.quarantine ?? [];
+    } catch {
+      // A malformed or unreadable snapshot must not hide the surviving ones.
+      continue;
     }
-
-    const merged = [...(quarantine ?? []), ...extraQuarantine];
-
-    snapshots.push({
-      id: str(item.id) || newId(),
-      at_ms: num(item.at_ms),
-      reason: isReason(reason) ? reason : "manual",
-      schema_version: SCHEMA_VERSION,
-      bytes: num(item.bytes, payloadBytes(categories, stashes, quarantine)),
-      counts: countNodes(categories, stashes),
-      categories,
-      stashes,
-      ...(merged.length > 0 ? { quarantine: merged } : {}),
-    });
   }
 
   return { snapshots: pruneSnapshots(snapshots) };
@@ -250,15 +251,9 @@ export function summarizeSnapshots(state: BackupState): BackupSummary[] {
  * unexpected shapes into the library.
  */
 export function restoreSnapshot(lib: Library, snapshot: BackupSnapshot): void {
-  const report = parseCategoryTree(snapshot.categories, {
-    maxDepth: MAX_IMPORT_DEPTH,
-    maxNodes: MAX_IMPORT_NODES,
-  });
+  const report = parseCategoryTree(snapshot.categories, STORED_PARSE_LIMITS);
   lib.categories = report.categories;
-  lib.stashes = parseStashes(snapshot.stashes, {
-    maxDepth: MAX_IMPORT_DEPTH,
-    maxNodes: MAX_IMPORT_NODES,
-  });
+  lib.stashes = parseStashes(snapshot.stashes, STORED_PARSE_LIMITS);
   if (report.quarantine.length > 0) {
     lib.quarantine = [...(lib.quarantine ?? []), ...report.quarantine];
   }

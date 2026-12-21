@@ -70,6 +70,9 @@ export const selectionDelete = document.querySelector<HTMLButtonElement>("#selec
 export const selectionClear = document.querySelector<HTMLButtonElement>("#selection-clear")!;
 export const selectionStash = document.querySelector<HTMLButtonElement>("#selection-stash")!;
 export const selectionEdit = document.querySelector<HTMLButtonElement>("#selection-edit")!;
+export const selectionRefreshIcons = document.querySelector<HTMLButtonElement>(
+  "#selection-refresh-icons",
+)!;
 export const contextMenu = document.querySelector<HTMLElement>("#context-menu")!;
 export const editDialog = document.querySelector<HTMLDialogElement>("#edit-dialog")!;
 export const editHeading = document.querySelector<HTMLElement>("#edit-heading")!;
@@ -87,4 +90,5 @@ export const editIconLatest = document.querySelector<HTMLButtonElement>("#edit-i
 export const editIconClear = document.querySelector<HTMLButtonElement>("#edit-icon-clear")!;
 export const editSave = document.querySelector<HTMLButtonElement>("#edit-save")!;
 export const editCancel = document.querySelector<HTMLButtonElement>("#edit-cancel")!;
+export const editStats = document.querySelector<HTMLElement>("#edit-stats")!;
 export const brand = document.querySelector<HTMLElement>("#brand")!;

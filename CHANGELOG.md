@@ -2,6 +2,67 @@
 
 All notable changes to TabDrawer are documented here.
 
+## [0.11.1] - 2026-12-21
+
+### Fixed
+
+- Libraries that grew past the import safety limits (50,000 nodes or 100 nesting levels) can be loaded again instead of falling into read-only recovery. The import limits still apply to external JSON and OneTab imports; OneTab now counts the new root category, stashes and links together. Existing data needs no migration.
+- One damaged automatic backup snapshot no longer hides the remaining snapshots: damaged entries are skipped, while the other snapshots stay listable and restorable.
+
+## [0.11.0] - 2026-12-21
+
+### Added
+
+- Starred links: every link row now has a star toggle. Starred links appear in a Starred block at the top of All categories, newest first, and the block stays hidden when nothing is starred. It is a virtual view, not a category: it has no checkboxes or drag handles, and its rows offer open and unstar only; edit, move and delete links from their original category. Starred state survives trash/restore and JSON export/import.
+- Optional TOP10 links block: Settings › Appearance now has "Show top 10 links" (off by default). When enabled, All categories shows the 10 in-library links with the most local opens, ranked by cumulative opens (ties: most recently opened, then title). Links with zero opens are not listed. The block shows loading, empty and read-error states, and refreshes after a link is opened.
+
+### Changed
+
+- Favicons are easier to see in dark theme: link rows and the link properties preview use a light rounded tile behind the favicon, while light theme keeps the existing transparent background. Preset icons and the globe fallback are unchanged.
+- The saved library schema is now 6 (the optional star field is backward-compatible) and settings schema is 5. Existing data loads without a manual migration.
+
+## [0.10.3] - 2026-12-21
+
+### Fixed
+
+- The icon-refresh summary ("updated / skipped") now hides itself after 4 seconds instead of staying until the next action. Error, warning and read-only banners stay visible.
+
+## [0.10.2] - 2026-12-20
+
+### Changed
+
+- Market-facing copy and store materials are now aligned with the shipped feature set: local-first positioning, accurate favicon-request wording, local link-open statistics, link editing and icon auto-save, batch icon refresh, cross-device JSON migration, supported import formats, open-source licensing and cross-platform support.
+- Clarified the privacy model: no account, no cloud sync, no telemetry and no uploads; saved-link favicons are requested by the browser from the link's site. The store reviewer notes and known limitations now state that local statistics are not exported and that native tab groups, live crash recovery, built-in web sharing and cloud sync are not current capabilities.
+- The extension short description and store long descriptions now use the local-first positioning.
+
+## [0.10.1] - 2026-12-20
+
+### Changed
+
+- Link properties now save icon actions immediately: choosing a preset icon, updating to the latest favicon, or clearing the icon no longer needs the Save button. Cancel only discards unsaved title, URL and notes edits. Updating the favicon validates the current URL and saves it with the icon when the URL changed.
+
+## [0.10.0] - 2026-12-20
+
+### Added
+
+- Link open statistics: opening a link through the management page (including each link opened by a stash "Open all") records a local timestamp. The new Stats sidebar view shows cumulative/period counts, links with opens, last opened, a link stats table and a per-period open record table; the period selector supports 本周/本月/本年.
+- Link properties (edit dialog) now show cumulative opens, last opened, the selected-period count and the link's full open-history table.
+- Stats use a separate local index plus yearly volumes (`tabdrawer.stats.v1` and `tabdrawer.stats.v1.<year>`); they are not included in JSON export/import, and "清空统计" requires confirmation and leaves links/categories untouched.
+
+### Changed
+
+- Link open actions now go through the background `link:open` message so opens can be counted; a stats write failure does not block opening.
+
+## [0.9.0] - 2026-12-20
+
+### Added
+
+- Batch icon refresh: update link icons for the selected links, a category subtree (header button or context menu), or every link (all-categories header). A confirmation shows the count and warns that preset icons are replaced; invalid URLs are skipped and reported.
+
+### Fixed
+
+- The Unstash confirmation button now says 解散 (Unstash) instead of 删除 (Delete). Confirm dialogs now require an explicit action label; delete actions still show 删除.
+
 ## [0.8.5] - 2026-12-19
 
 ### Changed

@@ -430,6 +430,15 @@ export function findSystemCategory(lib: Library): Category | undefined {
   return lib.categories.find((category) => category.is_system);
 }
 
+/** Star or unstar a live link. Starring records when it was marked. */
+export function setLinkStar(lib: Library, linkId: string, starred: boolean, at = nowMs()): Link {
+  const hit = findLink(lib, linkId);
+  if (!hit) throw new DataError("E_TARGET_GONE");
+  if (starred) hit.link.starred_at_ms = at;
+  else delete hit.link.starred_at_ms;
+  return hit.link;
+}
+
 /** Patches user-editable link fields. Empty title falls back to the URL. */
 export function updateLink(
   lib: Library,

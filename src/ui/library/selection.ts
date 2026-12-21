@@ -8,6 +8,7 @@ import {
   selectionDelete,
   selectionEdit,
   selectionMove,
+  selectionRefreshIcons,
   selectionStash,
 } from "./dom";
 import { state } from "./state";
@@ -104,6 +105,7 @@ export function updateSelectionBar(): void {
   selectionDelete.disabled = state.readonly || selectedVisible === 0;
   selectionStash.disabled = state.readonly || selectedVisible === 0;
   selectionEdit.disabled = state.readonly || state.selectedLinks.size !== 1;
+  selectionRefreshIcons.disabled = state.readonly || selectedVisible === 0;
   selectionClear.disabled = selectedVisible === 0;
   updateStashChecks();
 }

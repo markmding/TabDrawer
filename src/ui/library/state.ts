@@ -1,4 +1,5 @@
 import type { Library } from "../../core/model";
+import type { StatsVolumes } from "../../core/stats";
 import type { Settings } from "../../shared/messages";
 import { DEFAULT_SETTINGS } from "../../platform/settings";
 
@@ -42,6 +43,10 @@ export interface LibraryUiState {
   linkCounts: Map<string, number>;
   totalLinkCount: number;
   refreshGeneration: number;
+  top10Stats: StatsVolumes | null;
+  top10StatsLoaded: boolean;
+  top10StatsLoading: boolean;
+  top10StatsError: boolean;
 }
 
 export const state: LibraryUiState = {
@@ -58,6 +63,10 @@ export const state: LibraryUiState = {
   linkCounts: new Map<string, number>(),
   totalLinkCount: 0,
   refreshGeneration: 0,
+  top10Stats: null,
+  top10StatsLoaded: false,
+  top10StatsLoading: false,
+  top10StatsError: false,
 };
 
 export function saveCollapsed(): void {

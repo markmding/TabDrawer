@@ -35,12 +35,12 @@ let pendingPrompt: ((value: string | null) => void) | null = null;
 let movePayload: { kind: MoveKind; id: string } | null = null;
 
 export function openConfirm(
-  options: { title: string; body: string; confirmText?: string },
+  options: { title: string; body: string; confirmText: string },
   action: () => void,
 ): void {
   confirmTitle.textContent = options.title;
   confirmText.textContent = options.body;
-  confirmOk.textContent = options.confirmText ?? t("commonDelete");
+  confirmOk.textContent = options.confirmText;
   pendingConfirm = action;
   confirmDialog.showModal();
 }

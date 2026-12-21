@@ -1,5 +1,11 @@
 import type { SnapshotReason } from "../core/backup";
-import { DataError, createLibrary, parseLibrary, type Library } from "../core/model";
+import {
+  DataError,
+  STORED_PARSE_LIMITS,
+  createLibrary,
+  parseLibrary,
+  type Library,
+} from "../core/model";
 import { purgeTrash } from "../core/library";
 import { captureSnapshotSafely, maybeIntervalSnapshot } from "./backup";
 import { browser, STORAGE_KEY } from "./browser";
@@ -22,7 +28,7 @@ export async function readLibrary(): Promise<Library> {
   if (raw === undefined) return createLibrary();
 
   try {
-    return parseLibrary(raw);
+    return parseLibrary(raw, STORED_PARSE_LIMITS);
   } catch (error) {
     if (error instanceof DataError) throw error;
     throw new DataError("E_STORAGE_READ");

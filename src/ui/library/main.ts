@@ -1,7 +1,6 @@
 import "./style.css";
 import { browser, SETTINGS_KEY, STORAGE_KEY } from "../../platform/browser";
 import { searchLinks } from "../../core/search";
-import { isRestorableUrl } from "../../core/url";
 import { getLanguage, resolveLanguage, setLanguage } from "../../shared/i18n";
 import type { Settings } from "../../shared/messages";
 import { mountBrand } from "../shared/brand";
@@ -34,6 +33,7 @@ import {
   selectionDelete,
   selectionEdit,
   selectionMove,
+  selectionRefreshIcons,
   selectionStash,
   settingsLink,
   summaryClose,
@@ -46,7 +46,8 @@ import { setIoMenu } from "./io";
 import { renderContent } from "./render";
 import { clearSelection, selectAllVisible, updateSelectionBar } from "./selection";
 import { state } from "./state";
-import { refresh, send } from "./sync";
+import { openLinkById, refresh, send } from "./sync";
+import { resetTop10Stats } from "./top10";
 
 let searchTimer: number | undefined;
 
@@ -81,6 +82,7 @@ function applyStaticText(): void {
   brand.setAttribute("aria-label", "TabDrawer");
   setIconButton(selectionStash, t("commonAddToStash"), "stack");
   setIconButton(selectionEdit, t("commonEdit"), "pencil");
+  setIconButton(selectionRefreshIcons, t("libraryRefreshIcons"), "rotate");
   setIconButton(selectionMove, t("commonMove"), "move");
   setIconButton(selectionDelete, t("commonDelete"), "trash");
   setIconButton(selectionClear, t("selectionClear"), "x");
@@ -100,6 +102,7 @@ search.addEventListener("input", () => {
   searchTimer = window.setTimeout(() => {
     state.query = search.value;
     clearSelection();
+    if (!state.query.trim()) resetTop10Stats();
     renderContent();
   }, 150);
 });
@@ -110,9 +113,7 @@ search.addEventListener("keydown", (event) => {
     const lib = state.lib;
     if (!lib) return;
     const hit = searchLinks(lib, search.value)[0];
-    if (hit && isRestorableUrl(hit.link.url)) {
-      void browser.tabs.create({ url: hit.link.url, active: true });
-    }
+    if (hit) void openLinkById(hit.link.id);
     return;
   }
   if (event.key === "Escape") {
@@ -139,6 +140,7 @@ function clearSearch(blur = true): void {
   search.value = "";
   if (blur) search.blur();
   clearSelection();
+  resetTop10Stats();
   renderContent();
 }
 
@@ -198,9 +200,14 @@ browser.storage.onChanged.addListener((changes, area) => {
       if (!res.ok) return;
       const next = res.data;
       const languageChanged = next.language !== state.settings.language;
+      const top10Changed = next.showTop10 !== state.settings.showTop10;
       state.settings = next;
       applyTheme(next.theme);
       if (languageChanged) location.reload();
+      if (top10Changed) {
+        resetTop10Stats();
+        renderContent();
+      }
     })();
   }
 });

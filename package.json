@@ -1,6 +1,6 @@
 {
   "name": "tabdrawer",
-  "version": "0.8.5",
+  "version": "0.11.1",
   "private": true,
   "type": "module",
   "description": "Local-first browser extension for structured tab hoarding.",

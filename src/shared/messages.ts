@@ -18,10 +18,15 @@ export interface Settings {
   leftClickAction: StashScope;
   menuStashAll: boolean;
   menuStashCurrent: boolean;
+  /** Show the virtual TOP10 links block on the all-categories page. */
+  showTop10: boolean;
 }
 
 export type Req =
   | { type: "library:get" }
+  | { type: "link:open"; id: string }
+  | { type: "stats:get" }
+  | { type: "stats:clear" }
   | { type: "stash" }
   | { type: "trash:list" }
   | { type: "trash:restore"; id: string }
@@ -34,6 +39,7 @@ export type Req =
       index?: number;
     }
   | { type: "link:stash"; id: string; stashId: string | null }
+  | { type: "link:star"; id: string; starred: boolean }
   | {
       type: "link:update";
       id: string;
@@ -52,6 +58,7 @@ export type Req =
       stashId: string | null;
       categoryId?: string;
     }
+  | { type: "links:refresh-icons"; ids: string[] }
   | {
       type: "links:move";
       ids: string[];

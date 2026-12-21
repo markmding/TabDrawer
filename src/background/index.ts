@@ -24,12 +24,13 @@ import {
   moveStash,
   purgeTrash,
   restoreTrashEntry,
+  setLinkStar,
   systemCategory,
   unstash,
   updateLink,
 } from "../core/library";
 import { importLibrary } from "../core/export";
-import { importOneTabStashes } from "../core/onetab";
+import { importOneTabStashes, oneTabImportNodeCount } from "../core/onetab";
 import {
   captureSnapshotSafely,
   deleteSnapshot,
@@ -40,6 +41,7 @@ import {
 } from "../platform/backup";
 import { browser } from "../platform/browser";
 import { readSettings, writeSettings } from "../platform/settings";
+import { clearStats, readStatsVolumes, recordOpensSafely } from "../platform/stats";
 import { mutateLibrary, readLibrary, runInQueue, writeLibrary } from "../platform/storage";
 import {
   stashActiveTab,
@@ -50,6 +52,7 @@ import {
   restoreStash,
 } from "../platform/tabs";
 import { resolveLanguage, setLanguage, t } from "../shared/i18n";
+import { isRestorableUrl } from "../core/url";
 import type { StashResult, StashScope, Req, Res, Settings } from "../shared/messages";
 
 function ok<T>(data: T): Res<T> {
@@ -189,6 +192,22 @@ async function dispatch(req: Req): Promise<Res<unknown>> {
       case "library:get":
         return ok(await loadLibrary());
 
+      case "link:open": {
+        const lib = await readLibrary();
+        const hit = findLink(lib, req.id);
+        if (!hit || !isRestorableUrl(hit.link.url)) return ok(false);
+        await openLink(hit.link.url);
+        await recordOpensSafely([hit.link.id]);
+        return ok(true);
+      }
+
+      case "stats:get":
+        return ok(await readStatsVolumes());
+
+      case "stats:clear":
+        await clearStats();
+        return ok(null);
+
       case "stash":
         return ok(await stashTabs("all"));
 
@@ -231,6 +250,25 @@ async function dispatch(req: Req): Promise<Res<unknown>> {
           { snapshot: "before-delete" },
         );
         return ok({ removed });
+      }
+
+      case "links:refresh-icons": {
+        const at = nowMs();
+        let updated = 0;
+        let skipped = 0;
+        await mutateLibrary((lib) => {
+          for (const id of new Set(req.ids)) {
+            const hit = findLink(lib, id);
+            if (!hit || !isRestorableUrl(hit.link.url)) {
+              skipped += 1;
+              continue;
+            }
+            hit.link.icon = null;
+            hit.link.favicon_url = `${new URL(hit.link.url).origin}/favicon.ico?v=${at}`;
+            updated += 1;
+          }
+        });
+        return ok({ updated, skipped });
       }
 
       case "links:move": {
@@ -280,17 +318,21 @@ async function dispatch(req: Req): Promise<Res<unknown>> {
         const lib = await readLibrary();
         const hit = findStash(lib, req.id);
         if (!hit) throw new DataError("E_TARGET_GONE");
-        const links: Array<{ url: string; title: string }> = [];
+        const links: Array<{ id: string; url: string; title: string }> = [];
         const walk = (list: Library["categories"]): void => {
           for (const category of list) {
             for (const link of category.links) {
-              if (link.stash_id === req.id) links.push({ url: link.url, title: link.title });
+              if (link.stash_id === req.id) {
+                links.push({ id: link.id, url: link.url, title: link.title });
+              }
             }
             walk(category.categories);
           }
         };
         walk(lib.categories);
-        const opened = await restoreStash(links);
+        const valid = links.filter((link) => isRestorableUrl(link.url));
+        const opened = await restoreStash(valid.map(({ url, title }) => ({ url, title })));
+        await recordOpensSafely(valid.map((link) => link.id));
         return ok({ opened });
       }
 
@@ -301,6 +343,11 @@ async function dispatch(req: Req): Promise<Res<unknown>> {
 
       case "link:update": {
         await mutateLibrary((lib) => updateLink(lib, req.id, req.patch));
+        return ok(null);
+      }
+
+      case "link:star": {
+        await mutateLibrary((lib) => setLinkStar(lib, req.id, req.starred));
         return ok(null);
       }
 
@@ -375,7 +422,9 @@ async function dispatch(req: Req): Promise<Res<unknown>> {
 
       case "import:onetab": {
         if (!Array.isArray(req.stashes)) throw new DataError("E_BAD_FILE");
-        if (req.stashes.length > MAX_IMPORT_NODES) throw new DataError("E_IMPORT_TOO_DEEP");
+        if (oneTabImportNodeCount(req.stashes) > MAX_IMPORT_NODES) {
+          throw new DataError("E_IMPORT_TOO_DEEP");
+        }
         const at = nowMs();
         const categoryName = t("oneTabCategoryName", [stampShort(at)]);
         const summary = await mutateLibrary(

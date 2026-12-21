@@ -8,6 +8,7 @@ import { openConfirm } from "./dialogs";
 import { rebuildCounts, renderContent, renderTree } from "./render";
 import { pruneSelectionToVisible } from "./selection";
 import { state } from "./state";
+import { loadTop10Stats } from "./top10";
 
 export async function send<T>(req: Req): Promise<Res<T>> {
   try {
@@ -20,17 +21,45 @@ export async function send<T>(req: Req): Promise<Res<T>> {
   }
 }
 
-export function showBanner(text: string, danger = false): void {
+/** How long a transient success banner stays visible before hiding itself. */
+export const BANNER_AUTO_HIDE_MS = 4000;
+
+let bannerTimer: number | null = null;
+
+function clearBannerTimer(): void {
+  if (bannerTimer !== null) {
+    window.clearTimeout(bannerTimer);
+    bannerTimer = null;
+  }
+}
+
+/**
+ * Show an action banner. Only callers that pass autoHideMs get a self-hiding
+ * success message; errors, warnings and the readonly banner stay until the
+ * next refresh or action replaces them.
+ */
+export function showBanner(text: string, danger = false, autoHideMs?: number): void {
+  clearBannerTimer();
   banner.textContent = text;
   banner.hidden = false;
   banner.classList.toggle("danger", danger);
+  if (autoHideMs !== undefined && autoHideMs > 0) {
+    bannerTimer = window.setTimeout(() => {
+      bannerTimer = null;
+      // A later banner may have replaced this one; never hide that newer text.
+      if (banner.textContent !== text) return;
+      hideBanner();
+    }, autoHideMs);
+  }
 }
 
 export function hideBanner(): void {
+  clearBannerTimer();
   banner.hidden = true;
 }
 
 export function showReadonlyBanner(code: string): void {
+  clearBannerTimer();
   const retry = h("button", { type: "button" }, t("commonRetry"));
   retry.addEventListener("click", () => void refresh());
   const raw = h("button", { type: "button" }, t("libraryExportRaw"));
@@ -137,4 +166,17 @@ export async function run(req: Req): Promise<boolean> {
   await refresh();
   if (res.warning) showBanner(t("libraryBackupWarning"), false);
   return true;
+}
+
+export async function openLinkById(id: string): Promise<void> {
+  const res = await send<boolean>({ type: "link:open", id });
+  if (!res.ok) {
+    showBanner(t("libraryActionFailed", [errorText(res.code)]), true);
+    return;
+  }
+  const onOverview = state.selected === "all" && !state.query.trim();
+  if (res.ok && state.settings.showTop10 && onOverview) {
+    await loadTop10Stats(true);
+    if (state.selected === "all" && !state.query.trim()) renderContent();
+  }
 }

@@ -3,7 +3,7 @@
     "message": "TabDrawer"
   },
   "extDescription": {
-    "message": "不联网的链屉：保留分类与集合，随时导出"
+    "message": "本地优先的链屉：保留分类与集合，随时导出"
   },
   "actionTitle": {
     "message": "收纳当前窗口的标签页进屉"
@@ -380,6 +380,12 @@
   "optionsLanguageEn": {
     "message": "English"
   },
+  "optionsShowTop10": {
+    "message": "显示 TOP10 链接"
+  },
+  "optionsShowTop10Hint": {
+    "message": "在「全部分类」顶部按累计打开次数显示前 10 个链接"
+  },
   "optionsSectionMouse": {
     "message": "鼠标"
   },
@@ -673,5 +679,185 @@
   },
   "libraryBackupWarning": {
     "message": "操作已完成，但本次备份快照创建失败。"
+  },
+  "commonUnstash": {
+    "message": "解散"
+  },
+  "libraryRefreshIcons": {
+    "message": "更新图标"
+  },
+  "confirmRefreshIconsTitle": {
+    "message": "更新链接图标？"
+  },
+  "confirmRefreshIconsBody": {
+    "message": "将更新 $1 个链接的最新图标；已设置的自定义或预设图标会被站点 favicon 替换。"
+  },
+  "libraryIconsRefreshed": {
+    "message": "已更新 $1 个链接图标，跳过 $2 个。"
+  },
+  "libraryStarred": {
+    "message": "星标"
+  },
+  "libraryStarredHint": {
+    "message": "最近标星在前"
+  },
+  "libraryTop10Title": {
+    "message": "TOP10"
+  },
+  "libraryTop10Hint": {
+    "message": "按累计打开次数 · 最多 10 个链接"
+  },
+  "libraryTop10Empty": {
+    "message": "还没有打开记录。打开任意链接后，这里会列出累计打开次数最多的 10 个链接。"
+  },
+  "libraryTop10Error": {
+    "message": "无法读取打开记录。"
+  },
+  "libraryTop10Loading": {
+    "message": "正在读取打开记录…"
+  },
+  "libraryTop10Rank": {
+    "message": "第 $1 名"
+  },
+  "libraryVirtualCategory": {
+    "message": "虚拟分类"
+  },
+  "libraryOpenCount": {
+    "message": "$1 次"
+  },
+  "linkStar": {
+    "message": "标星"
+  },
+  "linkUnstar": {
+    "message": "取消星标"
+  },
+  "libraryNoLinksToRefresh": {
+    "message": "没有可更新图标的链接。"
+  },
+  "statsTitle": {
+    "message": "统计"
+  },
+  "statsMeta": {
+    "message": "只记录链接被打开的时间 · 保存在本机"
+  },
+  "statsPeriodLabel": {
+    "message": "统计周期"
+  },
+  "statsPeriodWeek": {
+    "message": "本周"
+  },
+  "statsPeriodMonth": {
+    "message": "本月"
+  },
+  "statsPeriodYear": {
+    "message": "本年"
+  },
+  "statsFrom": {
+    "message": "从 $1 起"
+  },
+  "statsTotalOpens": {
+    "message": "累计打开次数"
+  },
+  "statsAllHistory": {
+    "message": "全部历史记录"
+  },
+  "statsPeriodOpensLabel": {
+    "message": "$1打开次数"
+  },
+  "statsInPeriod": {
+    "message": "所选周期内"
+  },
+  "statsLinksWithOpens": {
+    "message": "有打开记录的链接"
+  },
+  "statsLinksTotal": {
+    "message": "共 $1 个链接"
+  },
+  "statsLastOpened": {
+    "message": "最近打开"
+  },
+  "statsLocalTime": {
+    "message": "本机时间"
+  },
+  "statsLinkTableTitle": {
+    "message": "链接打开统计"
+  },
+  "statsLinkTableHint": {
+    "message": "按所选周期的打开次数排序"
+  },
+  "statsColumnLink": {
+    "message": "链接"
+  },
+  "statsColumnCategory": {
+    "message": "分类"
+  },
+  "statsColumnPeriodOpens": {
+    "message": "本期打开"
+  },
+  "statsColumnTotalOpens": {
+    "message": "累计打开"
+  },
+  "statsColumnLastOpened": {
+    "message": "最近打开"
+  },
+  "statsColumnProperties": {
+    "message": "属性"
+  },
+  "statsRecordsTitle": {
+    "message": "打开记录"
+  },
+  "statsRecordsMeta": {
+    "message": "$1 · $2 条"
+  },
+  "statsColumnOpenedAt": {
+    "message": "打开时间"
+  },
+  "statsEmptyPeriod": {
+    "message": "所选周期内没有打开记录。"
+  },
+  "statsNoLinks": {
+    "message": "没有链接。"
+  },
+  "statsClear": {
+    "message": "清空统计…"
+  },
+  "confirmClearStatsTitle": {
+    "message": "清空统计？"
+  },
+  "confirmClearStatsBody": {
+    "message": "将删除所有链接的打开时间与周期计数，不影响链接和分类。"
+  },
+  "statsClearButton": {
+    "message": "清空统计"
+  },
+  "statsUnavailable": {
+    "message": "无法读取统计。"
+  },
+  "statsLoading": {
+    "message": "加载中…"
+  },
+  "statsNote": {
+    "message": "统计保存在本机，按年分卷；不上传，不进入 JSON 导出。周期按本机时区计算：本周从周一 00:00、本月从 1 日、本年从 1 月 1 日起。"
+  },
+  "editStatsTitle": {
+    "message": "打开统计"
+  },
+  "editStatsTotal": {
+    "message": "累计打开：$1 次"
+  },
+  "editStatsLast": {
+    "message": "最近打开：$1"
+  },
+  "editStatsPeriod": {
+    "message": "周期"
+  },
+  "editStatsPeriodOpens": {
+    "message": "本期打开：$1 次"
+  },
+  "editStatsRecords": {
+    "message": "打开记录"
+  },
+  "editStatsEmpty": {
+    "message": "还没有打开记录。"
   }
 }

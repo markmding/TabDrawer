@@ -1,9 +1,10 @@
 import { stampFile } from "../../core/datetime";
 import { serializeCategory, serializeFlatLibrary, serializeLibrary } from "../../core/export";
 import { findCategory, findStash, collectStashLinkIds } from "../../core/library";
+import type { Category, Library } from "../../core/model";
 import { isRestorableUrl } from "../../core/url";
 import { browser } from "../../platform/browser";
-import { t } from "../shared/i18n";
+import { errorText, t } from "../shared/i18n";
 import { askText, closeMove, getMovePayload, openConfirm, openMove } from "./dialogs";
 import { fileInput, moveConfirm, moveSelect, search } from "./dom";
 import { downloadJson } from "./download";
@@ -34,13 +35,93 @@ import {
   saveExpandedCategories,
   state,
 } from "./state";
-import { refreshContent, render, run } from "./sync";
+import {
+  BANNER_AUTO_HIDE_MS,
+  openLinkById,
+  refresh,
+  refreshContent,
+  render,
+  run,
+  send,
+  showBanner,
+} from "./sync";
+import { resetTop10Stats } from "./top10";
+
+export function collectCategoryLinkIds(category: Category): string[] {
+  const ids: string[] = [];
+  const walk = (current: Category): void => {
+    for (const link of current.links) ids.push(link.id);
+    for (const child of current.categories) walk(child);
+  };
+  walk(category);
+  return ids;
+}
+
+function collectAllLinkIds(lib: Library): string[] {
+  const ids: string[] = [];
+  for (const category of lib.categories) ids.push(...collectCategoryLinkIds(category));
+  return ids;
+}
+
+export function confirmRefreshIcons(ids: string[]): void {
+  const targets = [...new Set(ids)];
+  if (targets.length === 0) {
+    showBanner(t("libraryNoLinksToRefresh"), true);
+    return;
+  }
+  openConfirm(
+    {
+      title: t("confirmRefreshIconsTitle"),
+      body: t("confirmRefreshIconsBody", [String(targets.length)]),
+      confirmText: t("libraryRefreshIcons"),
+    },
+    () => {
+      void (async () => {
+        const res = await send<{ updated: number; skipped: number }>({
+          type: "links:refresh-icons",
+          ids: targets,
+        });
+        if (!res.ok) {
+          showBanner(t("libraryActionFailed", [errorText(res.code)]), true);
+          return;
+        }
+        await refresh();
+        if (res.warning) {
+          showBanner(t("libraryBackupWarning"));
+          return;
+        }
+        showBanner(
+          t("libraryIconsRefreshed", [String(res.data.updated), String(res.data.skipped)]),
+          false,
+          BANNER_AUTO_HIDE_MS,
+        );
+      })();
+    },
+  );
+}
 
 export function handleClick(event: MouseEvent): void {
   const target = event.target as HTMLElement | null;
   if (!target) return;
   const lib = state.lib;
   if (!target.closest(".menu-wrap")) closeIoMenu();
+
+  if (target.closest("#selection-refresh-icons")) {
+    confirmRefreshIcons(selectionInViewOrder());
+    return;
+  }
+
+  const refreshCategory = target.closest<HTMLElement>("[data-refresh-icons-category]");
+  if (refreshCategory?.dataset.refreshIconsCategory) {
+    const hit = lib ? findCategory(lib, refreshCategory.dataset.refreshIconsCategory) : null;
+    if (hit) confirmRefreshIcons(collectCategoryLinkIds(hit.category));
+    return;
+  }
+
+  if (target.closest("[data-refresh-icons-all]")) {
+    if (lib) confirmRefreshIcons(collectAllLinkIds(lib));
+    return;
+  }
 
   const check = target.closest<HTMLInputElement>("[data-link-check]");
   if (check?.dataset.linkCheck) {
@@ -122,6 +203,7 @@ export function handleClick(event: MouseEvent): void {
       {
         title: t("confirmDeleteLinksTitle"),
         body: t("confirmDeleteLinks", [String(ids.length)]),
+        confirmText: t("commonDelete"),
       },
       () => {
         void (async () => {
@@ -146,7 +228,8 @@ export function handleClick(event: MouseEvent): void {
     const next = select.dataset.select;
     state.selected = next;
     clearSelection();
-    if (next !== "all" && next !== "trash" && lib) {
+    if (next === "all") resetTop10Stats();
+    if (next !== "all" && next !== "trash" && next !== "stats" && lib) {
       const hit = findCategory(lib, next);
       if (hit) {
         for (const ancestor of hit.path.slice(0, -1)) state.collapsed.delete(ancestor.id);
@@ -197,6 +280,7 @@ export function handleClick(event: MouseEvent): void {
       {
         title: t("confirmDeleteLinksTitle"),
         body: t("confirmDeleteLinks", [String(ids.length)]),
+        confirmText: t("commonDelete"),
       },
       () => {
         void (async () => {
@@ -346,6 +430,16 @@ export function handleClick(event: MouseEvent): void {
     return;
   }
 
+  const starLinkBtn = target.closest<HTMLElement>("[data-star-link]");
+  if (starLinkBtn?.dataset.starLink) {
+    void run({
+      type: "link:star",
+      id: starLinkBtn.dataset.starLink,
+      starred: starLinkBtn.getAttribute("aria-pressed") !== "true",
+    });
+    return;
+  }
+
   const moveStashBtn = target.closest<HTMLElement>("[data-move-stash]");
   if (moveStashBtn?.dataset.moveStash) {
     const group = moveStashBtn.closest("[data-stash-id]");
@@ -358,7 +452,11 @@ export function handleClick(event: MouseEvent): void {
   if (deleteLinkBtn?.dataset.deleteLink) {
     const id = deleteLinkBtn.dataset.deleteLink;
     openConfirm(
-      { title: t("confirmDeleteLinkTitle"), body: t("confirmDeleteLink") },
+      {
+        title: t("confirmDeleteLinkTitle"),
+        body: t("confirmDeleteLink"),
+        confirmText: t("commonDelete"),
+      },
       () => void run({ type: "link:delete", id }),
     );
     return;
@@ -368,7 +466,11 @@ export function handleClick(event: MouseEvent): void {
   if (deleteStashBtn?.dataset.deleteStash) {
     const id = deleteStashBtn.dataset.deleteStash;
     openConfirm(
-      { title: t("confirmDeleteStashTitle"), body: t("confirmDeleteStash") },
+      {
+        title: t("confirmDeleteStashTitle"),
+        body: t("confirmDeleteStash"),
+        confirmText: t("commonDelete"),
+      },
       () => void run({ type: "stash:delete", id }),
     );
     return;
@@ -378,7 +480,11 @@ export function handleClick(event: MouseEvent): void {
   if (deleteCategoryBtn?.dataset.deleteCategory) {
     const id = deleteCategoryBtn.dataset.deleteCategory;
     openConfirm(
-      { title: t("confirmDeleteCategoryTitle"), body: t("confirmDeleteCategory") },
+      {
+        title: t("confirmDeleteCategoryTitle"),
+        body: t("confirmDeleteCategory"),
+        confirmText: t("commonDelete"),
+      },
       () => void run({ type: "category:delete", id }),
     );
     return;
@@ -394,7 +500,11 @@ export function handleClick(event: MouseEvent): void {
   if (unstashBtn?.dataset.unstash) {
     const id = unstashBtn.dataset.unstash;
     openConfirm(
-      { title: t("stashUnstashTitle"), body: t("stashUnstashBody") },
+      {
+        title: t("stashUnstashTitle"),
+        body: t("stashUnstashBody"),
+        confirmText: t("commonUnstash"),
+      },
       () => void run({ type: "stash:unstash", id }),
     );
     return;
@@ -424,19 +534,21 @@ export function handleClick(event: MouseEvent): void {
     if (target.closest("input, label, button, .drag-handle")) return;
     const row = target.closest<HTMLElement>(".link-row");
     const linkId = row?.dataset.linkId || row?.dataset.dragLink;
-    if (linkId && event.shiftKey) {
+    const selectable = Boolean(row) && !row?.classList.contains("virtual-row");
+    if (selectable && linkId && event.shiftKey) {
       event.preventDefault();
       rangeSelectLinks(linkId);
       renderContent();
       return;
     }
-    if (linkId && (event.ctrlKey || event.metaKey)) {
+    if (selectable && linkId && (event.ctrlKey || event.metaKey)) {
       event.preventDefault();
       toggleLinkSelection(linkId);
       renderContent();
       return;
     }
-    void browser.tabs.create({ url: open.dataset.openUrl, active: true });
+    if (linkId) void openLinkById(linkId);
+    else void browser.tabs.create({ url: open.dataset.openUrl, active: true });
     return;
   }
 

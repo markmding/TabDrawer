@@ -16,6 +16,7 @@ const closeAfterStash = document.querySelector<HTMLInputElement>("#close-after-s
 const autoStash = document.querySelector<HTMLInputElement>("#auto-stash")!;
 const theme = document.querySelector<HTMLSelectElement>("#theme")!;
 const language = document.querySelector<HTMLSelectElement>("#language")!;
+const showTop10 = document.querySelector<HTMLInputElement>("#show-top10")!;
 const leftClick = document.querySelector<HTMLSelectElement>("#left-click")!;
 const menuStashAll = document.querySelector<HTMLInputElement>("#menu-stash-all")!;
 const menuStashCurrent = document.querySelector<HTMLInputElement>("#menu-stash-current")!;
@@ -69,6 +70,8 @@ function applyStaticText(): void {
   setText("section-appearance", t("optionsSectionAppearance"));
   setText("theme-label", t("optionsTheme"));
   setText("language-label", t("optionsLanguage"));
+  setText("show-top10-label", t("optionsShowTop10"));
+  setText("show-top10-hint", t("optionsShowTop10Hint"));
   setText("section-mouse", t("optionsSectionMouse"));
   setText("left-click-label", t("optionsLeftClick"));
   setText("right-menu-label", t("optionsRightMenu"));
@@ -112,6 +115,7 @@ function fillForm(value: Settings): void {
   leftClick.value = value.leftClickAction;
   menuStashAll.checked = value.menuStashAll;
   menuStashCurrent.checked = value.menuStashCurrent;
+  showTop10.checked = value.showTop10;
 }
 
 function readForm(): Settings {
@@ -125,6 +129,7 @@ function readForm(): Settings {
     leftClickAction: leftClick.value as Settings["leftClickAction"],
     menuStashAll: menuStashAll.checked,
     menuStashCurrent: menuStashCurrent.checked,
+    showTop10: showTop10.checked,
   };
 }
 
@@ -171,6 +176,7 @@ for (const control of [
   autoStash,
   theme,
   language,
+  showTop10,
   backupInterval,
   leftClick,
   menuStashAll,

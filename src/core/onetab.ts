@@ -1,4 +1,12 @@
-import { DataError, createCategory, createLink, createStash, nowMs, type Library } from "./model";
+import {
+  DataError,
+  MAX_IMPORT_NODES,
+  createCategory,
+  createLink,
+  createStash,
+  nowMs,
+  type Library,
+} from "./model";
 import { isRestorableUrl } from "./url";
 
 export interface OneTabLinkInput {
@@ -22,6 +30,20 @@ export interface OneTabImportSummary {
   stashes: number;
   links: number;
   skipped: number;
+}
+
+/**
+ * Counts the nodes an import would create: its root category, one stash per
+ * input group, and every submitted link. Invalid entries still count so the
+ * message boundary is bounded before any source records are walked in detail.
+ */
+export function oneTabImportNodeCount(stashes: OneTabStash[]): number {
+  let nodes = 1;
+  for (const stash of stashes) {
+    nodes += 1;
+    if (stash && Array.isArray(stash.links)) nodes += stash.links.length;
+  }
+  return nodes;
 }
 
 export function parseOneTabText(
@@ -67,6 +89,9 @@ export function importOneTabStashes(
   categoryName = `导入 ${new Date(at).toLocaleString()}`,
 ): OneTabImportSummary {
   if (!Array.isArray(stashes)) throw new DataError("E_BAD_FILE");
+  if (oneTabImportNodeCount(stashes) > MAX_IMPORT_NODES) {
+    throw new DataError("E_IMPORT_TOO_DEEP");
+  }
 
   const category = createCategory(categoryName, { createdAt: at });
   let stashCount = 0;

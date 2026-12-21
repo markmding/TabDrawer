@@ -1,9 +1,8 @@
 import { stampFile } from "../../core/datetime";
 import { serializeCategory } from "../../core/export";
 import { findCategory, findLink, findStash } from "../../core/library";
-import { isRestorableUrl } from "../../core/url";
-import { browser } from "../../platform/browser";
 import { t } from "../shared/i18n";
+import { collectCategoryLinkIds, confirmRefreshIcons } from "./actions";
 import { askText, openConfirm, openMove } from "./dialogs";
 import { contextMenu, h } from "./dom";
 import { downloadJson } from "./download";
@@ -11,7 +10,7 @@ import { openEditLink } from "./edit";
 import { categoryLabel, renderContent } from "./render";
 import { clearSelection, selectionInViewOrder } from "./selection";
 import { state } from "./state";
-import { run } from "./sync";
+import { openLinkById, run } from "./sync";
 
 interface MenuItem {
   label: string;
@@ -63,13 +62,17 @@ function linkMenu(linkId: string, event: MouseEvent): void {
     {
       label: t("commonOpen"),
       action: () => {
-        if (isRestorableUrl(link.url)) void browser.tabs.create({ url: link.url, active: true });
+        openLinkById(linkId);
       },
     },
     {
       label: t("commonEdit"),
       disabled: ids.length !== 1,
       action: () => openEditLink(linkId),
+    },
+    {
+      label: t("libraryRefreshIcons"),
+      action: () => confirmRefreshIcons(ids),
     },
     {
       label: t("commonCopyLink"),
@@ -102,6 +105,7 @@ function linkMenu(linkId: string, event: MouseEvent): void {
           {
             title: t("confirmDeleteLinksTitle"),
             body: t("confirmDeleteLinks", [String(ids.length)]),
+            confirmText: t("commonDelete"),
           },
           () => {
             void (async () => {
@@ -112,6 +116,22 @@ function linkMenu(linkId: string, event: MouseEvent): void {
             })();
           },
         ),
+    },
+  ]);
+}
+
+/** Virtual blocks expose only the link's own open and star actions. */
+function virtualLinkMenu(linkId: string, event: MouseEvent): void {
+  const lib = state.lib;
+  if (!lib) return;
+  const link = findLink(lib, linkId)?.link;
+  if (!link) return;
+  const starred = (link.starred_at_ms ?? 0) > 0;
+  showMenu(event.clientX, event.clientY, [
+    { label: t("commonOpen"), action: () => void openLinkById(linkId) },
+    {
+      label: t(starred ? "linkUnstar" : "linkStar"),
+      action: () => void run({ type: "link:star", id: linkId, starred: !starred }),
     },
   ]);
 }
@@ -141,7 +161,11 @@ function stashMenu(stashId: string, event: MouseEvent): void {
       label: t("stashUnstash"),
       action: () =>
         openConfirm(
-          { title: t("stashUnstashTitle"), body: t("stashUnstashBody") },
+          {
+            title: t("stashUnstashTitle"),
+            body: t("stashUnstashBody"),
+            confirmText: t("commonUnstash"),
+          },
           () => void run({ type: "stash:unstash", id: stashId }),
         ),
     },
@@ -153,6 +177,7 @@ function stashMenu(stashId: string, event: MouseEvent): void {
           {
             title: t("confirmDeleteStashTitle"),
             body: t("confirmDeleteStash"),
+            confirmText: t("commonDelete"),
           },
           () => void run({ type: "stash:delete", id: stashId }),
         ),
@@ -187,6 +212,10 @@ function categoryMenu(categoryId: string, event: MouseEvent): void {
         );
       },
     },
+    {
+      label: t("libraryRefreshIcons"),
+      action: () => confirmRefreshIcons(collectCategoryLinkIds(hit.category)),
+    },
     ...(hit.category.is_system
       ? []
       : [
@@ -212,7 +241,11 @@ function categoryMenu(categoryId: string, event: MouseEvent): void {
             danger: true,
             action: () =>
               openConfirm(
-                { title: t("confirmDeleteCategoryTitle"), body: t("confirmDeleteCategory") },
+                {
+                  title: t("confirmDeleteCategoryTitle"),
+                  body: t("confirmDeleteCategory"),
+                  confirmText: t("commonDelete"),
+                },
                 () => void run({ type: "category:delete", id: categoryId }),
               ),
           },
@@ -228,7 +261,8 @@ export function handleContextMenu(event: MouseEvent): void {
     const id = row.dataset.linkId || row.dataset.dragLink;
     if (!id) return;
     event.preventDefault();
-    linkMenu(id, event);
+    if (row.classList.contains("virtual-row")) virtualLinkMenu(id, event);
+    else linkMenu(id, event);
     return;
   }
   const stashHead = target.closest<HTMLElement>(".stash-head");

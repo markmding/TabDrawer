@@ -1,12 +1,15 @@
 import { findCategory, countLinks, totalLinks } from "../../core/library";
-import type { Category, Link, Stash, TrashEntry } from "../../core/model";
+import type { Category, Library, Link, Stash, TrashEntry } from "../../core/model";
 import { searchLinks } from "../../core/search";
+import { rankOpenCounts } from "../../core/stats";
 import { isRestorableUrl, sanitizeFaviconUrl } from "../../core/url";
 import { formatTimestamp, t } from "../shared/i18n";
 import { icon, PRESET_ICON_NAMES, type IconName } from "../shared/icons";
 import { content, h, selectionBar, tree } from "./dom";
 import { updateSelectionBar } from "./selection";
 import { state } from "./state";
+import { renderStatsPage } from "./stats-view";
+import { loadTop10Stats } from "./top10";
 
 export function categoryLabel(category: Category): string {
   // Data never carries a language: an empty name means "use the UI default".
@@ -243,6 +246,18 @@ export function renderTree(): void {
       h("span", { class: "count" }, String(lib.trash.length)),
     ),
   );
+  nodes.push(
+    h(
+      "button",
+      {
+        type: "button",
+        class: `tree-item stats-item ${state.selected === "stats" ? "is-active" : ""}`,
+        "data-select": "stats",
+      },
+      h("span", { class: "type-icon type-stats" }, icon("chart")),
+      h("span", { class: "tree-name" }, t("statsTitle")),
+    ),
+  );
 
   tree.replaceChildren(...nodes);
 }
@@ -294,6 +309,51 @@ function linkIconElement(link: Link): HTMLElement {
   return wrap;
 }
 
+function starButton(link: Link): HTMLButtonElement {
+  const on = (link.starred_at_ms ?? 0) > 0;
+  const label = on ? t("linkUnstar") : t("linkStar");
+  return h(
+    "button",
+    {
+      type: "button",
+      class: `icon-action star-btn${on ? " is-on" : ""}`,
+      "data-star-link": link.id,
+      "data-write": "true",
+      "aria-pressed": String(on),
+      "aria-label": label,
+      title: label,
+    },
+    icon("star"),
+  );
+}
+
+function linkHost(link: Link): string {
+  try {
+    return new URL(link.url).host;
+  } catch {
+    return link.url;
+  }
+}
+
+interface LibraryLinkEntry {
+  link: Link;
+  /** Localized category path, e.g. "Work / Frontend". */
+  path: string;
+}
+
+/** All live links with their category path, in tree order. */
+function collectLibraryLinkEntries(lib: Library): LibraryLinkEntry[] {
+  const entries: LibraryLinkEntry[] = [];
+  const walk = (category: Category, parents: string[]): void => {
+    const path = [...parents, categoryLabel(category)].join(" / ");
+    for (const link of category.links) entries.push({ link, path });
+    const childParents = [...parents, categoryLabel(category)];
+    for (const child of category.categories) walk(child, childParents);
+  };
+  for (const category of lib.categories) walk(category, []);
+  return entries;
+}
+
 function categoryActions(category: Category): HTMLElement {
   const actions = h("div", { class: "actions" });
   if (categoryHasChildren(category)) {
@@ -310,6 +370,15 @@ function categoryActions(category: Category): HTMLElement {
     ),
     iconButton({ "data-export-category": category.id }, t("libraryExportCategory"), "download"),
   );
+  if (categoryCount(category) > 0) {
+    actions.append(
+      iconButton(
+        { "data-refresh-icons-category": category.id, "data-write": "true" },
+        t("libraryRefreshIcons"),
+        "rotate",
+      ),
+    );
+  }
   if (!category.is_system) {
     actions.append(
       iconButton(
@@ -348,6 +417,16 @@ export function renderContent(): void {
   }
   if (state.selected === "all") {
     content.replaceChildren(renderOverview());
+    updateSelectionBar();
+    if (state.settings.showTop10) {
+      void loadTop10Stats().then((changed) => {
+        if (changed) renderContent();
+      });
+    }
+    return;
+  }
+  if (state.selected === "stats") {
+    content.replaceChildren(renderStatsPage());
     updateSelectionBar();
     return;
   }
@@ -740,6 +819,7 @@ function renderLink(link: Link, opts: { path?: string } = {}): HTMLLIElement {
     h(
       "div",
       { class: "link-actions" },
+      starButton(link),
       h(
         "button",
         {
@@ -780,6 +860,127 @@ function renderLink(link: Link, opts: { path?: string } = {}): HTMLLIElement {
   );
 }
 
+function renderVirtualLink(
+  link: Link,
+  opts: { path: string; rank?: number; openCount?: number },
+): HTMLLIElement {
+  const attrs: Record<string, string | boolean> = {
+    class: "link-row virtual-row",
+    "data-link-id": link.id,
+  };
+  if (isRestorableUrl(link.url)) attrs["data-open-url"] = link.url;
+  const meta = h(
+    "div",
+    { class: "link-meta" },
+    h("span", { class: "link-host" }, linkHost(link)),
+    h("span", { class: "hint link-path", title: opts.path }, opts.path),
+  );
+  const children: Array<Node | string | null> = [];
+  if (opts.rank !== undefined) {
+    children.push(
+      h(
+        "span",
+        {
+          class: `rank${opts.rank <= 3 ? " is-top" : ""}`,
+          title: t("libraryTop10Rank", [String(opts.rank)]),
+        },
+        String(opts.rank),
+      ),
+    );
+  }
+  children.push(
+    linkIconElement(link),
+    h(
+      "div",
+      { class: "link-main" },
+      h("span", { class: "link-title", title: link.title }, link.title),
+      meta,
+    ),
+  );
+  if (opts.openCount !== undefined) {
+    children.push(
+      h("span", { class: "open-count" }, t("libraryOpenCount", [String(opts.openCount)])),
+    );
+  }
+  children.push(h("div", { class: "link-actions" }, starButton(link)));
+  return h("li", attrs, ...children);
+}
+
+function renderStarredBlock(entries: LibraryLinkEntry[]): HTMLElement | null {
+  const starred = entries
+    .filter(({ link }) => (link.starred_at_ms ?? 0) > 0)
+    .sort((a, b) => (b.link.starred_at_ms ?? 0) - (a.link.starred_at_ms ?? 0));
+  if (starred.length === 0) return null;
+  const list = h("ul", { class: "links" });
+  for (const entry of starred) {
+    list.append(renderVirtualLink(entry.link, { path: entry.path }));
+  }
+  return h(
+    "section",
+    { class: "virtual-block star-block", "aria-label": t("libraryStarred") },
+    h(
+      "header",
+      { class: "block-head" },
+      h("span", { class: "block-icon", "aria-hidden": "true" }, icon("star")),
+      h("h2", { class: "block-title" }, t("libraryStarred")),
+      h("span", { class: "block-meta" }, linksLabel(starred.length)),
+      h("span", { class: "virtual-tag" }, t("libraryVirtualCategory")),
+      h("span", { class: "block-hint" }, t("libraryStarredHint")),
+    ),
+    list,
+  );
+}
+
+function renderTop10Block(entries: LibraryLinkEntry[]): HTMLElement {
+  const head = h(
+    "header",
+    { class: "block-head" },
+    h("span", { class: "block-icon", "aria-hidden": "true" }, icon("rotate")),
+    h("h2", { class: "block-title" }, t("libraryTop10Title")),
+    h("span", { class: "virtual-tag" }, t("libraryVirtualCategory")),
+    h("span", { class: "block-hint" }, t("libraryTop10Hint")),
+  );
+  let body: HTMLElement;
+  if (state.top10StatsError) {
+    body = h("div", { class: "block-empty" }, t("libraryTop10Error"));
+  } else if (!state.top10StatsLoaded) {
+    body = h("div", { class: "block-empty" }, t("libraryTop10Loading"));
+  } else {
+    const byId = new Map(entries.map((entry) => [entry.link.id, entry] as const));
+    const ranked = rankOpenCounts(state.top10Stats ?? {}).flatMap((row) => {
+      const entry = byId.get(row.id);
+      return entry ? [{ entry, row }] : [];
+    });
+    ranked.sort(
+      (a, b) =>
+        b.row.count - a.row.count ||
+        b.row.lastOpenedAt - a.row.lastOpenedAt ||
+        a.entry.link.title.localeCompare(b.entry.link.title),
+    );
+    if (ranked.length === 0) {
+      body = h("div", { class: "block-empty" }, t("libraryTop10Empty"));
+    } else {
+      const list = h("ul", { class: "links" });
+      ranked.slice(0, 10).forEach(({ entry, row }, index) => {
+        list.append(
+          renderVirtualLink(entry.link, {
+            path: entry.path,
+            rank: index + 1,
+            openCount: row.count,
+          }),
+        );
+      });
+      body = list;
+    }
+  }
+  return h(
+    "section",
+    { class: "virtual-block top10-block", "aria-label": t("libraryTop10Title") },
+    head,
+    body,
+  );
+}
+
 function renderOverview(): HTMLElement {
   const lib = state.lib;
   if (!lib) return h("div", {});
@@ -792,9 +993,24 @@ function renderOverview(): HTMLElement {
       { class: "head-row" },
       h("h1", { class: "content-title" }, t("libraryAllCategories")),
       h("span", { class: "content-meta" }, t("libraryCategoryMeta", [String(totalLinks(lib))])),
+      totalLinks(lib) > 0
+        ? h(
+            "div",
+            { class: "actions" },
+            iconButton(
+              { "data-refresh-icons-all": "true", "data-write": "true" },
+              t("libraryRefreshIcons"),
+              "rotate",
+            ),
+          )
+        : null,
     ),
   );
+  const entries = collectLibraryLinkEntries(lib);
   const parts: HTMLElement[] = [contentTop(header)];
+  const starredBlock = renderStarredBlock(entries);
+  if (starredBlock) parts.push(starredBlock);
+  if (state.settings.showTop10) parts.push(renderTop10Block(entries));
   for (const category of lib.categories) {
     parts.push(
       h(

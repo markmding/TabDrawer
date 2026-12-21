@@ -1,7 +1,6 @@
 import {
   DataError,
-  MAX_IMPORT_DEPTH,
-  MAX_IMPORT_NODES,
+  IMPORT_PARSE_LIMITS,
   SCHEMA_VERSION,
   cloneLink,
   createCategory,
@@ -129,7 +128,7 @@ export function parseExport(text: string): ExportEnvelope {
 
   if (version < 4) {
     // v1–v3 kept groups nested in categories; parseLibrary converts them.
-    const legacy = parseLibrary(raw);
+    const legacy = parseLibrary(raw, IMPORT_PARSE_LIMITS);
     return {
       schemaVersion: version,
       categories: legacy.categories,
@@ -141,14 +140,8 @@ export function parseExport(text: string): ExportEnvelope {
   if (raw.categories !== undefined && !Array.isArray(raw.categories)) {
     throw new DataError("E_BAD_FILE");
   }
-  const report = parseCategoryTree(raw.categories, {
-    maxDepth: MAX_IMPORT_DEPTH,
-    maxNodes: MAX_IMPORT_NODES,
-  });
-  const stashReport = parseStashTree(raw.stashes, {
-    maxDepth: MAX_IMPORT_DEPTH,
-    maxNodes: MAX_IMPORT_NODES,
-  });
+  const report = parseCategoryTree(raw.categories, IMPORT_PARSE_LIMITS);
+  const stashReport = parseStashTree(raw.stashes, IMPORT_PARSE_LIMITS);
 
   return {
     schemaVersion: version,

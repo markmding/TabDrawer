@@ -34,6 +34,12 @@
           <div class="selection-actions">
             <button type="button" id="selection-stash" class="icon-action" data-write></button>
             <button type="button" id="selection-edit" class="icon-action" data-write></button>
+            <button
+              type="button"
+              id="selection-refresh-icons"
+              class="icon-action"
+              data-write
+            ></button>
             <button type="button" id="selection-move" class="icon-action" data-write></button>
             <button
               type="button"
@@ -135,10 +141,11 @@
           <div id="edit-icon-preview" class="icon-preview"></div>
           <div id="edit-preset-grid" class="preset-grid"></div>
           <div class="icon-actions">
-            <button type="button" id="edit-icon-latest"></button>
-            <button type="button" id="edit-icon-clear"></button>
+            <button type="button" id="edit-icon-latest" data-write></button>
+            <button type="button" id="edit-icon-clear" data-write></button>
           </div>
         </div>
+        <div id="edit-stats" class="edit-stats" hidden></div>
       </div>
       <div class="dialog-actions">
         <button type="button" id="edit-cancel"></button>

@@ -1,7 +1,7 @@
 import type { ErrorCode } from "./errors";
 import { sanitizeFaviconUrl } from "./url";
 
-export const SCHEMA_VERSION = 5;
+export const SCHEMA_VERSION = 6;
 export const SYSTEM_CATEGORY_ID = "uncategorized";
 /**
  * Names older builds wrote for the system category. From v3 the stored name is
@@ -33,6 +33,8 @@ export interface Link {
   notes: string;
   /** Preset icon key, or null to fall back to the site favicon. */
   icon: string | null;
+  /** When this link was starred (ms since epoch); absent means not starred. */
+  starred_at_ms?: number;
 }
 
 /** One stash event (a capture). Global, flat, never nested. */
@@ -204,10 +206,26 @@ export interface QuarantineEntry {
   raw: unknown;
 }
 
-interface ParseLimits {
+export interface ParseLimits {
   maxDepth?: number;
   maxNodes?: number;
 }
+
+/** Untrusted JSON payloads stay bounded; this guard is not for stored data. */
+export const IMPORT_PARSE_LIMITS: ParseLimits = {
+  maxDepth: MAX_IMPORT_DEPTH,
+  maxNodes: MAX_IMPORT_NODES,
+};
+
+/**
+ * The extension's own stored library and snapshots have no artificial size or
+ * depth cap. Imports can still make them grow past MAX_IMPORT_NODES over time,
+ * so reusing the import guard here would eventually make valid data unreadable.
+ */
+export const STORED_PARSE_LIMITS: ParseLimits = {
+  maxDepth: Number.POSITIVE_INFINITY,
+  maxNodes: Number.POSITIVE_INFINITY,
+};
 
 interface ParseState {
   quarantine: QuarantineEntry[];
@@ -247,6 +265,7 @@ function parseLinkStrict(raw: unknown, stashId: string | null = null): Link {
   if (!isRecord(raw)) throw new DataError("E_BAD_FILE");
   const url = str(raw.url);
   const favicon = str(raw.favicon);
+  const starredAt = num(raw.starred_at_ms, 0);
   return {
     id: str(raw.id) || newId(),
     title: str(raw.title) || url,
@@ -257,6 +276,7 @@ function parseLinkStrict(raw: unknown, stashId: string | null = null): Link {
     stash_id: typeof raw.stash_id === "string" && raw.stash_id ? raw.stash_id : stashId,
     notes: str(raw.notes),
     icon: typeof raw.icon === "string" && raw.icon ? raw.icon : null,
+    ...(starredAt > 0 ? { starred_at_ms: starredAt } : {}),
   };
 }
 
@@ -406,24 +426,30 @@ export interface ParseReport {
   quarantine: QuarantineEntry[];
 }
 
-export function parseCategoryTree(value: unknown, limits: ParseLimits = {}): ParseReport {
+export function parseCategoryTree(
+  value: unknown,
+  limits: ParseLimits = IMPORT_PARSE_LIMITS,
+): ParseReport {
   const state = createParseState(limits);
   const categories = parseCategoryListInto(asArray(value), state, 1);
   return { categories, quarantine: state.quarantine };
 }
 
-export function parseCategoryList(value: unknown, limits: ParseLimits = {}): Category[] {
+export function parseCategoryList(
+  value: unknown,
+  limits: ParseLimits = IMPORT_PARSE_LIMITS,
+): Category[] {
   return parseCategoryTree(value, limits).categories;
 }
 
-export function parseStashes(value: unknown, limits: ParseLimits = {}): Stash[] {
+export function parseStashes(value: unknown, limits: ParseLimits = IMPORT_PARSE_LIMITS): Stash[] {
   return parseStashList(value, createParseState(limits));
 }
 
 /** Like parseStashes, but also reports entries that failed validation. */
 export function parseStashTree(
   value: unknown,
-  limits: ParseLimits = {},
+  limits: ParseLimits = IMPORT_PARSE_LIMITS,
 ): { stashes: Stash[]; quarantine: QuarantineEntry[] } {
   const state = createParseState(limits);
   const stashes = parseStashList(value, state);
@@ -436,8 +462,12 @@ export function parseStashTree(
  * list and tags every link with `stash_id`, so old payloads are converted here
  * instead of keeping both shapes alive in the model.
  */
-function convertLegacy(raw: Record<string, unknown>, version: number): Library {
-  const state = createParseState({});
+function convertLegacy(
+  raw: Record<string, unknown>,
+  version: number,
+  limits: ParseLimits,
+): Library {
+  const state = createParseState(limits);
   const stashes: Stash[] = [];
 
   const convertCategory = (rawCategory: unknown, depth: number): Category => {
@@ -573,7 +603,12 @@ function convertLegacy(raw: Record<string, unknown>, version: number): Library {
   };
 }
 
-export function parseLibrary(raw: unknown): Library {
+/**
+ * Parses a library payload. The default is import-safe; storage reads and
+ * snapshots must opt into STORED_PARSE_LIMITS so valid local data never becomes
+ * unreadable merely by crossing an import guard.
+ */
+export function parseLibrary(raw: unknown, limits: ParseLimits = IMPORT_PARSE_LIMITS): Library {
   if (!isRecord(raw) || raw.app !== "TabDrawer") throw new DataError("E_BAD_FILE");
 
   const version = num(raw.schemaVersion, -1);
@@ -585,9 +620,9 @@ export function parseLibrary(raw: unknown): Library {
     throw new DataError("E_BAD_FILE");
   }
 
-  if (version < 4) return convertLegacy(raw, version);
+  if (version < 4) return convertLegacy(raw, version, limits);
 
-  const state = createParseState({});
+  const state = createParseState(limits);
   const categories = parseCategoryListInto(asArray(raw.categories), state, 1);
   if (!categories.some((category) => category.is_system)) {
     categories.unshift(
@@ -622,6 +657,9 @@ export function cloneLink(source: Link, at = nowMs()): Link {
     stash_id: source.stash_id ?? null,
     notes: source.notes ?? "",
     icon: source.icon ?? null,
+    ...(typeof source.starred_at_ms === "number" && source.starred_at_ms > 0
+      ? { starred_at_ms: source.starred_at_ms }
+      : {}),
   };
 }
 
