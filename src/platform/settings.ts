@@ -9,8 +9,9 @@ import { browser, SETTINGS_KEY } from "./browser";
  * v4: field names aligned with the stash vocabulary (closeAfterStash,
  * autoStash, menuStashAll, menuStashCurrent); old names are still read.
  * v5: showTop10 added, default off.
+ * v6: detectDuplicates added, default off.
  */
-export const SETTINGS_VERSION = 5;
+export const SETTINGS_VERSION = 6;
 
 export const DEFAULT_SETTINGS: Settings = {
   settingsVersion: SETTINGS_VERSION,
@@ -23,6 +24,7 @@ export const DEFAULT_SETTINGS: Settings = {
   menuStashAll: false,
   menuStashCurrent: false,
   showTop10: false,
+  detectDuplicates: false,
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -76,6 +78,7 @@ export function normalizeSettings(raw: unknown): Settings {
     menuStashAll,
     menuStashCurrent,
     showTop10: raw.showTop10 === true,
+    detectDuplicates: raw.detectDuplicates === true,
   };
 }
 

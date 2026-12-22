@@ -20,6 +20,8 @@ export interface Settings {
   menuStashCurrent: boolean;
   /** Show the virtual TOP10 links block on the all-categories page. */
   showTop10: boolean;
+  /** Show the computed duplicate-URLs virtual category. */
+  detectDuplicates: boolean;
 }
 
 export type Req =
@@ -39,6 +41,7 @@ export type Req =
       index?: number;
     }
   | { type: "link:stash"; id: string; stashId: string | null }
+  | { type: "link:moveInStash"; id: string; categoryId: string; stashId: string; index?: number }
   | { type: "link:star"; id: string; starred: boolean }
   | {
       type: "link:update";

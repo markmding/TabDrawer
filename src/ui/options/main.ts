@@ -17,6 +17,7 @@ const autoStash = document.querySelector<HTMLInputElement>("#auto-stash")!;
 const theme = document.querySelector<HTMLSelectElement>("#theme")!;
 const language = document.querySelector<HTMLSelectElement>("#language")!;
 const showTop10 = document.querySelector<HTMLInputElement>("#show-top10")!;
+const detectDuplicates = document.querySelector<HTMLInputElement>("#detect-duplicates")!;
 const leftClick = document.querySelector<HTMLSelectElement>("#left-click")!;
 const menuStashAll = document.querySelector<HTMLInputElement>("#menu-stash-all")!;
 const menuStashCurrent = document.querySelector<HTMLInputElement>("#menu-stash-current")!;
@@ -72,6 +73,8 @@ function applyStaticText(): void {
   setText("language-label", t("optionsLanguage"));
   setText("show-top10-label", t("optionsShowTop10"));
   setText("show-top10-hint", t("optionsShowTop10Hint"));
+  setText("detect-duplicates-label", t("optionsDetectDuplicates"));
+  setText("detect-duplicates-hint", t("optionsDetectDuplicatesHint"));
   setText("section-mouse", t("optionsSectionMouse"));
   setText("left-click-label", t("optionsLeftClick"));
   setText("right-menu-label", t("optionsRightMenu"));
@@ -116,6 +119,7 @@ function fillForm(value: Settings): void {
   menuStashAll.checked = value.menuStashAll;
   menuStashCurrent.checked = value.menuStashCurrent;
   showTop10.checked = value.showTop10;
+  detectDuplicates.checked = value.detectDuplicates;
 }
 
 function readForm(): Settings {
@@ -130,6 +134,7 @@ function readForm(): Settings {
     menuStashAll: menuStashAll.checked,
     menuStashCurrent: menuStashCurrent.checked,
     showTop10: showTop10.checked,
+    detectDuplicates: detectDuplicates.checked,
   };
 }
 
@@ -177,6 +182,7 @@ for (const control of [
   theme,
   language,
   showTop10,
+  detectDuplicates,
   backupInterval,
   leftClick,
   menuStashAll,

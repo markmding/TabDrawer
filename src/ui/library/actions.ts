@@ -2,6 +2,7 @@ import { stampFile } from "../../core/datetime";
 import { serializeCategory, serializeFlatLibrary, serializeLibrary } from "../../core/export";
 import { findCategory, findStash, collectStashLinkIds } from "../../core/library";
 import type { Category, Library } from "../../core/model";
+import { isLinkSortField } from "../../core/sort";
 import { isRestorableUrl } from "../../core/url";
 import { browser } from "../../platform/browser";
 import { errorText, t } from "../shared/i18n";
@@ -33,6 +34,8 @@ import {
   saveCollapsedStashes,
   saveCollapsedNoStash,
   saveExpandedCategories,
+  saveSortModes,
+  sortStateFor,
   state,
 } from "./state";
 import {
@@ -131,6 +134,21 @@ export function handleClick(event: MouseEvent): void {
   }
 
   if (target.closest("[data-link-check-hit]")) return;
+
+  const sortDirection = target.closest<HTMLElement>("[data-link-sort-direction]");
+  if (sortDirection?.dataset.linkSortDirection) {
+    const key = sortDirection.dataset.linkSortDirection;
+    const sort = sortStateFor(key);
+    if (sort.field !== "manual") {
+      state.sortModes[key] = {
+        ...sort,
+        direction: sort.direction === "asc" ? "desc" : "asc",
+      };
+      saveSortModes();
+      refreshContent();
+    }
+    return;
+  }
 
   const master = target.closest<HTMLInputElement>("#select-all-links");
   if (master) {
@@ -592,6 +610,16 @@ export function handleClick(event: MouseEvent): void {
     downloadJson(serializeFlatLibrary(lib), `tabdrawer-flat-${stamp}.json`);
     return;
   }
+}
+
+export function handleChange(event: Event): void {
+  const target = event.target as HTMLElement | null;
+  const select = target?.closest<HTMLSelectElement>("select[data-link-sort]");
+  if (!select?.dataset.linkSort || !isLinkSortField(select.value)) return;
+  const key = select.dataset.linkSort;
+  state.sortModes[key] = { field: select.value, direction: sortStateFor(key).direction };
+  saveSortModes();
+  refreshContent();
 }
 
 moveConfirm.addEventListener("click", () => {

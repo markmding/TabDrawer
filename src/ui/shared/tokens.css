@@ -37,6 +37,7 @@ html::-webkit-scrollbar-track {
   --type-stash: #16794f;
   --type-link: #2f5fd0;
   --type-trash: #a8631b;
+  --type-virtual: #9a6700;
   --favicon-tile-bg: transparent;
   --favicon-tile-size: 16px;
   --favicon-tile-pad: 0px;
@@ -65,6 +66,7 @@ html::-webkit-scrollbar-track {
   --type-stash: #56a896;
   --type-link: #7fa8d9;
   --type-trash: #d6a25a;
+  --type-virtual: #e6c15b;
   --favicon-tile-bg: #f2f6f5;
   --favicon-tile-size: 20px;
   --favicon-tile-pad: 2px;
@@ -89,6 +91,7 @@ html::-webkit-scrollbar-track {
     --type-stash: #56a896;
     --type-link: #7fa8d9;
     --type-trash: #d6a25a;
+    --type-virtual: #e6c15b;
     --favicon-tile-bg: #f2f6f5;
     --favicon-tile-size: 20px;
     --favicon-tile-pad: 2px;

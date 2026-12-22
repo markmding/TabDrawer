@@ -81,7 +81,7 @@
     "message": "没有链接"
   },
   "commonSearchPlaceholder": {
-    "message": "搜索标题或网址…"
+    "message": "搜索标题、网址或备注…"
   },
   "commonNewCategory": {
     "message": "+ 新建分类"
@@ -381,10 +381,16 @@
     "message": "English"
   },
   "optionsShowTop10": {
-    "message": "显示 TOP10 链接"
+    "message": "TOP 虚拟分类"
   },
   "optionsShowTop10Hint": {
-    "message": "在「全部分类」顶部按累计打开次数显示前 10 个链接"
+    "message": "在左侧分类树和「全部分类」顶部按累计打开次数显示前 10 个链接；没有记录时隐藏"
+  },
+  "optionsDetectDuplicates": {
+    "message": "检测重复链接"
+  },
+  "optionsDetectDuplicatesHint": {
+    "message": "在左侧分类树显示「重复项」虚拟分类，按规范化网址分组；不会自动合并或删除，默认关闭"
   },
   "optionsSectionMouse": {
     "message": "鼠标"
@@ -702,7 +708,7 @@
     "message": "最近标星在前"
   },
   "libraryTop10Title": {
-    "message": "TOP10"
+    "message": "TOP 虚拟分类"
   },
   "libraryTop10Hint": {
     "message": "按累计打开次数 · 最多 10 个链接"
@@ -721,6 +727,33 @@
   },
   "libraryVirtualCategory": {
     "message": "虚拟分类"
+  },
+  "libraryDuplicatesTitle": {
+    "message": "重复项"
+  },
+  "libraryDuplicatesHint": {
+    "message": "按规范化网址判断：仅将完全相同的链接归为一组；不会自动合并或删除。"
+  },
+  "libraryDuplicatesEmpty": {
+    "message": "未发现重复链接"
+  },
+  "libraryLinkSortLabel": {
+    "message": "链接排序"
+  },
+  "librarySortManual": {
+    "message": "手动排序"
+  },
+  "librarySortTitle": {
+    "message": "按标题"
+  },
+  "librarySortUrl": {
+    "message": "按网址"
+  },
+  "librarySortCaptured": {
+    "message": "按添加时间"
+  },
+  "librarySortDirection": {
+    "message": "切换升序或降序"
   },
   "libraryOpenCount": {
     "message": "$1 次"

@@ -14,6 +14,7 @@ type DragPayload =
 let dragPayload: DragPayload | null = null;
 let dropLine: HTMLElement | null = null;
 let categoryBlocked = new Set<string>();
+let sourceList: HTMLElement | null = null;
 
 function indexFrom(list: HTMLElement, y: number, selector: string): number {
   const items = Array.from(list.children).filter((element) => element.matches(selector));
@@ -23,6 +24,30 @@ function indexFrom(list: HTMLElement, y: number, selector: string): number {
     if (y < rect.top + rect.height / 2) return index;
   }
   return items.length;
+}
+
+/**
+ * The no-stash list is a filtered (and possibly display-sorted) view of
+ * category.links, so its drop slot is not an index in the stored array.
+ * Resolve the visible drop slot against its neighbouring row instead.
+ */
+function categoryDropIndex(
+  linkList: HTMLElement,
+  categoryId: string,
+  y: number,
+): number | undefined {
+  const lib = state.lib;
+  const hit = lib ? findCategory(lib, categoryId) : null;
+  if (!hit) return undefined;
+  const rows = Array.from(linkList.children).filter((element): element is HTMLElement =>
+    element.matches(".link-row"),
+  );
+  const visibleIndex = indexFrom(linkList, y, ".link-row");
+  const anchor = visibleIndex < rows.length ? rows[visibleIndex] : rows[rows.length - 1];
+  if (!anchor) return hit.category.links.length;
+  const rawIndex = hit.category.links.findIndex((link) => link.id === anchor.dataset.linkId);
+  if (rawIndex < 0) return undefined;
+  return visibleIndex < rows.length ? rawIndex : rawIndex + 1;
 }
 
 function clearDragUI(): void {
@@ -100,6 +125,7 @@ document.addEventListener("dragstart", (event) => {
     const ids =
       state.selectedLinks.has(id) && state.selectedLinks.size > 1 ? selectionInViewOrder() : [id];
     dragPayload = { kind: "link", ids };
+    sourceList = pageRow.closest<HTMLElement>("[data-link-list]");
     showGhost(event, ids.length);
   } else if (stashHeader?.dataset.dragStash) {
     dragPayload = { kind: "stash", id: stashHeader.dataset.dragStash };
@@ -124,6 +150,7 @@ document.addEventListener("dragstart", (event) => {
 
 document.addEventListener("dragend", () => {
   dragPayload = null;
+  sourceList = null;
   categoryBlocked = new Set();
   clearDragUI();
 });
@@ -179,6 +206,9 @@ document.addEventListener("dragover", (event) => {
   }
 
   if (linkList && dragPayload.kind === "link") {
+    // A display sort has no drop order to save; dragging inside the same list
+    // would silently appear to do nothing. Cross-list moves are still allowed.
+    if (linkList === sourceList && linkList.dataset.sortMode !== "manual") return;
     event.preventDefault();
     if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
     highlight(linkList);
@@ -236,6 +266,18 @@ document.addEventListener("drop", (event) => {
   event.preventDefault();
   const payload = dragPayload;
   dragPayload = null;
+  const originList = sourceList;
+  sourceList = null;
+
+  if (
+    payload.kind === "link" &&
+    linkList &&
+    linkList === originList &&
+    linkList.dataset.sortMode !== "manual"
+  ) {
+    clearDragUI();
+    return;
+  }
 
   if (payload.kind === "link" && stashDrop?.dataset.dropStash) {
     clearDragUI();
@@ -310,20 +352,46 @@ document.addEventListener("drop", (event) => {
   }
 
   if (linkList && payload.kind === "link") {
+    if (
+      originList === linkList &&
+      linkList.dataset.linkList === "stash" &&
+      linkList.dataset.sortMode === "manual" &&
+      payload.ids.length === 1
+    ) {
+      const stashId = linkList.dataset.stashId;
+      const categoryId = linkList.closest<HTMLElement>("[data-category-id]")?.dataset.categoryId;
+      if (stashId && categoryId) {
+        const index = indexFrom(linkList, event.clientY, ".link-row");
+        clearDragUI();
+        void (async () => {
+          await run({
+            type: "link:moveInStash",
+            id: payload.ids[0]!,
+            categoryId,
+            stashId,
+            index,
+          });
+          clearSelection();
+          renderContent();
+        })();
+        return;
+      }
+    }
     const stashId =
       linkList.dataset.linkList === "stash"
         ? linkList.dataset.stashId
         : linkList.dataset.linkList === "loose"
           ? null
           : undefined;
-    // The index inside a stash list is not an index in the category's links.
-    const index =
-      payload.ids.length === 1 && stashId === undefined
-        ? indexFrom(linkList, event.clientY, ".link-row")
-        : undefined;
     const categoryId = stashId
       ? linkList.closest<HTMLElement>("[data-category-id]")?.dataset.categoryId
       : linkList.dataset.categoryId;
+    // The index inside a stash list is not an index in the category's links,
+    // and a loose-list slot must likewise be mapped back to the full array.
+    const index =
+      payload.ids.length === 1 && stashId === undefined && categoryId
+        ? categoryDropIndex(linkList, categoryId, event.clientY)
+        : undefined;
     clearDragUI();
     if (categoryId) {
       void (async () => {

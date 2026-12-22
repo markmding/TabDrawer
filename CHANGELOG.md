@@ -2,6 +2,25 @@
 
 All notable changes to TabDrawer are documented here.
 
+## [0.12.0] - 2026-12-22
+
+### Added
+
+- Independent sorting for each link list: sort a category's ungrouped links or any stash by title, URL or date added, in ascending or descending order. Sorting only changes the current view and lasts for the browser session; it never rewrites the saved order or exports. In automatic sort modes, dragging within the same list is disabled while moving to another list still works. Dragging within a stash in Manual order now persists too.
+- Optional duplicate detection: Settings › Appearance has a new "Detect duplicate links" switch, off by default. When enabled, a Duplicates virtual category appears in the sidebar and opens a read-only view of links whose URLs match after conservative normalization (host casing, fragments, known tracking parameters, query order, trailing slashes and default ports). Each group shows every matching link's full category path and stash name. Links can be opened or starred; they are never merged, moved or deleted automatically.
+- TOP now has a "TOP virtual category" entry in the sidebar. When enabled and at least one in-library link has been opened, it appears in the sidebar and overview and opens a dedicated ranking view. When no links qualify, nothing is shown, and a selected empty view returns to All categories. The ranking logic is unchanged: up to 10 links by cumulative local opens.
+
+### Changed
+
+- Searching now matches notes in addition to titles and URLs; the search placeholder says so.
+- Uncategorized is hidden from both the sidebar and the overview when it has no links. When shown, it uses a help-question-mark icon in the same gold as the TOP star. It remains the real default destination and still accepts links and subcategories.
+- "Show top 10 links" and the "TOP10" heading are renamed to "TOP virtual category" (the stored `showTop10` setting is unchanged). Settings schema moves from 5 to 6 for `detectDuplicates`, off by default. The library schema stays at 6 and existing data needs no migration.
+
+### Fixed
+
+- Manually dragging a link inside a category's ungrouped list now lands at the visible drop position even when that category also contains grouped links in stashes.
+- Clearing the search box or pressing Escape while viewing the TOP virtual category keeps TOP selected instead of jumping back to All categories.
+
 ## [0.11.1] - 2026-12-21
 
 ### Fixed

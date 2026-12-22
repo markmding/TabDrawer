@@ -11,6 +11,7 @@ import { openConfirm } from "./dialogs";
 import { h } from "./dom";
 import { state } from "./state";
 import { clearStatsRemote, fetchStats } from "./stats-data";
+import { resetTop10Stats } from "./top10";
 
 const PERIODS: StatsPeriod[] = ["week", "month", "year"];
 const PERIOD_KEYS: Record<StatsPeriod, string> = {
@@ -326,6 +327,7 @@ function createStatsPage(): HTMLElement {
               volumes = {};
               failed = false;
               notice = null;
+              resetTop10Stats();
             } else {
               notice = t("statsUnavailable");
             }

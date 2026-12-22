@@ -1,3 +1,4 @@
+import { findCategory } from "../../core/library";
 import type { Library } from "../../core/model";
 import { browser } from "../../platform/browser";
 import type { Req, Res } from "../../shared/messages";
@@ -5,9 +6,9 @@ import { errorText, t } from "../shared/i18n";
 import { banner, h, notice } from "./dom";
 import { exportRaw } from "./download";
 import { openConfirm } from "./dialogs";
-import { rebuildCounts, renderContent, renderTree } from "./render";
+import { categoryCount, hasVisibleTop, rebuildCounts, renderContent, renderTree } from "./render";
 import { pruneSelectionToVisible } from "./selection";
-import { state } from "./state";
+import { DUPLICATES_VIEW, TOP_VIEW, state } from "./state";
 import { loadTop10Stats } from "./top10";
 
 export async function send<T>(req: Req): Promise<Res<T>> {
@@ -76,11 +77,29 @@ export function showReadonlyBanner(code: string): void {
 export function render(): void {
   if (!state.lib) return;
   rebuildCounts();
+  normalizeSelection();
   renderTree();
   renderContent();
   pruneSelectionToVisible();
   applyReadonly();
   renderQuarantineNotice();
+}
+
+/** A virtual view that lost its data or setting cannot stay selected. */
+function normalizeSelection(): void {
+  const lib = state.lib;
+  if (!lib) return;
+  if (state.selected === TOP_VIEW) {
+    if (!hasVisibleTop(lib)) state.selected = "all";
+    return;
+  }
+  if (state.selected === DUPLICATES_VIEW) {
+    if (!state.settings.detectDuplicates) state.selected = "all";
+    return;
+  }
+  if (state.selected === "all" || state.selected === "trash" || state.selected === "stats") return;
+  const hit = findCategory(lib, state.selected);
+  if (hit?.category.is_system && categoryCount(hit.category) === 0) state.selected = "all";
 }
 
 /**
@@ -174,9 +193,15 @@ export async function openLinkById(id: string): Promise<void> {
     showBanner(t("libraryActionFailed", [errorText(res.code)]), true);
     return;
   }
-  const onOverview = state.selected === "all" && !state.query.trim();
-  if (res.ok && state.settings.showTop10 && onOverview) {
+  if (res.ok && state.settings.showTop10) {
+    // TOP is also a sidebar destination, so an open from any view can change
+    // its ranking and count. Refresh the cached stats before the next render.
     await loadTop10Stats(true);
-    if (state.selected === "all" && !state.query.trim()) renderContent();
+    if (state.settings.showTop10) {
+      renderTree();
+      if (!state.query.trim() && (state.selected === "all" || state.selected === TOP_VIEW)) {
+        renderContent();
+      }
+    }
   }
 }

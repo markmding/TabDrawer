@@ -27,6 +27,8 @@ export type IconName =
   | "news"
   | "chat"
   | "chart"
+  | "help"
+  | "copy"
   | "expand"
   | "collapse";
 
@@ -77,6 +79,15 @@ const PATHS: Record<IconName, string[]> = {
   news: ["M4 4h16v16H4z", "M8 8h8", "M8 12h8", "M8 16h5"],
   chat: ["M4 5h16v11H9l-5 4z"],
   chart: ["M4 20V10", "M10 20V4", "M16 20v-7", "M22 20H2"],
+  help: [
+    "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z",
+    "M9.3 9.5a2.8 2.8 0 1 1 4.6 2.1c-1.1.8-1.9 1.3-1.9 2.4",
+    "M12 17h.01",
+  ],
+  copy: [
+    "M9 9h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1Z",
+    "M15 9V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h4",
+  ],
   expand: ["m6 9 6 6 6-6"],
   collapse: ["m6 15 6-6 6 6"],
 };

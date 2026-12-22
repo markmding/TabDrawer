@@ -21,6 +21,7 @@ import {
   findStash,
   moveCategory,
   moveLink,
+  moveLinkInStash,
   moveStash,
   purgeTrash,
   restoreTrashEntry,
@@ -338,6 +339,13 @@ async function dispatch(req: Req): Promise<Res<unknown>> {
 
       case "link:move": {
         await mutateLibrary((lib) => moveLink(lib, req.id, req.target, req.index));
+        return ok(null);
+      }
+
+      case "link:moveInStash": {
+        await mutateLibrary((lib) =>
+          moveLinkInStash(lib, req.id, req.categoryId, req.stashId, req.index),
+        );
         return ok(null);
       }
 

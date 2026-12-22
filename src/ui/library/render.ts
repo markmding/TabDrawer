@@ -1,13 +1,22 @@
 import { findCategory, countLinks, totalLinks } from "../../core/library";
+import { findDuplicateGroups, type DuplicateLinkEntry } from "../../core/duplicates";
 import type { Category, Library, Link, Stash, TrashEntry } from "../../core/model";
 import { searchLinks } from "../../core/search";
+import { LINK_SORT_FIELDS, sortLinks, type LinkSortState } from "../../core/sort";
 import { rankOpenCounts } from "../../core/stats";
 import { isRestorableUrl, sanitizeFaviconUrl } from "../../core/url";
 import { formatTimestamp, t } from "../shared/i18n";
 import { icon, PRESET_ICON_NAMES, type IconName } from "../shared/icons";
 import { content, h, selectionBar, tree } from "./dom";
 import { updateSelectionBar } from "./selection";
-import { state } from "./state";
+import {
+  categorySortKey,
+  DUPLICATES_VIEW,
+  sortStateFor,
+  stashSortKey,
+  state,
+  TOP_VIEW,
+} from "./state";
 import { renderStatsPage } from "./stats-view";
 import { loadTop10Stats } from "./top10";
 
@@ -119,7 +128,11 @@ function treeItem(category: Category, depth: number): HTMLElement {
   const main = h(
     "button",
     attrs,
-    h("span", { class: "type-icon type-category" }, icon("folder")),
+    h(
+      "span",
+      { class: `type-icon type-category${category.is_system ? " type-virtual" : ""}` },
+      icon(category.is_system ? "help" : "folder"),
+    ),
     h("span", { class: "tree-name" }, categoryLabel(category)),
     h("span", { class: "count" }, String(categoryCount(category))),
   );
@@ -152,6 +165,31 @@ function treeItem(category: Category, depth: number): HTMLElement {
   );
 
   return h("div", { class: "tree-row", style: `--depth:${depth}` }, toggle, main, add);
+}
+
+function treeVirtualItem(
+  view: string,
+  label: string,
+  iconName: IconName,
+  iconClass: string,
+  count: number,
+): HTMLElement {
+  return h(
+    "div",
+    { class: "tree-row", style: "--depth:0" },
+    h("span", { class: "twisty", "aria-hidden": "true" }),
+    h(
+      "button",
+      {
+        type: "button",
+        class: `tree-item${state.selected === view ? " is-active" : ""}`,
+        "data-select": view,
+      },
+      h("span", { class: `type-icon ${iconClass}` }, icon(iconName)),
+      h("span", { class: "tree-name" }, label),
+      h("span", { class: "count" }, String(count)),
+    ),
+  );
 }
 
 /** A stash is a leaf in the sidebar: selecting it opens its category. */
@@ -218,9 +256,18 @@ export function renderTree(): void {
     ),
   );
 
-  const walk = (categories: Category[], depth: number): void => {
+  if (state.settings.showTop10) {
+    const ranked = rankedTopEntries(collectLibraryLinkEntries(lib));
+    if (ranked.length > 0) {
+      nodes.push(
+        treeVirtualItem(TOP_VIEW, t("libraryTop10Title"), "star", "type-virtual", ranked.length),
+      );
+    }
+  }
+
+  const walk = (categories: Category[], depth: number, skip?: Category): void => {
     for (const category of categories) {
-      nodes.push(treeItem(category, depth));
+      if (category !== skip) nodes.push(treeItem(category, depth));
       if (!state.collapsed.has(category.id)) {
         walk(category.categories, depth + 1);
         for (const stash of stashesIn(category)) {
@@ -231,7 +278,36 @@ export function renderTree(): void {
       }
     }
   };
-  walk(lib.categories, 0);
+
+  const system = lib.categories.find((category) => category.is_system);
+  const showSystem = system !== undefined && categoryCount(system) > 0;
+  if (system && showSystem) {
+    nodes.push(treeItem(system, 0));
+    // The system row moves to the top of the virtual block, but its children
+    // and stashes must stay underneath it in the sidebar tree.
+    walk([system], 0, system);
+  }
+
+  if (state.settings.detectDuplicates) {
+    const duplicateLinks = findDuplicateGroups(lib).reduce(
+      (total, group) => total + group.entries.length,
+      0,
+    );
+    nodes.push(
+      treeVirtualItem(
+        DUPLICATES_VIEW,
+        t("libraryDuplicatesTitle"),
+        "copy",
+        "type-duplicates",
+        duplicateLinks,
+      ),
+    );
+  }
+
+  walk(
+    lib.categories.filter((category) => !category.is_system),
+    0,
+  );
 
   nodes.push(
     h(
@@ -354,6 +430,69 @@ function collectLibraryLinkEntries(lib: Library): LibraryLinkEntry[] {
   return entries;
 }
 
+function rankedTopEntries(entries: LibraryLinkEntry[]) {
+  if (
+    !state.settings.showTop10 ||
+    !state.top10StatsLoaded ||
+    state.top10StatsError ||
+    !state.top10Stats
+  ) {
+    return [];
+  }
+  const byId = new Map(entries.map((entry) => [entry.link.id, entry] as const));
+  const ranked = rankOpenCounts(state.top10Stats).flatMap((row) => {
+    const entry = byId.get(row.id);
+    return entry ? [{ entry, row }] : [];
+  });
+  ranked.sort(
+    (a, b) =>
+      b.row.count - a.row.count ||
+      b.row.lastOpenedAt - a.row.lastOpenedAt ||
+      a.entry.link.title.localeCompare(b.entry.link.title),
+  );
+  return ranked.slice(0, 10);
+}
+
+/** True only when the TOP virtual category has something to show. */
+export function hasVisibleTop(lib: Library): boolean {
+  return state.settings.showTop10 && rankedTopEntries(collectLibraryLinkEntries(lib)).length > 0;
+}
+
+function linkSortControl(key: string, sort: LinkSortState): HTMLElement {
+  const labelKeys: Record<(typeof LINK_SORT_FIELDS)[number], string> = {
+    manual: "librarySortManual",
+    title: "librarySortTitle",
+    url: "librarySortUrl",
+    captured: "librarySortCaptured",
+  };
+  const select = h(
+    "select",
+    {
+      class: "sort-select",
+      "data-link-sort": key,
+      "aria-label": t("libraryLinkSortLabel"),
+      title: t("libraryLinkSortLabel"),
+    },
+    ...LINK_SORT_FIELDS.map((field) =>
+      h("option", { value: field, selected: sort.field === field }, t(labelKeys[field])),
+    ),
+  );
+  select.value = sort.field;
+  const direction = h(
+    "button",
+    {
+      type: "button",
+      class: "icon-action sort-direction",
+      "data-link-sort-direction": key,
+      "aria-label": t("librarySortDirection"),
+      title: t("librarySortDirection"),
+      disabled: sort.field === "manual",
+    },
+    sort.direction === "asc" ? "↑" : "↓",
+  );
+  return h("span", { class: "list-sort" }, select, direction);
+}
+
 function categoryActions(category: Category): HTMLElement {
   const actions = h("div", { class: "actions" });
   if (categoryHasChildren(category)) {
@@ -404,9 +543,41 @@ function categoryActions(category: Category): HTMLElement {
 export function renderContent(): void {
   const lib = state.lib;
   if (!lib) return;
+  if (
+    state.settings.showTop10 &&
+    !state.top10StatsLoaded &&
+    !state.top10StatsLoading &&
+    !state.top10StatsError
+  ) {
+    void loadTop10Stats().then((changed) => {
+      if (!changed) return;
+      renderTree();
+      renderContent();
+    });
+  }
   selectionBar.remove();
   if (state.query.trim()) {
     content.replaceChildren(...renderSearchView());
+    updateSelectionBar();
+    return;
+  }
+  if (state.selected === TOP_VIEW) {
+    if (rankedTopEntries(collectLibraryLinkEntries(lib)).length === 0) {
+      state.selected = "all";
+      content.replaceChildren(renderOverview());
+    } else {
+      content.replaceChildren(renderTopView());
+    }
+    updateSelectionBar();
+    return;
+  }
+  if (state.selected === DUPLICATES_VIEW) {
+    if (!state.settings.detectDuplicates) {
+      state.selected = "all";
+      content.replaceChildren(renderOverview());
+    } else {
+      content.replaceChildren(renderDuplicatesView());
+    }
     updateSelectionBar();
     return;
   }
@@ -418,11 +589,6 @@ export function renderContent(): void {
   if (state.selected === "all") {
     content.replaceChildren(renderOverview());
     updateSelectionBar();
-    if (state.settings.showTop10) {
-      void loadTop10Stats().then((changed) => {
-        if (changed) renderContent();
-      });
-    }
     return;
   }
   if (state.selected === "stats") {
@@ -564,6 +730,9 @@ function renderOutlineChildren(category: Category, withHeadings: boolean): HTMLE
   }
 
   const loose = linksWithoutStash(category);
+  const looseSortKey = categorySortKey(category.id);
+  const looseSort = sortStateFor(looseSortKey);
+  const sortedLoose = sortLinks(loose, looseSort);
   const looseCollapsed = state.collapsedNoStash.has(category.id);
   const looseHead = h(
     "div",
@@ -583,6 +752,7 @@ function renderOutlineChildren(category: Category, withHeadings: boolean): HTMLE
       : h("span", { class: "twisty", "aria-hidden": "true" }),
     h("span", { class: "section-label" }, t("libraryNoStash")),
     h("span", { class: "hint" }, linksLabel(loose.length)),
+    loose.length > 1 ? linkSortControl(looseSortKey, looseSort) : null,
     loose.length > 0
       ? h(
           "button",
@@ -607,8 +777,9 @@ function renderOutlineChildren(category: Category, withHeadings: boolean): HTMLE
         class: "links",
         "data-link-list": "category",
         "data-category-id": category.id,
+        "data-sort-mode": looseSort.field,
       });
-      for (const link of loose) list.append(renderLink(link));
+      for (const link of sortedLoose) list.append(renderLink(link));
       body.append(list);
     }
   }
@@ -628,6 +799,9 @@ function renderStash(stash: Stash, links: Link[], category: Category): HTMLEleme
   }
 
   const collapsed = state.collapsedStashes.has(stash.id);
+  const sortKey = stashSortKey(category.id, stash.id);
+  const sort = sortStateFor(sortKey);
+  const sortedLinks = sortLinks(links, sort);
   // The checkbox lives in the header even when the list is collapsed, because
   // the header is the only selectable surface while its rows are hidden.
   const checkbox =
@@ -667,6 +841,7 @@ function renderStash(stash: Stash, links: Link[], category: Category): HTMLEleme
       h("strong", { title: stashLabel(stash) }, stashLabel(stash)),
       h("span", { class: "hint" }, linksLabel(links.length)),
     ),
+    links.length > 1 ? linkSortControl(sortKey, sort) : null,
     h(
       "div",
       { class: "stash-actions" },
@@ -735,6 +910,7 @@ function renderStash(stash: Stash, links: Link[], category: Category): HTMLEleme
     class: "links",
     "data-link-list": "stash",
     "data-stash-id": stash.id,
+    "data-sort-mode": sort.field,
   });
   if (links.length === 0) {
     list.append(
@@ -757,7 +933,7 @@ function renderStash(stash: Stash, links: Link[], category: Category): HTMLEleme
       ),
     );
   } else if (!collapsed) {
-    for (const link of links) list.append(renderLink(link));
+    for (const link of sortedLinks) list.append(renderLink(link));
   }
 
   return h(
@@ -931,54 +1107,131 @@ function renderStarredBlock(entries: LibraryLinkEntry[]): HTMLElement | null {
   );
 }
 
-function renderTop10Block(entries: LibraryLinkEntry[]): HTMLElement {
-  const head = h(
-    "header",
-    { class: "block-head" },
-    h("span", { class: "block-icon", "aria-hidden": "true" }, icon("rotate")),
-    h("h2", { class: "block-title" }, t("libraryTop10Title")),
-    h("span", { class: "virtual-tag" }, t("libraryVirtualCategory")),
-    h("span", { class: "block-hint" }, t("libraryTop10Hint")),
-  );
-  let body: HTMLElement;
-  if (state.top10StatsError) {
-    body = h("div", { class: "block-empty" }, t("libraryTop10Error"));
-  } else if (!state.top10StatsLoaded) {
-    body = h("div", { class: "block-empty" }, t("libraryTop10Loading"));
-  } else {
-    const byId = new Map(entries.map((entry) => [entry.link.id, entry] as const));
-    const ranked = rankOpenCounts(state.top10Stats ?? {}).flatMap((row) => {
-      const entry = byId.get(row.id);
-      return entry ? [{ entry, row }] : [];
-    });
-    ranked.sort(
-      (a, b) =>
-        b.row.count - a.row.count ||
-        b.row.lastOpenedAt - a.row.lastOpenedAt ||
-        a.entry.link.title.localeCompare(b.entry.link.title),
+function renderTopRows(ranked: ReturnType<typeof rankedTopEntries>): HTMLUListElement {
+  const list = h("ul", { class: "links" });
+  ranked.forEach(({ entry, row }, index) => {
+    list.append(
+      renderVirtualLink(entry.link, {
+        path: entry.path,
+        rank: index + 1,
+        openCount: row.count,
+      }),
     );
-    if (ranked.length === 0) {
-      body = h("div", { class: "block-empty" }, t("libraryTop10Empty"));
-    } else {
-      const list = h("ul", { class: "links" });
-      ranked.slice(0, 10).forEach(({ entry, row }, index) => {
-        list.append(
-          renderVirtualLink(entry.link, {
-            path: entry.path,
-            rank: index + 1,
-            openCount: row.count,
-          }),
-        );
-      });
-      body = list;
-    }
-  }
+  });
+  return list;
+}
+
+function renderTop10Block(entries: LibraryLinkEntry[]): HTMLElement | null {
+  const ranked = rankedTopEntries(entries);
+  if (ranked.length === 0) return null;
   return h(
     "section",
     { class: "virtual-block top10-block", "aria-label": t("libraryTop10Title") },
-    head,
-    body,
+    h(
+      "header",
+      { class: "block-head" },
+      h("span", { class: "block-icon top-star", "aria-hidden": "true" }, icon("star")),
+      h("h2", { class: "block-title" }, t("libraryTop10Title")),
+      h("span", { class: "virtual-tag" }, t("libraryVirtualCategory")),
+      h("span", { class: "block-hint" }, t("libraryTop10Hint")),
+    ),
+    renderTopRows(ranked),
   );
+}
+
+function renderTopView(): HTMLElement {
+  const lib = state.lib;
+  if (!lib) return h("div", {});
+  const ranked = rankedTopEntries(collectLibraryLinkEntries(lib));
+  const header = h(
+    "div",
+    { class: "content-head" },
+    h("div", { class: "crumbs" }, t("libraryTop10Title")),
+    h(
+      "div",
+      { class: "head-row" },
+      h("h1", { class: "content-title" }, t("libraryTop10Title")),
+      h("span", { class: "content-meta" }, t("libraryTop10Hint")),
+    ),
+  );
+  const nodes: HTMLElement[] = [contentTop(header)];
+  if (ranked.length === 0) {
+    nodes.push(h("div", { class: "empty" }, t("libraryTop10Empty")));
+  } else {
+    nodes.push(
+      h(
+        "section",
+        { class: "virtual-block top10-block top-view", "aria-label": t("libraryTop10Title") },
+        renderTopRows(ranked),
+      ),
+    );
+  }
+  return h("div", {}, ...nodes);
+}
+
+function duplicateEntryPath(entry: DuplicateLinkEntry): string {
+  const categoryPath = entry.categoryPath
+    .map(
+      (node) =>
+        node.name.trim() || (node.is_system ? t("categoryUncategorized") : t("libraryUntitled")),
+    )
+    .join(" / ");
+  const stashName = entry.link.stash_id
+    ? entry.stashName?.trim() || t("libraryUntitled")
+    : t("libraryNoStash");
+  return `${categoryPath} / ${stashName}`;
+}
+
+function renderDuplicatesView(): HTMLElement {
+  const lib = state.lib;
+  if (!lib) return h("div", {});
+  const groups = state.settings.detectDuplicates ? findDuplicateGroups(lib) : [];
+  const duplicateLinks = groups.reduce((total, group) => total + group.entries.length, 0);
+  const nodes: HTMLElement[] = [
+    contentTop(
+      h(
+        "div",
+        { class: "content-head" },
+        h("div", { class: "crumbs" }, t("libraryDuplicatesTitle")),
+        h(
+          "div",
+          { class: "head-row" },
+          h("h1", { class: "content-title" }, t("libraryDuplicatesTitle")),
+          h("span", { class: "content-meta" }, linksLabel(duplicateLinks)),
+        ),
+      ),
+    ),
+    h("p", { class: "hint duplicate-hint" }, t("libraryDuplicatesHint")),
+  ];
+  if (groups.length === 0) {
+    nodes.push(h("div", { class: "empty" }, t("libraryDuplicatesEmpty")));
+    return h("div", {}, ...nodes);
+  }
+  for (const group of groups) {
+    const list = h("ul", { class: "links" });
+    for (const entry of group.entries) {
+      list.append(renderVirtualLink(entry.link, { path: duplicateEntryPath(entry) }));
+    }
+    nodes.push(
+      h(
+        "section",
+        {
+          class: "virtual-block duplicate-group",
+          "data-duplicate-group": group.key,
+          "aria-label": t("libraryDuplicatesTitle"),
+        },
+        h(
+          "header",
+          { class: "block-head" },
+          h("span", { class: "block-icon", "aria-hidden": "true" }, icon("copy")),
+          h("h2", { class: "block-title duplicate-key", title: group.key }, group.key),
+          h("span", { class: "block-meta" }, linksLabel(group.entries.length)),
+        ),
+        list,
+      ),
+    );
+  }
+  return h("div", {}, ...nodes);
 }
 
 function renderOverview(): HTMLElement {
@@ -1010,8 +1263,10 @@ function renderOverview(): HTMLElement {
   const parts: HTMLElement[] = [contentTop(header)];
   const starredBlock = renderStarredBlock(entries);
   if (starredBlock) parts.push(starredBlock);
-  if (state.settings.showTop10) parts.push(renderTop10Block(entries));
+  const topBlock = state.settings.showTop10 ? renderTop10Block(entries) : null;
+  if (topBlock) parts.push(topBlock);
   for (const category of lib.categories) {
+    if (category.is_system && categoryCount(category) === 0) continue;
     parts.push(
       h(
         "div",
@@ -1019,7 +1274,11 @@ function renderOverview(): HTMLElement {
         h(
           "div",
           { class: "overview-cat-head" },
-          h("span", { class: "type-icon type-category" }, icon("folder")),
+          h(
+            "span",
+            { class: `type-icon type-category${category.is_system ? " type-virtual" : ""}` },
+            icon(category.is_system ? "help" : "folder"),
+          ),
           h("strong", {}, categoryLabel(category)),
           h("span", { class: "hint" }, linksLabel(categoryCount(category))),
           categoryActions(category),

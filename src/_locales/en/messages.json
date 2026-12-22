@@ -81,7 +81,7 @@
     "message": "No links"
   },
   "commonSearchPlaceholder": {
-    "message": "Search titles or URLs…"
+    "message": "Search titles, URLs, or notes…"
   },
   "commonNewCategory": {
     "message": "+ New category"
@@ -381,10 +381,16 @@
     "message": "English"
   },
   "optionsShowTop10": {
-    "message": "Show top 10 links"
+    "message": "TOP virtual category"
   },
   "optionsShowTop10Hint": {
-    "message": "Show the 10 most-opened links at the top of All categories"
+    "message": "Show the 10 most-opened links in the sidebar and at the top of All categories; hidden until there is open history"
+  },
+  "optionsDetectDuplicates": {
+    "message": "Detect duplicate links"
+  },
+  "optionsDetectDuplicatesHint": {
+    "message": "Show the Duplicates virtual category in the sidebar by canonical URL; nothing is merged or deleted automatically. Off by default"
   },
   "optionsSectionMouse": {
     "message": "Mouse"
@@ -702,7 +708,7 @@
     "message": "Recently starred first"
   },
   "libraryTop10Title": {
-    "message": "TOP10"
+    "message": "TOP virtual category"
   },
   "libraryTop10Hint": {
     "message": "By total opens · up to 10 links"
@@ -721,6 +727,33 @@
   },
   "libraryVirtualCategory": {
     "message": "Virtual category"
+  },
+  "libraryDuplicatesTitle": {
+    "message": "Duplicates"
+  },
+  "libraryDuplicatesHint": {
+    "message": "Groups links with identical canonical URLs; tracking parameters and fragments are ignored. Nothing is merged or deleted automatically."
+  },
+  "libraryDuplicatesEmpty": {
+    "message": "No duplicate links found"
+  },
+  "libraryLinkSortLabel": {
+    "message": "Sort links"
+  },
+  "librarySortManual": {
+    "message": "Manual order"
+  },
+  "librarySortTitle": {
+    "message": "Title"
+  },
+  "librarySortUrl": {
+    "message": "URL"
+  },
+  "librarySortCaptured": {
+    "message": "Date added"
+  },
+  "librarySortDirection": {
+    "message": "Toggle ascending or descending order"
   },
   "libraryOpenCount": {
     "message": "$1×"

@@ -1,4 +1,5 @@
 import type { Library } from "../../core/model";
+import { DEFAULT_LINK_SORT, normalizeLinkSortState, type LinkSortState } from "../../core/sort";
 import type { StatsVolumes } from "../../core/stats";
 import type { Settings } from "../../shared/messages";
 import { DEFAULT_SETTINGS } from "../../platform/settings";
@@ -7,6 +8,10 @@ const COLLAPSED_KEY = "tabdrawer.collapsed";
 const EXPANDED_KEY = "tabdrawer.outline-expanded";
 const STASH_COLLAPSED_KEY = "tabdrawer.outline-stashes-collapsed";
 const NO_STASH_COLLAPSED_KEY = "tabdrawer.no-stash-collapsed";
+const SORT_MODES_KEY = "tabdrawer.link-sort-modes";
+
+export const TOP_VIEW = "virtual:top";
+export const DUPLICATES_VIEW = "virtual:duplicates";
 
 function loadSavedSet(key: string): Set<string> {
   try {
@@ -47,6 +52,24 @@ export interface LibraryUiState {
   top10StatsLoaded: boolean;
   top10StatsLoading: boolean;
   top10StatsError: boolean;
+  sortModes: Record<string, LinkSortState>;
+}
+
+function loadSortModes(): Record<string, LinkSortState> {
+  try {
+    const raw = sessionStorage.getItem(SORT_MODES_KEY);
+    if (!raw) return {};
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return {};
+    const modes: Record<string, LinkSortState> = {};
+    for (const [key, value] of Object.entries(parsed)) {
+      const normalized = normalizeLinkSortState(value);
+      if (normalized) modes[key] = normalized;
+    }
+    return modes;
+  } catch {
+    return {};
+  }
 }
 
 export const state: LibraryUiState = {
@@ -67,6 +90,7 @@ export const state: LibraryUiState = {
   top10StatsLoaded: false,
   top10StatsLoading: false,
   top10StatsError: false,
+  sortModes: loadSortModes(),
 };
 
 export function saveCollapsed(): void {
@@ -83,4 +107,24 @@ export function saveCollapsedStashes(): void {
 
 export function saveCollapsedNoStash(): void {
   saveSet(NO_STASH_COLLAPSED_KEY, state.collapsedNoStash);
+}
+
+export function saveSortModes(): void {
+  try {
+    sessionStorage.setItem(SORT_MODES_KEY, JSON.stringify(state.sortModes));
+  } catch {
+    // Session storage is optional.
+  }
+}
+
+export function categorySortKey(categoryId: string): string {
+  return JSON.stringify(["category", categoryId]);
+}
+
+export function stashSortKey(categoryId: string, stashId: string): string {
+  return JSON.stringify(["stash", categoryId, stashId]);
+}
+
+export function sortStateFor(key: string): LinkSortState {
+  return state.sortModes[key] ?? DEFAULT_LINK_SORT;
 }

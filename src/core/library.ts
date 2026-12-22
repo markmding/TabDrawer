@@ -179,6 +179,40 @@ export function moveLink(
   insertAt(targetLinks, moved, index);
 }
 
+/**
+ * Reorders a link among the slots a stash occupies inside one category.
+ * Other links keep their positions, and the category's stored array is not
+ * otherwise reordered by a stash's manual sort.
+ */
+export function moveLinkInStash(
+  lib: Library,
+  linkId: string,
+  categoryId: string,
+  stashId: string,
+  index?: number,
+): void {
+  const hit = findLink(lib, linkId);
+  if (!hit || hit.category.id !== categoryId || !findStash(lib, stashId)) {
+    throw new MoveError("E_TARGET_GONE");
+  }
+  const category = hit.category;
+  const stashLinks = category.links.filter((link) => link.stash_id === stashId);
+  const from = stashLinks.findIndex((link) => link.id === linkId);
+  if (from < 0) throw new MoveError("E_MOVE_INVALID");
+  const reordered = stashLinks.filter((link) => link.id !== linkId);
+  let target = index === undefined ? reordered.length : index;
+  if (index !== undefined && index > from) target -= 1;
+  target = Math.max(0, Math.min(target, reordered.length));
+  reordered.splice(target, 0, hit.link);
+  let cursor = 0;
+  for (let i = 0; i < category.links.length; i += 1) {
+    if (category.links[i]!.stash_id === stashId) {
+      category.links[i] = reordered[cursor]!;
+      cursor += 1;
+    }
+  }
+}
+
 /** Adds a link to a stash (or clears the stash when `stashId` is null). */
 export function assignStash(lib: Library, linkId: string, stashId: string | null): void {
   const hit = findLink(lib, linkId);

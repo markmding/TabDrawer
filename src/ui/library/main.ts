@@ -6,7 +6,7 @@ import type { Settings } from "../../shared/messages";
 import { mountBrand } from "../shared/brand";
 import { t } from "../shared/i18n";
 import { applyTheme } from "../shared/theme";
-import { handleClick } from "./actions";
+import { handleChange, handleClick } from "./actions";
 import { anyDialogOpen } from "./dialogs";
 // Side-effect import: drag.ts registers the document-level drag listeners.
 import "./drag";
@@ -46,7 +46,7 @@ import { setIoMenu } from "./io";
 import { renderContent } from "./render";
 import { clearSelection, selectAllVisible, updateSelectionBar } from "./selection";
 import { state } from "./state";
-import { openLinkById, refresh, send } from "./sync";
+import { openLinkById, refresh, render, send } from "./sync";
 import { resetTop10Stats } from "./top10";
 
 let searchTimer: number | undefined;
@@ -95,6 +95,7 @@ function setIconButton(button: HTMLButtonElement, label: string, name: IconName)
 }
 
 document.addEventListener("click", handleClick);
+document.addEventListener("change", handleChange);
 document.addEventListener("contextmenu", handleContextMenu);
 
 search.addEventListener("input", () => {
@@ -102,7 +103,6 @@ search.addEventListener("input", () => {
   searchTimer = window.setTimeout(() => {
     state.query = search.value;
     clearSelection();
-    if (!state.query.trim()) resetTop10Stats();
     renderContent();
   }, 150);
 });
@@ -140,7 +140,6 @@ function clearSearch(blur = true): void {
   search.value = "";
   if (blur) search.blur();
   clearSelection();
-  resetTop10Stats();
   renderContent();
 }
 
@@ -201,13 +200,12 @@ browser.storage.onChanged.addListener((changes, area) => {
       const next = res.data;
       const languageChanged = next.language !== state.settings.language;
       const top10Changed = next.showTop10 !== state.settings.showTop10;
+      const duplicatesChanged = next.detectDuplicates !== state.settings.detectDuplicates;
       state.settings = next;
       applyTheme(next.theme);
       if (languageChanged) location.reload();
-      if (top10Changed) {
-        resetTop10Stats();
-        renderContent();
-      }
+      if (top10Changed) resetTop10Stats();
+      if (top10Changed || duplicatesChanged) render();
     })();
   }
 });
