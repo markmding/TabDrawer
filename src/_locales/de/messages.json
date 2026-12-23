@@ -1,0 +1,938 @@
+{
+  "extName": {
+    "message": "TabDrawer"
+  },
+  "extDescription": {
+    "message": "TabDrawer: eine lokale Bibliothek für Kategorien und Ablagen; jederzeit exportierbar."
+  },
+  "actionTitle": {
+    "message": "Tabs aus dem aktuellen Fenster in TabDrawer ablegen"
+  },
+  "commandOpenLibrary": {
+    "message": "TabDrawer öffnen"
+  },
+  "contextOpenLibrary": {
+    "message": "TabDrawer öffnen"
+  },
+  "categoryUncategorized": {
+    "message": "Nicht kategorisiert"
+  },
+  "commonAll": {
+    "message": "Alle"
+  },
+  "commonTrash": {
+    "message": "Papierkorb"
+  },
+  "commonRestore": {
+    "message": "Wiederherstellen"
+  },
+  "commonRename": {
+    "message": "Umbenennen"
+  },
+  "commonDelete": {
+    "message": "Löschen"
+  },
+  "commonOpen": {
+    "message": "Öffnen"
+  },
+  "commonImport": {
+    "message": "Intelligenter Import"
+  },
+  "commonImportNow": {
+    "message": "Importieren"
+  },
+  "commonImportPaste": {
+    "message": "Aus der Zwischenablage importieren"
+  },
+  "commonImportPasteHint": {
+    "message": "OneTab-Text, eine URL-Liste oder TabDrawer-JSON einfügen"
+  },
+  "libraryExportHint": {
+    "message": "JSON des gesamten Kategoriebaums, wieder importierbar"
+  },
+  "commonImportExport": {
+    "message": "Import / Export"
+  },
+  "commonExport": {
+    "message": "JSON exportieren"
+  },
+  "commonExportFlat": {
+    "message": "Flaches JSON exportieren"
+  },
+  "commonExportFlatHint": {
+    "message": "Ein Link pro Zeile mit seinem Kategoriepfad für externe Tools; nicht zum Reimport."
+  },
+  "commonSettings": {
+    "message": "Einstellungen"
+  },
+  "libraryImportHint": {
+    "message": "Erkennt TabDrawer-JSON, OneTab-HTML oder eine URL-Liste automatisch"
+  },
+  "commonLinks": {
+    "message": "$1 Links"
+  },
+  "commonSubcategories": {
+    "message": "$1 Unterkategorien"
+  },
+  "commonEmptyStash": {
+    "message": "Leere Ablage"
+  },
+  "commonNoStash": {
+    "message": "Keine Links"
+  },
+  "commonSearchPlaceholder": {
+    "message": "Titel, URLs oder Notizen durchsuchen…"
+  },
+  "commonNewCategory": {
+    "message": "+ Neue Kategorie"
+  },
+  "commonNewSubcategory": {
+    "message": "Neue Unterkategorie"
+  },
+  "treeToggle": {
+    "message": "Ein- oder ausklappen"
+  },
+  "commonMove": {
+    "message": "Verschieben"
+  },
+  "commonCancel": {
+    "message": "Abbrechen"
+  },
+  "commonConfirm": {
+    "message": "OK"
+  },
+  "commonRetry": {
+    "message": "Erneut versuchen"
+  },
+  "libraryExportRaw": {
+    "message": "Rohdaten exportieren"
+  },
+  "libraryExportCategory": {
+    "message": "JSON exportieren"
+  },
+  "libraryUntitled": {
+    "message": "Unbenannt"
+  },
+  "contextStashAll": {
+    "message": "Alle in TabDrawer ablegen"
+  },
+  "contextStashCurrent": {
+    "message": "Aktuellen Tab in TabDrawer ablegen"
+  },
+  "selectionCount": {
+    "message": "$1 ausgewählt / $2 sichtbar"
+  },
+  "selectionSelectAll": {
+    "message": "Alle sichtbaren Seiten auswählen"
+  },
+  "selectionSelectAllCount": {
+    "message": "Alle sichtbaren auswählen ($1 Links)"
+  },
+  "selectionSelectStash": {
+    "message": "Alle Links in dieser Ablage auswählen"
+  },
+  "selectionMoveTitle": {
+    "message": "$1 Links verschieben"
+  },
+  "selectionClear": {
+    "message": "Auswahl aufheben"
+  },
+  "moveRoot": {
+    "message": "Stammebene"
+  },
+  "moveDialogTitle": {
+    "message": "„$1“ verschieben"
+  },
+  "moveDialogTarget": {
+    "message": "Ziel"
+  },
+  "moveDialogConfirm": {
+    "message": "Verschieben"
+  },
+  "pasteDialogTitle": {
+    "message": "Aus der Zwischenablage importieren"
+  },
+  "pasteDialogHint": {
+    "message": "Akzeptiert OneTab-Text (URL | Titel), eine einfache URL-Liste oder TabDrawer-JSON."
+  },
+  "pasteDialogLabel": {
+    "message": "Zu importierender Inhalt"
+  },
+  "pasteDialogPlaceholder": {
+    "message": "Hier einfügen…"
+  },
+  "libraryTitle": {
+    "message": "TabDrawer"
+  },
+  "libraryStash": {
+    "message": "Dieses Fenster in TabDrawer ablegen"
+  },
+  "libraryCategories": {
+    "message": "Kategorien"
+  },
+  "libraryAllCategories": {
+    "message": "Alle Kategorien"
+  },
+  "libraryTopLevel": {
+    "message": "Kategorien der obersten Ebene"
+  },
+  "librarySubcategories": {
+    "message": "Unterkategorien"
+  },
+  "libraryExpandAll": {
+    "message": "Alle ausklappen"
+  },
+  "libraryCollapseAll": {
+    "message": "Alle einklappen"
+  },
+  "libraryStashes": {
+    "message": "Ablagen"
+  },
+  "libraryNoStash": {
+    "message": "Keine Ablage"
+  },
+  "libraryEmptyCategory": {
+    "message": "Diese Kategorie enthält noch keine Unterkategorien, Ablagen oder Links."
+  },
+  "libraryTrashEmpty": {
+    "message": "Der Papierkorb ist leer."
+  },
+  "libraryTrashRetention": {
+    "message": "Gelöschte Elemente werden 30 Tage aufbewahrt und danach entfernt."
+  },
+  "libraryTrashEmptyButton": {
+    "message": "Papierkorb leeren"
+  },
+  "librarySearchEmpty": {
+    "message": "Keine Links entsprechen „$1“."
+  },
+  "libraryCategoryMeta": {
+    "message": "$1 Links"
+  },
+  "libraryCategoryMetaSubs": {
+    "message": "$1 Links · $2 Unterkategorien"
+  },
+  "libraryStashed": {
+    "message": "$1 Tabs abgelegt."
+  },
+  "libraryReadonly": {
+    "message": "Daten konnten nicht gelesen werden ($1). Schreibgeschützter Modus."
+  },
+  "libraryQuarantine": {
+    "message": "$1 Datensätze konnten nicht ausgewertet werden. Sie bleiben lokal unverändert erhalten und werden nicht in der Liste angezeigt; exportieren Sie die Rohdaten zur Überprüfung."
+  },
+  "libraryActionFailed": {
+    "message": "Aktion fehlgeschlagen: $1"
+  },
+  "libraryImportDone": {
+    "message": "Import abgeschlossen."
+  },
+  "libraryImportFailed": {
+    "message": "Import fehlgeschlagen: $1"
+  },
+  "libraryOneTabDone": {
+    "message": "$1 Ablagen und $2 Links importiert."
+  },
+  "libraryOneTabSkipped": {
+    "message": "$1 Ablagen und $2 Links importiert; $3 ungültige Links übersprungen."
+  },
+  "libraryStashFailed": {
+    "message": "Ablegen fehlgeschlagen; Tabs wurden nicht geschlossen"
+  },
+  "libraryNoTabs": {
+    "message": "Keine Tabs zum Ablegen vorhanden"
+  },
+  "libraryTrashMeta": {
+    "message": "$1 · $2 Links"
+  },
+  "libraryTrashKindLink": {
+    "message": "Link"
+  },
+  "libraryTrashKindStash": {
+    "message": "Ablage"
+  },
+  "libraryTrashKindCategory": {
+    "message": "Kategorie"
+  },
+  "timeJustNow": {
+    "message": "Gerade eben"
+  },
+  "timeMinutesAgo": {
+    "message": "Vor $1 Min."
+  },
+  "timeHoursAgo": {
+    "message": "Vor $1 Std."
+  },
+  "timeYesterday": {
+    "message": "Gestern"
+  },
+  "timeDaysAgo": {
+    "message": "Vor $1 Tagen"
+  },
+  "promptCategoryName": {
+    "message": "Name der neuen Kategorie"
+  },
+  "promptSubcategoryName": {
+    "message": "Name der neuen Unterkategorie"
+  },
+  "promptRenameCategory": {
+    "message": "Kategoriename"
+  },
+  "promptRenameStash": {
+    "message": "Name der Ablage"
+  },
+  "promptCategoryTitle": {
+    "message": "Neue Kategorie"
+  },
+  "promptSubcategoryTitle": {
+    "message": "Neue Unterkategorie"
+  },
+  "promptRenameCategoryTitle": {
+    "message": "Kategorie umbenennen"
+  },
+  "promptRenameStashTitle": {
+    "message": "Ablage umbenennen"
+  },
+  "confirmDeleteLink": {
+    "message": "Diesen Link löschen? Er wird 30 Tage im Papierkorb aufbewahrt."
+  },
+  "confirmDeleteLinksTitle": {
+    "message": "Ausgewählte Links löschen?"
+  },
+  "confirmDeleteLinks": {
+    "message": "Die $1 ausgewählten Links löschen? Jeder wird zu einem eigenen Papierkorbeintrag und kann 30 Tage lang wiederhergestellt werden."
+  },
+  "confirmDeleteStash": {
+    "message": "Diese Ablage löschen? Sie wird 30 Tage im Papierkorb aufbewahrt."
+  },
+  "confirmDeleteCategory": {
+    "message": "Diese Kategorie samt Inhalt löschen? Sie wird 30 Tage im Papierkorb aufbewahrt."
+  },
+  "confirmEmptyTrash": {
+    "message": "Papierkorb leeren? Alle Inhalte werden endgültig gelöscht."
+  },
+  "confirmDeleteLinkTitle": {
+    "message": "Link löschen?"
+  },
+  "confirmDeleteStashTitle": {
+    "message": "Ablage löschen?"
+  },
+  "confirmDeleteCategoryTitle": {
+    "message": "Kategorie löschen?"
+  },
+  "confirmEmptyTrashTitle": {
+    "message": "Papierkorb leeren?"
+  },
+  "importSummaryTitle": {
+    "message": "Import abgeschlossen"
+  },
+  "libraryImportSummary": {
+    "message": "$1 Kategorien, $2 Ablagen, $3 Links hinzugefügt; $4 übersprungen."
+  },
+  "commonClose": {
+    "message": "Schließen"
+  },
+  "optionsTitle": {
+    "message": "TabDrawer · Einstellungen"
+  },
+  "optionsHeading": {
+    "message": "Einstellungen"
+  },
+  "optionsCloseAfterStash": {
+    "message": "Tabs nach dem Ablegen schließen"
+  },
+  "optionsCloseHint": {
+    "message": "Mindestens ein Tab bleibt geöffnet."
+  },
+  "optionsAutoStash": {
+    "message": "Beim Ablegen eine Ablage erstellen"
+  },
+  "optionsAutoStashHint": {
+    "message": "Aus: Links landen direkt in „Nicht kategorisiert“."
+  },
+  "optionsSectionStash": {
+    "message": "Ablegen"
+  },
+  "optionsSectionAppearance": {
+    "message": "Darstellung"
+  },
+  "optionsTheme": {
+    "message": "Design"
+  },
+  "optionsThemeSystem": {
+    "message": "System"
+  },
+  "optionsThemeLight": {
+    "message": "Hell"
+  },
+  "optionsThemeDark": {
+    "message": "Dunkel"
+  },
+  "optionsLanguage": {
+    "message": "Sprache der Oberfläche"
+  },
+  "optionsLanguageAuto": {
+    "message": "Browser folgen"
+  },
+  "optionsLanguageZh": {
+    "message": "中文"
+  },
+  "optionsLanguageEn": {
+    "message": "English"
+  },
+  "optionsLanguageJa": {
+    "message": "日本語"
+  },
+  "optionsLanguageKo": {
+    "message": "한국어"
+  },
+  "optionsLanguageEs": {
+    "message": "Español"
+  },
+  "optionsLanguageFr": {
+    "message": "Français"
+  },
+  "optionsLanguageDe": {
+    "message": "Deutsch"
+  },
+  "optionsLanguagePtBr": {
+    "message": "Português (Brasil)"
+  },
+  "optionsLanguageRu": {
+    "message": "Русский"
+  },
+  "optionsShowStarred": {
+    "message": "Kategorie „Markiert“"
+  },
+  "optionsShowStarredHint": {
+    "message": "Markierte Links anzeigen; ohne markierte Links ausgeblendet."
+  },
+  "optionsShowTop10": {
+    "message": "Kategorie TOP"
+  },
+  "optionsShowTop10Hint": {
+    "message": "Die 10 meistgeöffneten Links anzeigen; ohne Öffnungsverlauf ausgeblendet."
+  },
+  "optionsDetectDuplicates": {
+    "message": "Kategorie „Duplikate“"
+  },
+  "optionsDetectDuplicatesHint": {
+    "message": "Nach kanonischer URL gruppieren; ohne Duplikate ausgeblendet, ohne automatisches Zusammenführen oder Löschen."
+  },
+  "optionsSectionMouse": {
+    "message": "Maus"
+  },
+  "optionsLeftClick": {
+    "message": "Linksklick auf das Symbol"
+  },
+  "optionsLeftClickAll": {
+    "message": "Alle in TabDrawer ablegen"
+  },
+  "optionsLeftClickCurrent": {
+    "message": "Nur aktuellen Tab in TabDrawer ablegen"
+  },
+  "optionsRightMenu": {
+    "message": "Rechtsklickmenü am Erweiterungssymbol"
+  },
+  "optionsMenuStashAll": {
+    "message": "„Alle in TabDrawer ablegen“ anzeigen"
+  },
+  "optionsMenuStashCurrent": {
+    "message": "„Aktuellen Tab in TabDrawer ablegen“ anzeigen"
+  },
+  "optionsSectionShortcut": {
+    "message": "Tastenkürzel"
+  },
+  "optionsShortcut": {
+    "message": "TabDrawer öffnen"
+  },
+  "optionsShortcutUnknown": {
+    "message": "Nicht festgelegt"
+  },
+  "optionsOpenShortcutSettings": {
+    "message": "Tastenkürzel-Einstellungen"
+  },
+  "optionsOpenShortcutsFailed": {
+    "message": "Konnte nicht geöffnet werden. Öffnen Sie: $1"
+  },
+  "optionsSaved": {
+    "message": "Gespeichert"
+  },
+  "optionsSaveFailed": {
+    "message": "Speichern fehlgeschlagen: $1"
+  },
+  "optionsBack": {
+    "message": "Zurück"
+  },
+  "optionsSectionAbout": {
+    "message": "Über"
+  },
+  "optionsAboutVersion": {
+    "message": "Version"
+  },
+  "optionsAboutPermissions": {
+    "message": "Berechtigungen"
+  },
+  "optionsAboutLicense": {
+    "message": "Lizenz"
+  },
+  "optionsAboutSource": {
+    "message": "Open-Source-Projekt"
+  },
+  "stashDefaultName": {
+    "message": "Ablage $1"
+  },
+  "oneTabStashName": {
+    "message": "Importierte Ablage $1"
+  },
+  "oneTabCategoryName": {
+    "message": "Importiert $1"
+  },
+  "importSuffix": {
+    "message": " (Importiert $1)"
+  },
+  "badgeStashed": {
+    "message": "$1 Tabs abgelegt"
+  },
+  "badgeStashedSkipped": {
+    "message": "$1 abgelegt, $2 interne Seiten übersprungen"
+  },
+  "badgeNoTabs": {
+    "message": "Keine Tabs zum Ablegen vorhanden"
+  },
+  "badgeFailed": {
+    "message": "Ablegen fehlgeschlagen; Tabs wurden nicht geschlossen"
+  },
+  "optionsSectionBackup": {
+    "message": "Sicherung"
+  },
+  "optionsBackupHint": {
+    "message": "Bis zu 5 Sicherungen, Papierkorb ausgenommen. Eine fehlgeschlagene Sicherung beeinträchtigt die laufende Aktion nicht."
+  },
+  "optionsBackupInterval": {
+    "message": "Automatisches Sicherungsintervall"
+  },
+  "optionsBackupOff": {
+    "message": "Aus"
+  },
+  "optionsBackupDaily": {
+    "message": "Täglich"
+  },
+  "optionsBackupWeekly": {
+    "message": "Wöchentlich"
+  },
+  "optionsBackupMonthly": {
+    "message": "Monatlich"
+  },
+  "optionsBackupLast": {
+    "message": "Letzte Sicherung"
+  },
+  "optionsBackupNever": {
+    "message": "Noch keine Sicherungen"
+  },
+  "optionsBackupNow": {
+    "message": "Jetzt sichern"
+  },
+  "optionsBackupCreated": {
+    "message": "Sicherung erstellt"
+  },
+  "optionsBackupRestored": {
+    "message": "Sicherung wiederhergestellt"
+  },
+  "optionsBackupFailed": {
+    "message": "Sicherung fehlgeschlagen: $1"
+  },
+  "optionsBackupCounts": {
+    "message": "$1 Kategorien / $2 Ablagen / $3 Links"
+  },
+  "backupReasonInterval": {
+    "message": "Geplant"
+  },
+  "backupReasonBeforeDelete": {
+    "message": "Vor dem Löschen"
+  },
+  "backupReasonBeforeEmptyTrash": {
+    "message": "Vor dem Leeren des Papierkorbs"
+  },
+  "backupReasonBeforeImport": {
+    "message": "Vor dem Import"
+  },
+  "backupReasonBeforeRestore": {
+    "message": "Vor dem Wiederherstellen"
+  },
+  "backupReasonManual": {
+    "message": "Manuell"
+  },
+  "confirmRestoreBackupTitle": {
+    "message": "Sicherung wiederherstellen?"
+  },
+  "confirmRestoreBackupBody": {
+    "message": "Der Kategoriebaum wird durch die Sicherung vom $1 ersetzt. Der Papierkorb bleibt erhalten, und der aktuelle Stand wird zuvor als Sicherung gespeichert."
+  },
+  "errorE_STORAGE_READ": {
+    "message": "Daten konnten nicht gelesen werden. Schreibgeschützter Modus."
+  },
+  "errorE_STORAGE_WRITE": {
+    "message": "Speichern fehlgeschlagen. Bitte erneut versuchen."
+  },
+  "errorE_SCHEMA_NEWER": {
+    "message": "Diese Datei stammt aus einer neueren Version. Aktualisieren Sie zuerst die Erweiterung."
+  },
+  "errorE_BAD_FILE": {
+    "message": "Diese Datei kann nicht ausgewertet werden."
+  },
+  "errorE_FILE_TOO_LARGE": {
+    "message": "Die Datei überschreitet das Limit von 20 MB."
+  },
+  "errorE_IMPORT_EMPTY": {
+    "message": "Keine Links in dieser Datei gefunden."
+  },
+  "errorE_IMPORT_TOO_DEEP": {
+    "message": "Die Datei ist zu tief oder zu groß für den Import."
+  },
+  "errorE_MOVE_INVALID": {
+    "message": "Dieses Verschieben ist nicht zulässig."
+  },
+  "errorE_CYCLE": {
+    "message": "Eine Kategorie kann nicht in sich selbst oder eine Unterkategorie verschoben werden."
+  },
+  "errorE_TARGET_GONE": {
+    "message": "Das Ziel existiert nicht mehr. Aktualisieren und erneut versuchen."
+  },
+  "errorE_NO_TABS": {
+    "message": "In diesem Fenster gibt es keine Tabs zum Ablegen."
+  },
+  "errorE_UNKNOWN": {
+    "message": "Etwas ist schiefgelaufen. Bitte erneut versuchen."
+  },
+  "stashMove": {
+    "message": "Ablage verschieben"
+  },
+  "stashRename": {
+    "message": "Ablage umbenennen"
+  },
+  "stashDelete": {
+    "message": "Ablage und Links löschen"
+  },
+  "stashDeleteTitle": {
+    "message": "Diese Ablage löschen?"
+  },
+  "stashDeleteBody": {
+    "message": "Die $1 Links darin landen ebenfalls im Papierkorb und sind 30 Tage lang wiederherstellbar."
+  },
+  "stashUnstash": {
+    "message": "Ablage auflösen"
+  },
+  "stashUnstashTitle": {
+    "message": "Diese Links aus der Ablage lösen?"
+  },
+  "stashUnstashBody": {
+    "message": "Die Links bleiben unter „Keine Ablage“ in ihren Kategorien."
+  },
+  "optionsExportSnapshot": {
+    "message": "Exportieren"
+  },
+  "optionsBackupListTitle": {
+    "message": "Sicherungsverlauf ($1)"
+  },
+  "confirmDeleteBackupTitle": {
+    "message": "Diese Sicherung löschen?"
+  },
+  "confirmDeleteBackupBody": {
+    "message": "Die Sicherung vom $1 wird endgültig gelöscht."
+  },
+  "optionsBackupDeleted": {
+    "message": "Sicherung gelöscht"
+  },
+  "libraryQuarantineClear": {
+    "message": "Entfernen"
+  },
+  "confirmClearQuarantineTitle": {
+    "message": "Nicht auswertbare Datensätze entfernen?"
+  },
+  "confirmClearQuarantineBody": {
+    "message": "Dadurch werden die $1 Datensätze endgültig gelöscht und können nicht wiederhergestellt werden. Exportieren Sie zuvor die Rohdaten, wenn Sie eine Kopie behalten möchten."
+  },
+  "commonEdit": {
+    "message": "Bearbeiten"
+  },
+  "commonSave": {
+    "message": "Speichern"
+  },
+  "commonOpenAll": {
+    "message": "Alle öffnen"
+  },
+  "commonCopyLink": {
+    "message": "Link kopieren"
+  },
+  "commonMoveToCategory": {
+    "message": "In Kategorie verschieben…"
+  },
+  "commonAddToStash": {
+    "message": "Zu Ablage hinzufügen…"
+  },
+  "commonRemoveFromStash": {
+    "message": "Aus Ablage entfernen"
+  },
+  "librarySearchTitle": {
+    "message": "Suchergebnisse"
+  },
+  "librarySearchMeta": {
+    "message": "$1 Links gefunden"
+  },
+  "editLinkTitle": {
+    "message": "Link bearbeiten"
+  },
+  "editLinkTitleLabel": {
+    "message": "Titel"
+  },
+  "editLinkUrlLabel": {
+    "message": "URL"
+  },
+  "editLinkNotesLabel": {
+    "message": "Notizen"
+  },
+  "editLinkIconLabel": {
+    "message": "Symbol"
+  },
+  "editLinkIconLatest": {
+    "message": "Auf neuestes Symbol aktualisieren"
+  },
+  "editLinkIconClear": {
+    "message": "Symbol entfernen"
+  },
+  "editLinkTime": {
+    "message": "Erfasst: $1"
+  },
+  "editLinkUrlInvalid": {
+    "message": "URL muss mit http:// oder https:// beginnen"
+  },
+  "dragMoveLinks": {
+    "message": "$1 Links verschieben"
+  },
+  "libraryBackupWarning": {
+    "message": "Die Änderung wurde gespeichert, aber die Sicherung konnte nicht erstellt werden."
+  },
+  "commonUnstash": {
+    "message": "Auflösen"
+  },
+  "libraryRefreshIcons": {
+    "message": "Symbole aktualisieren"
+  },
+  "confirmRefreshIconsTitle": {
+    "message": "Link-Symbole aktualisieren?"
+  },
+  "confirmRefreshIconsBody": {
+    "message": "Dadurch wird das Symbol von $1 Links aktualisiert; eigene oder voreingestellte Symbole werden durch das Favicon der jeweiligen Seite ersetzt."
+  },
+  "libraryIconsRefreshed": {
+    "message": "$1 Link-Symbole aktualisiert; $2 übersprungen."
+  },
+  "libraryStarred": {
+    "message": "Kategorie „Markiert“"
+  },
+  "libraryStarredHint": {
+    "message": "Zuletzt markierte zuerst"
+  },
+  "libraryTop10Title": {
+    "message": "Kategorie TOP"
+  },
+  "libraryTop10Hint": {
+    "message": "Nach Gesamtaufrufen · bis zu 10 Links"
+  },
+  "libraryTop10Empty": {
+    "message": "Noch keine Öffnungen erfasst. Öffnen Sie einen beliebigen Link, um hier die 10 am häufigsten geöffneten Links zu sehen."
+  },
+  "libraryTop10Error": {
+    "message": "Öffnungsverlauf konnte nicht gelesen werden."
+  },
+  "libraryTop10Loading": {
+    "message": "Öffnungsverlauf wird geladen…"
+  },
+  "libraryTop10Rank": {
+    "message": "Platz $1"
+  },
+  "libraryDuplicatesTitle": {
+    "message": "Kategorie „Duplikate“"
+  },
+  "libraryDuplicatesHint": {
+    "message": "Gruppiert Links mit identischer kanonischer URL; Tracking-Parameter und Fragmente werden ignoriert. Nichts wird automatisch zusammengeführt oder gelöscht."
+  },
+  "libraryDuplicatesEmpty": {
+    "message": "Keine doppelten Links gefunden"
+  },
+  "libraryDuplicatesCleanupButton": {
+    "message": "Alle bereinigen"
+  },
+  "libraryDuplicatesCleanupTitle": {
+    "message": "Doppelte Links bereinigen?"
+  },
+  "libraryDuplicatesCleanupConfirm": {
+    "message": "Bereinigen"
+  },
+  "libraryDuplicatesCleanupBody": {
+    "message": "Doppelte Links gesamt: $1\nEindeutige Links behalten: $2\nDoppelte Links gelöscht: $3\n\nPro Gruppe wird ein Link behalten (der erste in der Liste). Der Rest wird gemeinsam in einer neuen Ablage in den Papierkorb verschoben."
+  },
+  "libraryDuplicatesCleanupStashName": {
+    "message": "Duplikatbereinigung $1"
+  },
+  "libraryDuplicatesCleanupDone": {
+    "message": "$1 doppelte Links in einer neuen Ablage in den Papierkorb verschoben."
+  },
+  "libraryLinkSortLabel": {
+    "message": "Links sortieren"
+  },
+  "librarySortManual": {
+    "message": "Reihenfolge"
+  },
+  "librarySortTitle": {
+    "message": "Titel"
+  },
+  "librarySortUrl": {
+    "message": "URL"
+  },
+  "librarySortCaptured": {
+    "message": "Datum"
+  },
+  "librarySortDirection": {
+    "message": "Aufsteigende oder absteigende Reihenfolge umschalten"
+  },
+  "libraryOpenCount": {
+    "message": "$1×"
+  },
+  "linkStar": {
+    "message": "Mit Stern markieren"
+  },
+  "linkUnstar": {
+    "message": "Stern entfernen"
+  },
+  "libraryNoLinksToRefresh": {
+    "message": "Keine Links zum Aktualisieren."
+  },
+  "statsTitle": {
+    "message": "Statistik"
+  },
+  "statsMeta": {
+    "message": "Nur das Öffnen von Links wird erfasst · auf diesem Gerät gespeichert"
+  },
+  "statsPeriodLabel": {
+    "message": "Statistikzeitraum"
+  },
+  "statsPeriodWeek": {
+    "message": "Diese Woche"
+  },
+  "statsPeriodMonth": {
+    "message": "Dieser Monat"
+  },
+  "statsPeriodYear": {
+    "message": "Dieses Jahr"
+  },
+  "statsFrom": {
+    "message": "Ab $1"
+  },
+  "statsTotalOpens": {
+    "message": "Aufrufe gesamt"
+  },
+  "statsAllHistory": {
+    "message": "Alle erfassten Öffnungen"
+  },
+  "statsPeriodOpensLabel": {
+    "message": "Aufrufe $1"
+  },
+  "statsInPeriod": {
+    "message": "Im gewählten Zeitraum"
+  },
+  "statsLinksWithOpens": {
+    "message": "Links mit Öffnungen"
+  },
+  "statsLinksTotal": {
+    "message": "$1 Links gesamt"
+  },
+  "statsLastOpened": {
+    "message": "Zuletzt geöffnet"
+  },
+  "statsLocalTime": {
+    "message": "Ortszeit"
+  },
+  "statsLinkTableTitle": {
+    "message": "Link-Aufrufe"
+  },
+  "statsLinkTableHint": {
+    "message": "Nach Öffnungen im gewählten Zeitraum sortiert"
+  },
+  "statsColumnLink": {
+    "message": "Link"
+  },
+  "statsColumnCategory": {
+    "message": "Kategorie"
+  },
+  "statsColumnPeriodOpens": {
+    "message": "Dieser Zeitraum"
+  },
+  "statsColumnTotalOpens": {
+    "message": "Gesamt"
+  },
+  "statsColumnLastOpened": {
+    "message": "Zuletzt geöffnet"
+  },
+  "statsColumnProperties": {
+    "message": "Eigenschaften"
+  },
+  "statsRecordsTitle": {
+    "message": "Öffnungsverlauf"
+  },
+  "statsRecordsMeta": {
+    "message": "$1 · $2 Einträge"
+  },
+  "statsColumnOpenedAt": {
+    "message": "Geöffnet am"
+  },
+  "statsEmptyPeriod": {
+    "message": "Keine Öffnungen im gewählten Zeitraum."
+  },
+  "statsNoLinks": {
+    "message": "Keine Links."
+  },
+  "statsClear": {
+    "message": "Statistik löschen…"
+  },
+  "confirmClearStatsTitle": {
+    "message": "Statistik löschen?"
+  },
+  "confirmClearStatsBody": {
+    "message": "Dadurch werden alle erfassten Öffnungszeiten und Zeitraumzähler gelöscht. Links und Kategorien bleiben unverändert."
+  },
+  "statsClearButton": {
+    "message": "Statistik löschen"
+  },
+  "statsUnavailable": {
+    "message": "Statistik nicht verfügbar."
+  },
+  "statsLoading": {
+    "message": "Wird geladen…"
+  },
+  "statsNote": {
+    "message": "Lokal in Jahresbänden gespeichert; wird nicht hochgeladen und ist nicht in JSON-Exporten enthalten. Zeiträume basieren auf der lokalen Zeitzone: Wochen beginnen Montag um 00:00, Monate am 1., Jahre am 1. Januar."
+  },
+  "editStatsTitle": {
+    "message": "Öffnungsstatistik"
+  },
+  "editStatsTotal": {
+    "message": "Aufrufe gesamt: $1"
+  },
+  "editStatsLast": {
+    "message": "Zuletzt geöffnet: $1"
+  },
+  "editStatsPeriod": {
+    "message": "Zeitraum"
+  },
+  "editStatsPeriodOpens": {
+    "message": "Aufrufe im Zeitraum: $1"
+  },
+  "editStatsRecords": {
+    "message": "Öffnungsverlauf"
+  },
+  "editStatsEmpty": {
+    "message": "Noch keine Öffnungen erfasst."
+  }
+}

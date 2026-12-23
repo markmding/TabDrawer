@@ -4,11 +4,12 @@ import { stampFile } from "../../core/datetime";
 import { BACKUP_KEY, browser } from "../../platform/browser";
 import { DEFAULT_SETTINGS, SETTINGS_VERSION } from "../../platform/settings";
 import type { Req, Res, Settings } from "../../shared/messages";
-import { getLanguage, resolveLanguage, setLanguage } from "../../shared/i18n";
+import { getLanguage, htmlLanguageTag, resolveLanguage, setLanguage } from "../../shared/i18n";
 import { errorText, formatDateTime, t } from "../shared/i18n";
 import { mountBrand } from "../shared/brand";
 import { icon, type IconName } from "../shared/icons";
 import { applyTheme } from "../shared/theme";
+import { setupSettingsMasonry } from "./masonry";
 
 const PROJECT_URL = "https://github.com/markmding/TabDrawer";
 
@@ -16,6 +17,7 @@ const closeAfterStash = document.querySelector<HTMLInputElement>("#close-after-s
 const autoStash = document.querySelector<HTMLInputElement>("#auto-stash")!;
 const theme = document.querySelector<HTMLSelectElement>("#theme")!;
 const language = document.querySelector<HTMLSelectElement>("#language")!;
+const showStarred = document.querySelector<HTMLInputElement>("#show-starred")!;
 const showTop10 = document.querySelector<HTMLInputElement>("#show-top10")!;
 const detectDuplicates = document.querySelector<HTMLInputElement>("#detect-duplicates")!;
 const leftClick = document.querySelector<HTMLSelectElement>("#left-click")!;
@@ -39,10 +41,12 @@ const confirmTitle = document.querySelector<HTMLElement>("#confirm-title")!;
 const confirmText = document.querySelector<HTMLElement>("#confirm-text")!;
 const confirmCancel = document.querySelector<HTMLButtonElement>("#confirm-cancel")!;
 const confirmOk = document.querySelector<HTMLButtonElement>("#confirm-ok")!;
+const settingsGrid = document.querySelector<HTMLElement>(".settings-grid")!;
 
 let settings: Settings | null = null;
 let saveQueue: Promise<void> = Promise.resolve();
 let statusTimer: number | undefined;
+let relayoutSettings = (): void => {};
 
 async function send<T>(req: Req): Promise<Res<T>> {
   return (await browser.runtime.sendMessage(req)) as Res<T>;
@@ -54,7 +58,7 @@ function setText(id: string, text: string): void {
 }
 
 function applyStaticText(): void {
-  document.documentElement.lang = getLanguage() === "zh_CN" ? "zh-CN" : "en";
+  document.documentElement.lang = htmlLanguageTag(getLanguage());
   document.title = t("optionsTitle");
   setText("heading", t("optionsHeading"));
   setText("section-stash", t("optionsSectionStash"));
@@ -71,6 +75,8 @@ function applyStaticText(): void {
   setText("section-appearance", t("optionsSectionAppearance"));
   setText("theme-label", t("optionsTheme"));
   setText("language-label", t("optionsLanguage"));
+  setText("show-starred-label", t("optionsShowStarred"));
+  setText("show-starred-hint", t("optionsShowStarredHint"));
   setText("show-top10-label", t("optionsShowTop10"));
   setText("show-top10-hint", t("optionsShowTop10Hint"));
   setText("detect-duplicates-label", t("optionsDetectDuplicates"));
@@ -101,12 +107,20 @@ function applyStaticText(): void {
   language.options[0]!.textContent = t("optionsLanguageAuto");
   language.options[1]!.textContent = t("optionsLanguageZh");
   language.options[2]!.textContent = t("optionsLanguageEn");
+  language.options[3]!.textContent = t("optionsLanguageJa");
+  language.options[4]!.textContent = t("optionsLanguageKo");
+  language.options[5]!.textContent = t("optionsLanguageEs");
+  language.options[6]!.textContent = t("optionsLanguageFr");
+  language.options[7]!.textContent = t("optionsLanguageDe");
+  language.options[8]!.textContent = t("optionsLanguagePtBr");
+  language.options[9]!.textContent = t("optionsLanguageRu");
   leftClick.options[0]!.textContent = t("optionsLeftClickAll");
   leftClick.options[1]!.textContent = t("optionsLeftClickCurrent");
   backupInterval.options[0]!.textContent = t("optionsBackupOff");
   backupInterval.options[1]!.textContent = t("optionsBackupDaily");
   backupInterval.options[2]!.textContent = t("optionsBackupWeekly");
   backupInterval.options[3]!.textContent = t("optionsBackupMonthly");
+  relayoutSettings();
 }
 
 function fillForm(value: Settings): void {
@@ -118,6 +132,7 @@ function fillForm(value: Settings): void {
   leftClick.value = value.leftClickAction;
   menuStashAll.checked = value.menuStashAll;
   menuStashCurrent.checked = value.menuStashCurrent;
+  showStarred.checked = value.showStarred;
   showTop10.checked = value.showTop10;
   detectDuplicates.checked = value.detectDuplicates;
 }
@@ -133,6 +148,7 @@ function readForm(): Settings {
     leftClickAction: leftClick.value as Settings["leftClickAction"],
     menuStashAll: menuStashAll.checked,
     menuStashCurrent: menuStashCurrent.checked,
+    showStarred: showStarred.checked,
     showTop10: showTop10.checked,
     detectDuplicates: detectDuplicates.checked,
   };
@@ -181,6 +197,7 @@ for (const control of [
   autoStash,
   theme,
   language,
+  showStarred,
   showTop10,
   detectDuplicates,
   backupInterval,
@@ -263,6 +280,7 @@ function renderBackups(list: BackupSummary[]): void {
     empty.textContent = t("optionsBackupNever");
     backupList.replaceChildren(empty);
     backupLast.textContent = t("optionsBackupNever");
+    relayoutSettings();
     return;
   }
 
@@ -286,18 +304,29 @@ function renderBackups(list: BackupSummary[]): void {
 
       const row = document.createElement("div");
       row.className = "backup-row";
+      const head = document.createElement("div");
+      head.className = "backup-head";
+      const name = document.createElement("span");
+      name.className = "backup-name";
       const time = document.createElement("span");
+      time.className = "backup-time";
       time.textContent = formatDateTime(snapshot.at_ms);
       const reason = document.createElement("span");
-      reason.className = "hint";
+      reason.className = "backup-reason";
       reason.textContent = t(REASON_KEYS[snapshot.reason]);
-      const meta = document.createElement("span");
+      const actions = document.createElement("span");
+      actions.className = "backup-actions";
+      name.append(time, reason);
+      actions.append(exportBtn, restore, remove);
+      head.append(name, actions);
+      const meta = document.createElement("div");
       meta.className = "backup-meta";
       meta.textContent = backupSummaryText(snapshot);
-      row.append(time, reason, meta, exportBtn, restore, remove);
+      row.append(head, meta);
       return row;
     }),
   );
+  relayoutSettings();
 }
 
 async function loadBackups(): Promise<void> {
@@ -433,6 +462,7 @@ function applyBackupListState(): void {
   backupList.hidden = backupsCollapsed;
   backupToggle.setAttribute("aria-expanded", String(!backupsCollapsed));
   backupToggleArrow.textContent = backupsCollapsed ? "▸" : "▾";
+  relayoutSettings();
 }
 
 backupToggle.addEventListener("click", () => {
@@ -481,4 +511,5 @@ async function boot(): Promise<void> {
   void loadBackups();
 }
 
+relayoutSettings = setupSettingsMasonry(settingsGrid);
 void boot();

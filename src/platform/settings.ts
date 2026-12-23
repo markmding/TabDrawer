@@ -1,4 +1,4 @@
-import type { Settings } from "../shared/messages";
+import { LANGUAGE_SETTINGS, type LanguageSetting, type Settings } from "../shared/messages";
 import { browser, SETTINGS_KEY } from "./browser";
 
 /**
@@ -10,8 +10,9 @@ import { browser, SETTINGS_KEY } from "./browser";
  * autoStash, menuStashAll, menuStashCurrent); old names are still read.
  * v5: showTop10 added, default off.
  * v6: detectDuplicates added, default off.
+ * v7: showStarred added, default on to keep existing starred blocks visible.
  */
-export const SETTINGS_VERSION = 6;
+export const SETTINGS_VERSION = 7;
 
 export const DEFAULT_SETTINGS: Settings = {
   settingsVersion: SETTINGS_VERSION,
@@ -23,12 +24,17 @@ export const DEFAULT_SETTINGS: Settings = {
   leftClickAction: "all",
   menuStashAll: false,
   menuStashCurrent: false,
+  showStarred: true,
   showTop10: false,
   detectDuplicates: false,
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
+}
+
+function isLanguageSetting(value: unknown): value is LanguageSetting {
+  return typeof value === "string" && (LANGUAGE_SETTINGS as readonly string[]).includes(value);
 }
 
 export function normalizeSettings(raw: unknown): Settings {
@@ -59,10 +65,7 @@ export function normalizeSettings(raw: unknown): Settings {
     settingsVersion: SETTINGS_VERSION,
     closeAfterStash,
     autoStash,
-    language:
-      raw.language === "zh_CN" || raw.language === "en" || raw.language === "auto"
-        ? raw.language
-        : DEFAULT_SETTINGS.language,
+    language: isLanguageSetting(raw.language) ? raw.language : DEFAULT_SETTINGS.language,
     theme:
       raw.theme === "light" || raw.theme === "dark" || raw.theme === "system"
         ? raw.theme
@@ -77,6 +80,7 @@ export function normalizeSettings(raw: unknown): Settings {
     leftClickAction: raw.leftClickAction === "current" ? "current" : "all",
     menuStashAll,
     menuStashCurrent,
+    showStarred: raw.showStarred !== false,
     showTop10: raw.showTop10 === true,
     detectDuplicates: raw.detectDuplicates === true,
   };

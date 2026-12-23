@@ -3,12 +3,20 @@ import type { Library } from "../../core/model";
 import { browser } from "../../platform/browser";
 import type { Req, Res } from "../../shared/messages";
 import { errorText, t } from "../shared/i18n";
-import { banner, h, notice } from "./dom";
+import { banner, content, h, notice, tree } from "./dom";
 import { exportRaw } from "./download";
 import { openConfirm } from "./dialogs";
-import { categoryCount, hasVisibleTop, rebuildCounts, renderContent, renderTree } from "./render";
+import {
+  categoryCount,
+  hasVisibleDuplicates,
+  hasVisibleStarred,
+  hasVisibleTop,
+  rebuildCounts,
+  renderContent,
+  renderTree,
+} from "./render";
 import { pruneSelectionToVisible } from "./selection";
-import { DUPLICATES_VIEW, TOP_VIEW, state } from "./state";
+import { DUPLICATES_VIEW, STARRED_VIEW, TOP_VIEW, state } from "./state";
 import { loadTop10Stats } from "./top10";
 
 export async function send<T>(req: Req): Promise<Res<T>> {
@@ -80,21 +88,43 @@ export function render(): void {
   normalizeSelection();
   renderTree();
   renderContent();
+  enforceTopOptOut();
   pruneSelectionToVisible();
   applyReadonly();
   renderQuarantineNotice();
+}
+
+/**
+ * Last line of defence for a stale DOM: when the option is off neither the
+ * source view nor a TOP block may survive in either pane, whatever earlier
+ * render path produced it.
+ */
+function enforceTopOptOut(): void {
+  if (state.settings.showTop10) return;
+  let stale = content.querySelector(".top10-block, .top-view") !== null;
+  if (state.selected === TOP_VIEW) {
+    state.selected = "all";
+    stale = true;
+  }
+  if (stale) renderContent();
+  content.querySelectorAll(".top10-block, .top-view").forEach((node) => node.remove());
+  tree.querySelectorAll('[data-select="virtual:top"]').forEach((node) => node.remove());
 }
 
 /** A virtual view that lost its data or setting cannot stay selected. */
 function normalizeSelection(): void {
   const lib = state.lib;
   if (!lib) return;
+  if (state.selected === STARRED_VIEW) {
+    if (!hasVisibleStarred(lib)) state.selected = "all";
+    return;
+  }
   if (state.selected === TOP_VIEW) {
     if (!hasVisibleTop(lib)) state.selected = "all";
     return;
   }
   if (state.selected === DUPLICATES_VIEW) {
-    if (!state.settings.detectDuplicates) state.selected = "all";
+    if (!hasVisibleDuplicates(lib)) state.selected = "all";
     return;
   }
   if (state.selected === "all" || state.selected === "trash" || state.selected === "stats") return;
@@ -145,7 +175,10 @@ export function refreshContent(): void {
 
 export function applyReadonly(): void {
   document.querySelectorAll<HTMLButtonElement>("[data-write]").forEach((element) => {
-    element.disabled = state.readonly || element.dataset.emptyRestore === "true";
+    element.disabled =
+      state.readonly ||
+      element.dataset.emptyRestore === "true" ||
+      element.dataset.cleanupEmpty === "true";
   });
 }
 

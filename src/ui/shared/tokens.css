@@ -50,6 +50,8 @@ html::-webkit-scrollbar-track {
   --sidebar-width: 280px;
   --top-height: 56px;
   --control-height: 34px;
+  --font-size-hint: 0.6875rem;
+  --line-height-hint: 1.45;
 }
 
 :root[data-theme="dark"] {
@@ -132,7 +134,8 @@ html::-webkit-scrollbar-track {
 }
 .hint {
   color: var(--hint);
-  font-size: 0.72rem;
+  font-size: var(--font-size-hint);
+  line-height: var(--line-height-hint);
 }
 .type-icon {
   display: inline-flex;

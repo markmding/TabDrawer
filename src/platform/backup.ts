@@ -15,11 +15,6 @@ import { DataError, SCHEMA_VERSION, nowMs, type Library } from "../core/model";
 import { BACKUP_KEY, browser } from "./browser";
 import { readSettings } from "./settings";
 
-/**
- * Last snapshot time, cached for the life of the background context.
- * Hydrated on first use so a service-worker restart costs one backup read.
- */
-let cachedLastAt: number | null = null;
 let snapshotFailureCount = 0;
 
 /** Total failed snapshot attempts in this background context. */
@@ -48,8 +43,14 @@ export async function captureSnapshot(
   const state = await readBackupState();
   const snapshot = createSnapshot(lib, reason, at);
   const snapshots = pruneSnapshots([snapshot, ...state.snapshots]);
-  await writeBackupState({ snapshots });
-  cachedLastAt = at;
+  const lastIntervalAt =
+    reason === "interval"
+      ? Math.max(state.lastIntervalAt ?? 0, snapshot.at_ms)
+      : state.lastIntervalAt;
+  await writeBackupState({
+    snapshots,
+    ...(lastIntervalAt && lastIntervalAt > 0 ? { lastIntervalAt } : {}),
+  });
   return snapshot;
 }
 
@@ -63,13 +64,6 @@ export async function captureSnapshotSafely(lib: Library, reason: SnapshotReason
   }
 }
 
-async function lastSnapshotAt(): Promise<number> {
-  if (cachedLastAt !== null) return cachedLastAt;
-  const state = await readBackupState();
-  cachedLastAt = state.snapshots[0]?.at_ms ?? 0;
-  return cachedLastAt;
-}
-
 /**
  * Lazy interval backup: checked on writes, so no `alarms` permission and no
  * timer that a suspended service worker would drop.
@@ -78,7 +72,8 @@ export async function maybeIntervalSnapshot(lib: Library): Promise<void> {
   try {
     const settings = await readSettings();
     if (settings.backupInterval === "off") return;
-    if (!isIntervalDue(settings.backupInterval, await lastSnapshotAt())) return;
+    const state = await readBackupState();
+    if (!isIntervalDue(settings.backupInterval, state.lastIntervalAt ?? 0)) return;
     await captureSnapshot(lib, "interval");
   } catch {
     // Best effort, same as captureSnapshotSafely.
@@ -86,20 +81,28 @@ export async function maybeIntervalSnapshot(lib: Library): Promise<void> {
   }
 }
 
-export async function restoreFromSnapshot(lib: Library, id: string): Promise<void> {
+export async function readSnapshot(id: string): Promise<BackupSnapshot> {
   const state = await readBackupState();
   const snapshot = state.snapshots.find((item) => item.id === id);
   if (!snapshot) throw new DataError("E_TARGET_GONE");
+  return snapshot;
+}
+
+/**
+ * Apply a saved snapshot after recording the pre-restore state. Resolve the
+ * target first so the rolling history cannot prune it before it is applied.
+ */
+export async function restoreBackupSnapshot(lib: Library, id: string): Promise<void> {
+  const snapshot = await readSnapshot(id);
+  await captureSnapshotSafely(lib, "before-restore");
+  await maybeIntervalSnapshot(lib);
   restoreSnapshot(lib, snapshot);
 }
 
 export async function deleteSnapshot(id: string): Promise<void> {
   const state = await readBackupState();
   const snapshots = state.snapshots.filter((item) => item.id !== id);
-  await writeBackupState({ snapshots });
-  // The cached interval anchor must follow the surviving newest snapshot,
-  // otherwise deleting the newest one postpones the next interval backup.
-  cachedLastAt = snapshots[0]?.at_ms ?? 0;
+  await writeBackupState({ ...state, snapshots });
 }
 
 /** Serializes a snapshot with the standard export format (no trash/quarantine). */

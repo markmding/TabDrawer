@@ -3,25 +3,68 @@ import { formatDateMinute, formatDateTime, relativeBucket } from "../core/dateti
 import type { LanguageSetting } from "./messages";
 import en from "../_locales/en/messages.json";
 import zhCN from "../_locales/zh_CN/messages.json";
+import ja from "../_locales/ja/messages.json";
+import ko from "../_locales/ko/messages.json";
+import es from "../_locales/es/messages.json";
+import fr from "../_locales/fr/messages.json";
+import de from "../_locales/de/messages.json";
+import ptBR from "../_locales/pt_BR/messages.json";
+import ru from "../_locales/ru/messages.json";
 
-export type Language = "zh_CN" | "en";
+export type Language = Exclude<LanguageSetting, "auto">;
 
 type Catalog = Record<string, { message: string }>;
 
 const CATALOGS: Record<Language, Catalog> = {
   zh_CN: zhCN,
   en,
+  ja,
+  ko,
+  es,
+  fr,
+  de,
+  pt_BR: ptBR,
+  ru,
+};
+
+const LOCALE_PREFIXES: ReadonlyArray<readonly [prefix: string, language: Language]> = [
+  ["zh", "zh_CN"],
+  ["en", "en"],
+  ["ja", "ja"],
+  ["ko", "ko"],
+  ["es", "es"],
+  ["fr", "fr"],
+  ["de", "de"],
+  ["pt", "pt_BR"],
+  ["ru", "ru"],
+];
+
+const HTML_TAGS: Record<Language, string> = {
+  zh_CN: "zh-CN",
+  en: "en",
+  ja: "ja",
+  ko: "ko",
+  es: "es",
+  fr: "fr",
+  de: "de",
+  pt_BR: "pt-BR",
+  ru: "ru",
 };
 
 let activeLanguage: Language | null = null;
 
 export function resolveLanguage(setting: LanguageSetting, uiLanguage: string): Language {
-  if (setting === "zh_CN" || setting === "en") return setting;
-  return /^zh/i.test(uiLanguage) ? "zh_CN" : "en";
+  if (setting !== "auto") return setting;
+  const locale = uiLanguage.toLowerCase().replaceAll("_", "-");
+  return LOCALE_PREFIXES.find(([prefix]) => locale.startsWith(prefix))?.[1] ?? "en";
 }
 
 export function browserLanguage(): Language {
-  return /^zh/i.test(browser.i18n.getUILanguage()) ? "zh_CN" : "en";
+  return resolveLanguage("auto", browser.i18n.getUILanguage());
+}
+
+export function htmlLanguageTag(language: Language): string {
+  return HTML_TAGS[language];
 }
 
 export function setLanguage(language: Language): void {

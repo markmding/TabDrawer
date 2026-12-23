@@ -1,0 +1,938 @@
+{
+  "extName": {
+    "message": "TabDrawer"
+  },
+  "extDescription": {
+    "message": "TabDrawer : une bibliothèque locale pour vos catégories et collections ; exportez à tout moment."
+  },
+  "actionTitle": {
+    "message": "Enregistrer les onglets de la fenêtre actuelle dans TabDrawer"
+  },
+  "commandOpenLibrary": {
+    "message": "Ouvrir TabDrawer"
+  },
+  "contextOpenLibrary": {
+    "message": "Ouvrir TabDrawer"
+  },
+  "categoryUncategorized": {
+    "message": "Sans catégorie"
+  },
+  "commonAll": {
+    "message": "Tous"
+  },
+  "commonTrash": {
+    "message": "Corbeille"
+  },
+  "commonRestore": {
+    "message": "Restaurer"
+  },
+  "commonRename": {
+    "message": "Renommer"
+  },
+  "commonDelete": {
+    "message": "Supprimer"
+  },
+  "commonOpen": {
+    "message": "Ouvrir"
+  },
+  "commonImport": {
+    "message": "Import intelligent"
+  },
+  "commonImportNow": {
+    "message": "Importer"
+  },
+  "commonImportPaste": {
+    "message": "Importer depuis le presse-papiers"
+  },
+  "commonImportPasteHint": {
+    "message": "Collez du texte OneTab, une liste d’URL ou du JSON TabDrawer"
+  },
+  "libraryExportHint": {
+    "message": "Arborescence complète des catégories au format JSON, réimportable"
+  },
+  "commonImportExport": {
+    "message": "Importer / Exporter"
+  },
+  "commonExport": {
+    "message": "Exporter en JSON"
+  },
+  "commonExportFlat": {
+    "message": "Exporter en JSON à plat"
+  },
+  "commonExportFlatHint": {
+    "message": "Un lien par ligne avec le chemin de sa catégorie, pour les outils externes ; non réimportable."
+  },
+  "commonSettings": {
+    "message": "Paramètres"
+  },
+  "libraryImportHint": {
+    "message": "Détecte automatiquement le JSON TabDrawer, le HTML OneTab ou une liste d’URL"
+  },
+  "commonLinks": {
+    "message": "$1 liens"
+  },
+  "commonSubcategories": {
+    "message": "$1 sous-catégories"
+  },
+  "commonEmptyStash": {
+    "message": "Collection vide"
+  },
+  "commonNoStash": {
+    "message": "Aucun lien"
+  },
+  "commonSearchPlaceholder": {
+    "message": "Rechercher dans les titres, URL ou notes…"
+  },
+  "commonNewCategory": {
+    "message": "+ Nouvelle catégorie"
+  },
+  "commonNewSubcategory": {
+    "message": "Nouvelle sous-catégorie"
+  },
+  "treeToggle": {
+    "message": "Développer ou réduire"
+  },
+  "commonMove": {
+    "message": "Déplacer"
+  },
+  "commonCancel": {
+    "message": "Annuler"
+  },
+  "commonConfirm": {
+    "message": "OK"
+  },
+  "commonRetry": {
+    "message": "Réessayer"
+  },
+  "libraryExportRaw": {
+    "message": "Exporter les données brutes"
+  },
+  "libraryExportCategory": {
+    "message": "Exporter en JSON"
+  },
+  "libraryUntitled": {
+    "message": "Sans titre"
+  },
+  "contextStashAll": {
+    "message": "Tout enregistrer dans TabDrawer"
+  },
+  "contextStashCurrent": {
+    "message": "Enregistrer l’onglet actif dans TabDrawer"
+  },
+  "selectionCount": {
+    "message": "$1 sélectionnés / $2 visibles"
+  },
+  "selectionSelectAll": {
+    "message": "Sélectionner toutes les pages visibles"
+  },
+  "selectionSelectAllCount": {
+    "message": "Sélectionner toutes les pages visibles ($1 liens)"
+  },
+  "selectionSelectStash": {
+    "message": "Sélectionner tous les liens de cette collection"
+  },
+  "selectionMoveTitle": {
+    "message": "Déplacer $1 liens"
+  },
+  "selectionClear": {
+    "message": "Effacer la sélection"
+  },
+  "moveRoot": {
+    "message": "Racine"
+  },
+  "moveDialogTitle": {
+    "message": "Déplacer « $1 »"
+  },
+  "moveDialogTarget": {
+    "message": "Destination"
+  },
+  "moveDialogConfirm": {
+    "message": "Déplacer"
+  },
+  "pasteDialogTitle": {
+    "message": "Importer depuis le presse-papiers"
+  },
+  "pasteDialogHint": {
+    "message": "Accepte le texte OneTab (URL | titre), une liste d’URL simple ou le JSON TabDrawer."
+  },
+  "pasteDialogLabel": {
+    "message": "Contenu à importer"
+  },
+  "pasteDialogPlaceholder": {
+    "message": "Collez ici…"
+  },
+  "libraryTitle": {
+    "message": "TabDrawer"
+  },
+  "libraryStash": {
+    "message": "Enregistrer cette fenêtre dans TabDrawer"
+  },
+  "libraryCategories": {
+    "message": "Catégories"
+  },
+  "libraryAllCategories": {
+    "message": "Toutes les catégories"
+  },
+  "libraryTopLevel": {
+    "message": "Catégories de premier niveau"
+  },
+  "librarySubcategories": {
+    "message": "Sous-catégories"
+  },
+  "libraryExpandAll": {
+    "message": "Tout développer"
+  },
+  "libraryCollapseAll": {
+    "message": "Tout réduire"
+  },
+  "libraryStashes": {
+    "message": "Collections"
+  },
+  "libraryNoStash": {
+    "message": "Aucune collection"
+  },
+  "libraryEmptyCategory": {
+    "message": "Cette catégorie ne contient encore ni sous-catégorie, ni collection, ni lien."
+  },
+  "libraryTrashEmpty": {
+    "message": "La corbeille est vide."
+  },
+  "libraryTrashRetention": {
+    "message": "Les éléments supprimés sont conservés 30 jours, puis effacés."
+  },
+  "libraryTrashEmptyButton": {
+    "message": "Vider la corbeille"
+  },
+  "librarySearchEmpty": {
+    "message": "Aucun lien ne correspond à « $1 »."
+  },
+  "libraryCategoryMeta": {
+    "message": "$1 liens"
+  },
+  "libraryCategoryMetaSubs": {
+    "message": "$1 liens · $2 sous-catégories"
+  },
+  "libraryStashed": {
+    "message": "Onglets enregistrés : $1."
+  },
+  "libraryReadonly": {
+    "message": "Échec de la lecture des données ($1). Mode lecture seule."
+  },
+  "libraryQuarantine": {
+    "message": "$1 enregistrements n’ont pas pu être analysés. Ils sont conservés tels quels en local et masqués dans la liste ; exportez les données brutes pour les examiner."
+  },
+  "libraryActionFailed": {
+    "message": "Échec de l’action : $1"
+  },
+  "libraryImportDone": {
+    "message": "Importation terminée."
+  },
+  "libraryImportFailed": {
+    "message": "Échec de l’importation : $1"
+  },
+  "libraryOneTabDone": {
+    "message": "Importation terminée : $1 collections, $2 liens."
+  },
+  "libraryOneTabSkipped": {
+    "message": "Importation terminée : $1 collections, $2 liens ; $3 liens non valides ignorés."
+  },
+  "libraryStashFailed": {
+    "message": "Échec de l’enregistrement ; les onglets n’ont pas été fermés"
+  },
+  "libraryNoTabs": {
+    "message": "Aucun onglet à enregistrer"
+  },
+  "libraryTrashMeta": {
+    "message": "$1 · $2 liens"
+  },
+  "libraryTrashKindLink": {
+    "message": "Lien"
+  },
+  "libraryTrashKindStash": {
+    "message": "Collection"
+  },
+  "libraryTrashKindCategory": {
+    "message": "Catégorie"
+  },
+  "timeJustNow": {
+    "message": "À l’instant"
+  },
+  "timeMinutesAgo": {
+    "message": "Il y a $1 min"
+  },
+  "timeHoursAgo": {
+    "message": "Il y a $1 h"
+  },
+  "timeYesterday": {
+    "message": "Hier"
+  },
+  "timeDaysAgo": {
+    "message": "Il y a $1 jours"
+  },
+  "promptCategoryName": {
+    "message": "Nom de la nouvelle catégorie"
+  },
+  "promptSubcategoryName": {
+    "message": "Nom de la nouvelle sous-catégorie"
+  },
+  "promptRenameCategory": {
+    "message": "Nom de la catégorie"
+  },
+  "promptRenameStash": {
+    "message": "Nom de la collection"
+  },
+  "promptCategoryTitle": {
+    "message": "Nouvelle catégorie"
+  },
+  "promptSubcategoryTitle": {
+    "message": "Nouvelle sous-catégorie"
+  },
+  "promptRenameCategoryTitle": {
+    "message": "Renommer la catégorie"
+  },
+  "promptRenameStashTitle": {
+    "message": "Renommer la collection"
+  },
+  "confirmDeleteLink": {
+    "message": "Supprimer ce lien ? Il sera placé dans la corbeille pendant 30 jours."
+  },
+  "confirmDeleteLinksTitle": {
+    "message": "Supprimer les liens sélectionnés ?"
+  },
+  "confirmDeleteLinks": {
+    "message": "Supprimer les $1 liens sélectionnés ? Chacun devient une entrée distincte de la corbeille, restaurable pendant 30 jours."
+  },
+  "confirmDeleteStash": {
+    "message": "Supprimer cette collection ? Elle sera placée dans la corbeille pendant 30 jours."
+  },
+  "confirmDeleteCategory": {
+    "message": "Supprimer cette catégorie et tout son contenu ? Le tout sera placé dans la corbeille pendant 30 jours."
+  },
+  "confirmEmptyTrash": {
+    "message": "Vider la corbeille ? Tout son contenu sera définitivement supprimé."
+  },
+  "confirmDeleteLinkTitle": {
+    "message": "Supprimer le lien ?"
+  },
+  "confirmDeleteStashTitle": {
+    "message": "Supprimer la collection ?"
+  },
+  "confirmDeleteCategoryTitle": {
+    "message": "Supprimer la catégorie ?"
+  },
+  "confirmEmptyTrashTitle": {
+    "message": "Vider la corbeille ?"
+  },
+  "importSummaryTitle": {
+    "message": "Importation terminée"
+  },
+  "libraryImportSummary": {
+    "message": "Ajout : $1 catégories, $2 collections, $3 liens ; $4 ignorés."
+  },
+  "commonClose": {
+    "message": "Fermer"
+  },
+  "optionsTitle": {
+    "message": "TabDrawer · Paramètres"
+  },
+  "optionsHeading": {
+    "message": "Paramètres"
+  },
+  "optionsCloseAfterStash": {
+    "message": "Fermer les onglets après l’enregistrement"
+  },
+  "optionsCloseHint": {
+    "message": "Au moins un onglet reste ouvert."
+  },
+  "optionsAutoStash": {
+    "message": "Créer une collection lors de l’enregistrement"
+  },
+  "optionsAutoStashHint": {
+    "message": "Désactivé : les liens vont directement dans « Sans catégorie »."
+  },
+  "optionsSectionStash": {
+    "message": "Enregistrement"
+  },
+  "optionsSectionAppearance": {
+    "message": "Apparence"
+  },
+  "optionsTheme": {
+    "message": "Thème"
+  },
+  "optionsThemeSystem": {
+    "message": "Système"
+  },
+  "optionsThemeLight": {
+    "message": "Clair"
+  },
+  "optionsThemeDark": {
+    "message": "Sombre"
+  },
+  "optionsLanguage": {
+    "message": "Langue de l’interface"
+  },
+  "optionsLanguageAuto": {
+    "message": "Suivre le navigateur"
+  },
+  "optionsLanguageZh": {
+    "message": "中文"
+  },
+  "optionsLanguageEn": {
+    "message": "English"
+  },
+  "optionsLanguageJa": {
+    "message": "日本語"
+  },
+  "optionsLanguageKo": {
+    "message": "한국어"
+  },
+  "optionsLanguageEs": {
+    "message": "Español"
+  },
+  "optionsLanguageFr": {
+    "message": "Français"
+  },
+  "optionsLanguageDe": {
+    "message": "Deutsch"
+  },
+  "optionsLanguagePtBr": {
+    "message": "Português (Brasil)"
+  },
+  "optionsLanguageRu": {
+    "message": "Русский"
+  },
+  "optionsShowStarred": {
+    "message": "Catégorie Étoilés"
+  },
+  "optionsShowStarredHint": {
+    "message": "Affiche les liens étoilés ; masqué s’il n’y en a aucun."
+  },
+  "optionsShowTop10": {
+    "message": "Catégorie TOP"
+  },
+  "optionsShowTop10Hint": {
+    "message": "Affiche les 10 liens les plus ouverts ; masqué sans historique."
+  },
+  "optionsDetectDuplicates": {
+    "message": "Catégorie Doublons"
+  },
+  "optionsDetectDuplicatesHint": {
+    "message": "Regroupe par URL canonique ; masqué sans doublon, sans fusion ni suppression automatiques."
+  },
+  "optionsSectionMouse": {
+    "message": "Souris"
+  },
+  "optionsLeftClick": {
+    "message": "Clic gauche sur l’icône"
+  },
+  "optionsLeftClickAll": {
+    "message": "Tout enregistrer dans TabDrawer"
+  },
+  "optionsLeftClickCurrent": {
+    "message": "Enregistrer uniquement l’onglet actif dans TabDrawer"
+  },
+  "optionsRightMenu": {
+    "message": "Menu contextuel de l’icône de l’extension"
+  },
+  "optionsMenuStashAll": {
+    "message": "Afficher « Tout enregistrer dans TabDrawer »"
+  },
+  "optionsMenuStashCurrent": {
+    "message": "Afficher « Enregistrer l’onglet actif dans TabDrawer »"
+  },
+  "optionsSectionShortcut": {
+    "message": "Raccourci"
+  },
+  "optionsShortcut": {
+    "message": "Ouvrir TabDrawer"
+  },
+  "optionsShortcutUnknown": {
+    "message": "Non défini"
+  },
+  "optionsOpenShortcutSettings": {
+    "message": "Paramètres des raccourcis"
+  },
+  "optionsOpenShortcutsFailed": {
+    "message": "Impossible de l’ouvrir. Rendez-vous sur : $1"
+  },
+  "optionsSaved": {
+    "message": "Enregistré"
+  },
+  "optionsSaveFailed": {
+    "message": "Échec de l’enregistrement : $1"
+  },
+  "optionsBack": {
+    "message": "Retour"
+  },
+  "optionsSectionAbout": {
+    "message": "À propos"
+  },
+  "optionsAboutVersion": {
+    "message": "Version"
+  },
+  "optionsAboutPermissions": {
+    "message": "Autorisations"
+  },
+  "optionsAboutLicense": {
+    "message": "Licence"
+  },
+  "optionsAboutSource": {
+    "message": "Projet open source"
+  },
+  "stashDefaultName": {
+    "message": "Collection du $1"
+  },
+  "oneTabStashName": {
+    "message": "Collection importée $1"
+  },
+  "oneTabCategoryName": {
+    "message": "Catégorie importée $1"
+  },
+  "importSuffix": {
+    "message": " (import du $1)"
+  },
+  "badgeStashed": {
+    "message": "Onglets enregistrés : $1"
+  },
+  "badgeStashedSkipped": {
+    "message": "Onglets enregistrés : $1 ; pages internes ignorées : $2"
+  },
+  "badgeNoTabs": {
+    "message": "Aucun onglet à enregistrer"
+  },
+  "badgeFailed": {
+    "message": "Échec de l’enregistrement ; les onglets n’ont pas été fermés"
+  },
+  "optionsSectionBackup": {
+    "message": "Sauvegarde"
+  },
+  "optionsBackupHint": {
+    "message": "Jusqu’à 5 instantanés, corbeille exclue. Un échec de sauvegarde ne bloque jamais l’opération en cours."
+  },
+  "optionsBackupInterval": {
+    "message": "Intervalle de sauvegarde automatique"
+  },
+  "optionsBackupOff": {
+    "message": "Désactivé"
+  },
+  "optionsBackupDaily": {
+    "message": "Chaque jour"
+  },
+  "optionsBackupWeekly": {
+    "message": "Chaque semaine"
+  },
+  "optionsBackupMonthly": {
+    "message": "Chaque mois"
+  },
+  "optionsBackupLast": {
+    "message": "Dernière sauvegarde"
+  },
+  "optionsBackupNever": {
+    "message": "Aucune sauvegarde pour l’instant"
+  },
+  "optionsBackupNow": {
+    "message": "Sauvegarder maintenant"
+  },
+  "optionsBackupCreated": {
+    "message": "Sauvegarde créée"
+  },
+  "optionsBackupRestored": {
+    "message": "Sauvegarde restaurée"
+  },
+  "optionsBackupFailed": {
+    "message": "Échec de la sauvegarde : $1"
+  },
+  "optionsBackupCounts": {
+    "message": "$1 catégories / $2 collections / $3 liens"
+  },
+  "backupReasonInterval": {
+    "message": "Planifiée"
+  },
+  "backupReasonBeforeDelete": {
+    "message": "Avant suppression"
+  },
+  "backupReasonBeforeEmptyTrash": {
+    "message": "Avant vidage de la corbeille"
+  },
+  "backupReasonBeforeImport": {
+    "message": "Avant importation"
+  },
+  "backupReasonBeforeRestore": {
+    "message": "Avant restauration"
+  },
+  "backupReasonManual": {
+    "message": "Manuelle"
+  },
+  "confirmRestoreBackupTitle": {
+    "message": "Restaurer la sauvegarde ?"
+  },
+  "confirmRestoreBackupBody": {
+    "message": "L’arborescence des catégories sera remplacée par la sauvegarde du $1. La corbeille est conservée et l’état actuel est d’abord enregistré comme sauvegarde."
+  },
+  "errorE_STORAGE_READ": {
+    "message": "Échec de la lecture des données. Mode lecture seule."
+  },
+  "errorE_STORAGE_WRITE": {
+    "message": "Échec de l’enregistrement. Veuillez réessayer."
+  },
+  "errorE_SCHEMA_NEWER": {
+    "message": "Ce fichier provient d’une version plus récente. Mettez d’abord l’extension à jour."
+  },
+  "errorE_BAD_FILE": {
+    "message": "Ce fichier ne peut pas être analysé."
+  },
+  "errorE_FILE_TOO_LARGE": {
+    "message": "Le fichier dépasse la limite de 20 Mo."
+  },
+  "errorE_IMPORT_EMPTY": {
+    "message": "Aucun lien trouvé dans ce fichier."
+  },
+  "errorE_IMPORT_TOO_DEEP": {
+    "message": "Le fichier est trop volumineux ou sa structure trop profonde pour être importé."
+  },
+  "errorE_MOVE_INVALID": {
+    "message": "Ce déplacement n’est pas autorisé."
+  },
+  "errorE_CYCLE": {
+    "message": "Une catégorie ne peut pas être déplacée dans elle-même ou dans une de ses sous-catégories."
+  },
+  "errorE_TARGET_GONE": {
+    "message": "La destination n’existe plus. Actualisez puis réessayez."
+  },
+  "errorE_NO_TABS": {
+    "message": "Aucun onglet à enregistrer dans cette fenêtre."
+  },
+  "errorE_UNKNOWN": {
+    "message": "Un problème est survenu. Veuillez réessayer."
+  },
+  "stashMove": {
+    "message": "Déplacer la collection"
+  },
+  "stashRename": {
+    "message": "Renommer la collection"
+  },
+  "stashDelete": {
+    "message": "Supprimer la collection et les liens"
+  },
+  "stashDeleteTitle": {
+    "message": "Supprimer cette collection ?"
+  },
+  "stashDeleteBody": {
+    "message": "Ses $1 liens vont aussi dans la corbeille ; ils sont restaurables pendant 30 jours."
+  },
+  "stashUnstash": {
+    "message": "Dissoudre la collection"
+  },
+  "stashUnstashTitle": {
+    "message": "Dissoudre cette collection ?"
+  },
+  "stashUnstashBody": {
+    "message": "Les liens restent dans leurs catégories, sans collection."
+  },
+  "optionsExportSnapshot": {
+    "message": "Exporter"
+  },
+  "optionsBackupListTitle": {
+    "message": "Historique des sauvegardes ($1)"
+  },
+  "confirmDeleteBackupTitle": {
+    "message": "Supprimer cette sauvegarde ?"
+  },
+  "confirmDeleteBackupBody": {
+    "message": "La sauvegarde du $1 sera définitivement supprimée."
+  },
+  "optionsBackupDeleted": {
+    "message": "Sauvegarde supprimée"
+  },
+  "libraryQuarantineClear": {
+    "message": "Effacer"
+  },
+  "confirmClearQuarantineTitle": {
+    "message": "Effacer les enregistrements illisibles ?"
+  },
+  "confirmClearQuarantineBody": {
+    "message": "Cette action supprime définitivement les $1 enregistrements ; ils ne pourront pas être récupérés. Exportez d’abord les données brutes si vous souhaitez en conserver une copie."
+  },
+  "commonEdit": {
+    "message": "Modifier"
+  },
+  "commonSave": {
+    "message": "Enregistrer"
+  },
+  "commonOpenAll": {
+    "message": "Tout ouvrir"
+  },
+  "commonCopyLink": {
+    "message": "Copier le lien"
+  },
+  "commonMoveToCategory": {
+    "message": "Déplacer vers une catégorie…"
+  },
+  "commonAddToStash": {
+    "message": "Ajouter à une collection…"
+  },
+  "commonRemoveFromStash": {
+    "message": "Retirer de la collection"
+  },
+  "librarySearchTitle": {
+    "message": "Résultats de la recherche"
+  },
+  "librarySearchMeta": {
+    "message": "$1 liens trouvés"
+  },
+  "editLinkTitle": {
+    "message": "Modifier le lien"
+  },
+  "editLinkTitleLabel": {
+    "message": "Titre"
+  },
+  "editLinkUrlLabel": {
+    "message": "URL"
+  },
+  "editLinkNotesLabel": {
+    "message": "Notes"
+  },
+  "editLinkIconLabel": {
+    "message": "Icône"
+  },
+  "editLinkIconLatest": {
+    "message": "Mettre à jour vers l’icône la plus récente"
+  },
+  "editLinkIconClear": {
+    "message": "Effacer l’icône"
+  },
+  "editLinkTime": {
+    "message": "Capturé : $1"
+  },
+  "editLinkUrlInvalid": {
+    "message": "L’URL doit commencer par http:// ou https://"
+  },
+  "dragMoveLinks": {
+    "message": "Déplacer $1 liens"
+  },
+  "libraryBackupWarning": {
+    "message": "La modification a été enregistrée, mais l’instantané de sauvegarde n’a pas pu être créé."
+  },
+  "commonUnstash": {
+    "message": "Dissoudre"
+  },
+  "libraryRefreshIcons": {
+    "message": "Actualiser les icônes"
+  },
+  "confirmRefreshIconsTitle": {
+    "message": "Actualiser les icônes des liens ?"
+  },
+  "confirmRefreshIconsBody": {
+    "message": "Cette action actualise l’icône de $1 liens ; les icônes personnalisées ou prédéfinies sont remplacées par le favicon de chaque site."
+  },
+  "libraryIconsRefreshed": {
+    "message": "Icônes de $1 liens actualisées ; $2 ignorés."
+  },
+  "libraryStarred": {
+    "message": "Catégorie Étoilés"
+  },
+  "libraryStarredHint": {
+    "message": "Les plus récemment étoilés en premier"
+  },
+  "libraryTop10Title": {
+    "message": "Catégorie TOP"
+  },
+  "libraryTop10Hint": {
+    "message": "Selon le total d’ouvertures · jusqu’à 10 liens"
+  },
+  "libraryTop10Empty": {
+    "message": "Aucune ouverture enregistrée pour l’instant. Ouvrez un lien pour voir ici les 10 liens les plus ouverts."
+  },
+  "libraryTop10Error": {
+    "message": "Impossible de lire l’historique d’ouverture."
+  },
+  "libraryTop10Loading": {
+    "message": "Chargement de l’historique d’ouverture…"
+  },
+  "libraryTop10Rank": {
+    "message": "Rang $1"
+  },
+  "libraryDuplicatesTitle": {
+    "message": "Catégorie Doublons"
+  },
+  "libraryDuplicatesHint": {
+    "message": "Regroupe les liens ayant la même URL canonique ; les paramètres de suivi et les fragments sont ignorés. Rien n’est fusionné ni supprimé automatiquement."
+  },
+  "libraryDuplicatesEmpty": {
+    "message": "Aucun lien en double trouvé"
+  },
+  "libraryDuplicatesCleanupButton": {
+    "message": "Tout nettoyer"
+  },
+  "libraryDuplicatesCleanupTitle": {
+    "message": "Nettoyer les liens en double ?"
+  },
+  "libraryDuplicatesCleanupConfirm": {
+    "message": "Nettoyer"
+  },
+  "libraryDuplicatesCleanupBody": {
+    "message": "Total des liens en double : $1\nLiens uniques conservés : $2\nLiens en double supprimés : $3\n\nUn lien est conservé par groupe (le premier de la liste). Les autres sont déplacés ensemble dans la corbeille, dans une nouvelle collection."
+  },
+  "libraryDuplicatesCleanupStashName": {
+    "message": "Nettoyage des doublons $1"
+  },
+  "libraryDuplicatesCleanupDone": {
+    "message": "Les $1 liens en double ont été déplacés dans la corbeille, dans une nouvelle collection."
+  },
+  "libraryLinkSortLabel": {
+    "message": "Trier les liens"
+  },
+  "librarySortManual": {
+    "message": "Ordre"
+  },
+  "librarySortTitle": {
+    "message": "Titre"
+  },
+  "librarySortUrl": {
+    "message": "URL"
+  },
+  "librarySortCaptured": {
+    "message": "Date"
+  },
+  "librarySortDirection": {
+    "message": "Basculer l’ordre croissant/décroissant"
+  },
+  "libraryOpenCount": {
+    "message": "$1×"
+  },
+  "linkStar": {
+    "message": "Ajouter une étoile"
+  },
+  "linkUnstar": {
+    "message": "Retirer l’étoile"
+  },
+  "libraryNoLinksToRefresh": {
+    "message": "Aucun lien à actualiser."
+  },
+  "statsTitle": {
+    "message": "Statistiques"
+  },
+  "statsMeta": {
+    "message": "Seules les ouvertures de liens sont enregistrées · stockées sur cet appareil"
+  },
+  "statsPeriodLabel": {
+    "message": "Période des statistiques"
+  },
+  "statsPeriodWeek": {
+    "message": "Cette semaine"
+  },
+  "statsPeriodMonth": {
+    "message": "Ce mois-ci"
+  },
+  "statsPeriodYear": {
+    "message": "Cette année"
+  },
+  "statsFrom": {
+    "message": "À partir du $1"
+  },
+  "statsTotalOpens": {
+    "message": "Total des ouvertures"
+  },
+  "statsAllHistory": {
+    "message": "Toutes les ouvertures enregistrées"
+  },
+  "statsPeriodOpensLabel": {
+    "message": "Ouvertures : $1"
+  },
+  "statsInPeriod": {
+    "message": "Sur la période sélectionnée"
+  },
+  "statsLinksWithOpens": {
+    "message": "Liens ouverts au moins une fois"
+  },
+  "statsLinksTotal": {
+    "message": "$1 liens au total"
+  },
+  "statsLastOpened": {
+    "message": "Dernière ouverture"
+  },
+  "statsLocalTime": {
+    "message": "Heure locale"
+  },
+  "statsLinkTableTitle": {
+    "message": "Ouvertures des liens"
+  },
+  "statsLinkTableHint": {
+    "message": "Triés par nombre d’ouvertures sur la période sélectionnée"
+  },
+  "statsColumnLink": {
+    "message": "Lien"
+  },
+  "statsColumnCategory": {
+    "message": "Catégorie"
+  },
+  "statsColumnPeriodOpens": {
+    "message": "Cette période"
+  },
+  "statsColumnTotalOpens": {
+    "message": "Total"
+  },
+  "statsColumnLastOpened": {
+    "message": "Dernière ouverture"
+  },
+  "statsColumnProperties": {
+    "message": "Propriétés"
+  },
+  "statsRecordsTitle": {
+    "message": "Historique des ouvertures"
+  },
+  "statsRecordsMeta": {
+    "message": "$1 · $2 enregistrements"
+  },
+  "statsColumnOpenedAt": {
+    "message": "Date d’ouverture"
+  },
+  "statsEmptyPeriod": {
+    "message": "Aucune ouverture sur la période sélectionnée."
+  },
+  "statsNoLinks": {
+    "message": "Aucun lien."
+  },
+  "statsClear": {
+    "message": "Effacer les statistiques…"
+  },
+  "confirmClearStatsTitle": {
+    "message": "Effacer les statistiques ?"
+  },
+  "confirmClearStatsBody": {
+    "message": "Cette action supprime tout l’historique des ouvertures et tous les compteurs par période enregistrés. Les liens et les catégories ne sont pas modifiés."
+  },
+  "statsClearButton": {
+    "message": "Effacer les statistiques"
+  },
+  "statsUnavailable": {
+    "message": "Statistiques indisponibles."
+  },
+  "statsLoading": {
+    "message": "Chargement…"
+  },
+  "statsNote": {
+    "message": "Stockées localement en volumes annuels ; non envoyées et exclues des exports JSON. Les périodes suivent le fuseau horaire local : les semaines commencent le lundi à 00:00, les mois le 1er et les années le 1er janvier."
+  },
+  "editStatsTitle": {
+    "message": "Statistiques d’ouverture"
+  },
+  "editStatsTotal": {
+    "message": "Total des ouvertures : $1"
+  },
+  "editStatsLast": {
+    "message": "Dernière ouverture : $1"
+  },
+  "editStatsPeriod": {
+    "message": "Période"
+  },
+  "editStatsPeriodOpens": {
+    "message": "Ouvertures sur la période : $1"
+  },
+  "editStatsRecords": {
+    "message": "Historique des ouvertures"
+  },
+  "editStatsEmpty": {
+    "message": "Aucune ouverture enregistrée pour l’instant."
+  }
+}

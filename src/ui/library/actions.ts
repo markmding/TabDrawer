@@ -1,4 +1,5 @@
 import { stampFile } from "../../core/datetime";
+import { findDuplicateGroups, type DuplicateCleanupResult } from "../../core/duplicates";
 import { serializeCategory, serializeFlatLibrary, serializeLibrary } from "../../core/export";
 import { findCategory, findStash, collectStashLinkIds } from "../../core/library";
 import type { Category, Library } from "../../core/model";
@@ -48,7 +49,6 @@ import {
   send,
   showBanner,
 } from "./sync";
-import { resetTop10Stats } from "./top10";
 
 export function collectCategoryLinkIds(category: Category): string[] {
   const ids: string[] = [];
@@ -123,6 +123,44 @@ export function handleClick(event: MouseEvent): void {
 
   if (target.closest("[data-refresh-icons-all]")) {
     if (lib) confirmRefreshIcons(collectAllLinkIds(lib));
+    return;
+  }
+
+  if (target.closest("[data-cleanup-duplicates]")) {
+    if (!lib || !state.settings.detectDuplicates) return;
+    const groups = findDuplicateGroups(lib);
+    const total = groups.reduce((sum, group) => sum + group.entries.length, 0);
+    if (groups.length === 0) return;
+    openConfirm(
+      {
+        title: t("libraryDuplicatesCleanupTitle"),
+        body: t("libraryDuplicatesCleanupBody", [
+          String(total),
+          String(groups.length),
+          String(total - groups.length),
+        ]),
+        confirmText: t("libraryDuplicatesCleanupConfirm"),
+      },
+      () => {
+        void (async () => {
+          const res = await send<DuplicateCleanupResult>({ type: "duplicates:cleanup" });
+          if (!res.ok) {
+            showBanner(t("libraryActionFailed", [errorText(res.code)]), true);
+            return;
+          }
+          await refresh();
+          if (res.warning) {
+            showBanner(t("libraryBackupWarning"));
+            return;
+          }
+          showBanner(
+            t("libraryDuplicatesCleanupDone", [String(res.data.removed)]),
+            false,
+            BANNER_AUTO_HIDE_MS,
+          );
+        })();
+      },
+    );
     return;
   }
 
@@ -246,7 +284,6 @@ export function handleClick(event: MouseEvent): void {
     const next = select.dataset.select;
     state.selected = next;
     clearSelection();
-    if (next === "all") resetTop10Stats();
     if (next !== "all" && next !== "trash" && next !== "stats" && lib) {
       const hit = findCategory(lib, next);
       if (hit) {

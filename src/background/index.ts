@@ -32,12 +32,13 @@ import {
 } from "../core/library";
 import { importLibrary } from "../core/export";
 import { importOneTabStashes, oneTabImportNodeCount } from "../core/onetab";
+import { cleanupDuplicateLinks } from "../core/duplicates";
 import {
   captureSnapshotSafely,
   deleteSnapshot,
   exportSnapshotText,
   listSnapshots,
-  restoreFromSnapshot,
+  restoreBackupSnapshot,
   snapshotFailures,
 } from "../platform/backup";
 import { browser } from "../platform/browser";
@@ -208,6 +209,16 @@ async function dispatch(req: Req): Promise<Res<unknown>> {
       case "stats:clear":
         await clearStats();
         return ok(null);
+
+      case "duplicates:cleanup": {
+        const at = nowMs();
+        const name = t("libraryDuplicatesCleanupStashName", [stampDateTime(at)]);
+        return ok(
+          await mutateLibrary((lib) => cleanupDuplicateLinks(lib, name, at), {
+            snapshot: "before-delete",
+          }),
+        );
+      }
 
       case "stash":
         return ok(await stashTabs("all"));
@@ -478,9 +489,7 @@ async function dispatch(req: Req): Promise<Res<unknown>> {
         if (typeof req.id !== "string" || !req.id) throw new DataError("E_BAD_FILE");
         await runInQueue(async () => {
           const lib = await readLibrary();
-          // Restoring is itself destructive: keep the pre-restore state too.
-          await captureSnapshotSafely(lib, "before-restore");
-          await restoreFromSnapshot(lib, req.id);
+          await restoreBackupSnapshot(lib, req.id);
           await writeLibrary(lib);
         });
         return ok(await listSnapshots());

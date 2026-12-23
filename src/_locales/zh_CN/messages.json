@@ -380,17 +380,44 @@
   "optionsLanguageEn": {
     "message": "English"
   },
+  "optionsLanguageJa": {
+    "message": "日本語"
+  },
+  "optionsLanguageKo": {
+    "message": "한국어"
+  },
+  "optionsLanguageEs": {
+    "message": "Español"
+  },
+  "optionsLanguageFr": {
+    "message": "Français"
+  },
+  "optionsLanguageDe": {
+    "message": "Deutsch"
+  },
+  "optionsLanguagePtBr": {
+    "message": "Português (Brasil)"
+  },
+  "optionsLanguageRu": {
+    "message": "Русский"
+  },
+  "optionsShowStarred": {
+    "message": "星标分类"
+  },
+  "optionsShowStarredHint": {
+    "message": "显示星标链接；空时自动隐藏。"
+  },
   "optionsShowTop10": {
-    "message": "TOP 虚拟分类"
+    "message": "TOP分类"
   },
   "optionsShowTop10Hint": {
-    "message": "在左侧分类树和「全部分类」顶部按累计打开次数显示前 10 个链接；没有记录时隐藏"
+    "message": "按累计打开次数显示前 10；空时自动隐藏。"
   },
   "optionsDetectDuplicates": {
-    "message": "检测重复链接"
+    "message": "重复链接分类"
   },
   "optionsDetectDuplicatesHint": {
-    "message": "在左侧分类树显示「重复项」虚拟分类，按规范化网址分组；不会自动合并或删除，默认关闭"
+    "message": "按规范化网址分组；空时自动隐藏，不自动合并或删除。"
   },
   "optionsSectionMouse": {
     "message": "鼠标"
@@ -702,13 +729,13 @@
     "message": "已更新 $1 个链接图标，跳过 $2 个。"
   },
   "libraryStarred": {
-    "message": "星标"
+    "message": "星标分类"
   },
   "libraryStarredHint": {
     "message": "最近标星在前"
   },
   "libraryTop10Title": {
-    "message": "TOP 虚拟分类"
+    "message": "TOP分类"
   },
   "libraryTop10Hint": {
     "message": "按累计打开次数 · 最多 10 个链接"
@@ -725,11 +752,8 @@
   "libraryTop10Rank": {
     "message": "第 $1 名"
   },
-  "libraryVirtualCategory": {
-    "message": "虚拟分类"
-  },
   "libraryDuplicatesTitle": {
-    "message": "重复项"
+    "message": "重复链接分类"
   },
   "libraryDuplicatesHint": {
     "message": "按规范化网址判断：仅将完全相同的链接归为一组；不会自动合并或删除。"
@@ -737,20 +761,38 @@
   "libraryDuplicatesEmpty": {
     "message": "未发现重复链接"
   },
+  "libraryDuplicatesCleanupButton": {
+    "message": "一键清理"
+  },
+  "libraryDuplicatesCleanupTitle": {
+    "message": "清理重复链接？"
+  },
+  "libraryDuplicatesCleanupConfirm": {
+    "message": "确认清理"
+  },
+  "libraryDuplicatesCleanupBody": {
+    "message": "总重复链接数：$1\n保留唯一链接数：$2\n删除重复链接数：$3\n\n每组保留列表中的第一条链接，其余链接将组成一个新集合一并移入回收站。"
+  },
+  "libraryDuplicatesCleanupStashName": {
+    "message": "重复链接清理 $1"
+  },
+  "libraryDuplicatesCleanupDone": {
+    "message": "已将 $1 条重复链接组成新集合并移入回收站。"
+  },
   "libraryLinkSortLabel": {
     "message": "链接排序"
   },
   "librarySortManual": {
-    "message": "手动排序"
+    "message": "排序"
   },
   "librarySortTitle": {
-    "message": "按标题"
+    "message": "标题"
   },
   "librarySortUrl": {
-    "message": "按网址"
+    "message": "网址"
   },
   "librarySortCaptured": {
-    "message": "按添加时间"
+    "message": "时间"
   },
   "librarySortDirection": {
     "message": "切换升序或降序"

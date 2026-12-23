@@ -7,12 +7,14 @@ import { rankOpenCounts } from "../../core/stats";
 import { isRestorableUrl, sanitizeFaviconUrl } from "../../core/url";
 import { formatTimestamp, t } from "../shared/i18n";
 import { icon, PRESET_ICON_NAMES, type IconName } from "../shared/icons";
+import { contentHeader } from "./content-header";
 import { content, h, selectionBar, tree } from "./dom";
 import { updateSelectionBar } from "./selection";
 import {
   categorySortKey,
   DUPLICATES_VIEW,
   sortStateFor,
+  STARRED_VIEW,
   stashSortKey,
   state,
   TOP_VIEW,
@@ -256,6 +258,15 @@ export function renderTree(): void {
     ),
   );
 
+  if (state.settings.showStarred) {
+    const starred = starredEntries(collectLibraryLinkEntries(lib));
+    if (starred.length > 0) {
+      nodes.push(
+        treeVirtualItem(STARRED_VIEW, t("libraryStarred"), "star", "type-starred", starred.length),
+      );
+    }
+  }
+
   if (state.settings.showTop10) {
     const ranked = rankedTopEntries(collectLibraryLinkEntries(lib));
     if (ranked.length > 0) {
@@ -279,6 +290,25 @@ export function renderTree(): void {
     }
   };
 
+  if (state.settings.detectDuplicates) {
+    const duplicateGroups = findDuplicateGroups(lib);
+    if (duplicateGroups.length > 0) {
+      const duplicateLinks = duplicateGroups.reduce(
+        (total, group) => total + group.entries.length,
+        0,
+      );
+      nodes.push(
+        treeVirtualItem(
+          DUPLICATES_VIEW,
+          t("libraryDuplicatesTitle"),
+          "copy",
+          "type-duplicates",
+          duplicateLinks,
+        ),
+      );
+    }
+  }
+
   const system = lib.categories.find((category) => category.is_system);
   const showSystem = system !== undefined && categoryCount(system) > 0;
   if (system && showSystem) {
@@ -286,22 +316,6 @@ export function renderTree(): void {
     // The system row moves to the top of the virtual block, but its children
     // and stashes must stay underneath it in the sidebar tree.
     walk([system], 0, system);
-  }
-
-  if (state.settings.detectDuplicates) {
-    const duplicateLinks = findDuplicateGroups(lib).reduce(
-      (total, group) => total + group.entries.length,
-      0,
-    );
-    nodes.push(
-      treeVirtualItem(
-        DUPLICATES_VIEW,
-        t("libraryDuplicatesTitle"),
-        "copy",
-        "type-duplicates",
-        duplicateLinks,
-      ),
-    );
   }
 
   walk(
@@ -458,6 +472,16 @@ export function hasVisibleTop(lib: Library): boolean {
   return state.settings.showTop10 && rankedTopEntries(collectLibraryLinkEntries(lib)).length > 0;
 }
 
+/** True only when starred links are enabled and at least one link is starred. */
+export function hasVisibleStarred(lib: Library): boolean {
+  return state.settings.showStarred && starredEntries(collectLibraryLinkEntries(lib)).length > 0;
+}
+
+/** True only when duplicate detection is on and there is at least one duplicate group. */
+export function hasVisibleDuplicates(lib: Library): boolean {
+  return state.settings.detectDuplicates && findDuplicateGroups(lib).length > 0;
+}
+
 function linkSortControl(key: string, sort: LinkSortState): HTMLElement {
   const labelKeys: Record<(typeof LINK_SORT_FIELDS)[number], string> = {
     manual: "librarySortManual",
@@ -561,6 +585,16 @@ export function renderContent(): void {
     updateSelectionBar();
     return;
   }
+  if (state.selected === STARRED_VIEW) {
+    if (!hasVisibleStarred(lib)) {
+      state.selected = "all";
+      content.replaceChildren(renderOverview());
+    } else {
+      content.replaceChildren(renderStarredView());
+    }
+    updateSelectionBar();
+    return;
+  }
   if (state.selected === TOP_VIEW) {
     if (rankedTopEntries(collectLibraryLinkEntries(lib)).length === 0) {
       state.selected = "all";
@@ -572,7 +606,7 @@ export function renderContent(): void {
     return;
   }
   if (state.selected === DUPLICATES_VIEW) {
-    if (!state.settings.detectDuplicates) {
+    if (!state.settings.detectDuplicates || findDuplicateGroups(lib).length === 0) {
       state.selected = "all";
       content.replaceChildren(renderOverview());
     } else {
@@ -606,27 +640,22 @@ export function renderContent(): void {
   }
 
   const category = hit.category;
+  if (category.is_system && categoryCount(category) === 0) {
+    state.selected = "all";
+    content.replaceChildren(renderOverview());
+    updateSelectionBar();
+    return;
+  }
   const actions = categoryActions(category);
 
-  const header = h(
-    "div",
-    { class: "content-head" },
-    h("div", { class: "crumbs" }, hit.path.map(categoryLabel).join(" / ")),
-    h(
-      "div",
-      { class: "head-row" },
-      h("h1", { class: "content-title" }, categoryLabel(category)),
-      h(
-        "span",
-        { class: "content-meta" },
-        t("libraryCategoryMetaSubs", [
-          String(categoryCount(category)),
-          String(category.categories.length),
-        ]),
-      ),
-      actions,
-    ),
-  );
+  const header = contentHeader(categoryLabel(category), {
+    crumbs: hit.path.map(categoryLabel),
+    meta: t("libraryCategoryMetaSubs", [
+      String(categoryCount(category)),
+      String(category.categories.length),
+    ]),
+    actions,
+  });
 
   const nodes: Array<Node | string> = [contentTop(header)];
   if (!categoryHasChildren(category)) {
@@ -992,58 +1021,64 @@ function renderLink(link: Link, opts: { path?: string } = {}): HTMLLIElement {
       h("span", { class: "link-title", title: link.title }, link.title),
       meta,
     ),
+    linkActionButtons(link, true),
+  );
+}
+
+/** Virtual rows stay non-selectable; only duplicate rows expose the single-link actions. */
+function linkActionButtons(link: Link, editable: boolean): HTMLElement {
+  const actions = h("div", { class: "link-actions" }, starButton(link));
+  if (!editable) return actions;
+  actions.append(
     h(
-      "div",
-      { class: "link-actions" },
-      starButton(link),
-      h(
-        "button",
-        {
-          type: "button",
-          class: "icon-action",
-          "data-edit-link": link.id,
-          "data-write": "true",
-          title: t("commonEdit"),
-          "aria-label": t("commonEdit"),
-        },
-        icon("pencil"),
-      ),
-      h(
-        "button",
-        {
-          type: "button",
-          class: "icon-action",
-          "data-move-link": link.id,
-          "data-write": "true",
-          title: t("commonMove"),
-          "aria-label": t("commonMove"),
-        },
-        icon("move"),
-      ),
-      h(
-        "button",
-        {
-          type: "button",
-          class: "icon-action danger",
-          "data-delete-link": link.id,
-          "data-write": "true",
-          title: t("commonDelete"),
-          "aria-label": t("commonDelete"),
-        },
-        icon("trash"),
-      ),
+      "button",
+      {
+        type: "button",
+        class: "icon-action",
+        "data-edit-link": link.id,
+        "data-write": "true",
+        title: t("commonEdit"),
+        "aria-label": t("commonEdit"),
+      },
+      icon("pencil"),
+    ),
+    h(
+      "button",
+      {
+        type: "button",
+        class: "icon-action",
+        "data-move-link": link.id,
+        "data-write": "true",
+        title: t("commonMove"),
+        "aria-label": t("commonMove"),
+      },
+      icon("move"),
+    ),
+    h(
+      "button",
+      {
+        type: "button",
+        class: "icon-action danger",
+        "data-delete-link": link.id,
+        "data-write": "true",
+        title: t("commonDelete"),
+        "aria-label": t("commonDelete"),
+      },
+      icon("trash"),
     ),
   );
+  return actions;
 }
 
 function renderVirtualLink(
   link: Link,
-  opts: { path: string; rank?: number; openCount?: number },
+  opts: { path: string; rank?: number; openCount?: number; editable?: boolean },
 ): HTMLLIElement {
   const attrs: Record<string, string | boolean> = {
     class: "link-row virtual-row",
     "data-link-id": link.id,
   };
+  if (opts.editable === true) attrs["data-editable-virtual"] = "true";
   if (isRestorableUrl(link.url)) attrs["data-open-url"] = link.url;
   const meta = h(
     "div",
@@ -1078,19 +1113,27 @@ function renderVirtualLink(
       h("span", { class: "open-count" }, t("libraryOpenCount", [String(opts.openCount)])),
     );
   }
-  children.push(h("div", { class: "link-actions" }, starButton(link)));
+  children.push(linkActionButtons(link, opts.editable === true));
   return h("li", attrs, ...children);
 }
 
-function renderStarredBlock(entries: LibraryLinkEntry[]): HTMLElement | null {
-  const starred = entries
+function starredEntries(entries: LibraryLinkEntry[]): LibraryLinkEntry[] {
+  return entries
     .filter(({ link }) => (link.starred_at_ms ?? 0) > 0)
     .sort((a, b) => (b.link.starred_at_ms ?? 0) - (a.link.starred_at_ms ?? 0));
-  if (starred.length === 0) return null;
+}
+
+function starredRows(starred: LibraryLinkEntry[]): HTMLUListElement {
   const list = h("ul", { class: "links" });
   for (const entry of starred) {
     list.append(renderVirtualLink(entry.link, { path: entry.path }));
   }
+  return list;
+}
+
+function renderStarredBlock(entries: LibraryLinkEntry[]): HTMLElement | null {
+  const starred = starredEntries(entries);
+  if (starred.length === 0) return null;
   return h(
     "section",
     { class: "virtual-block star-block", "aria-label": t("libraryStarred") },
@@ -1100,10 +1143,28 @@ function renderStarredBlock(entries: LibraryLinkEntry[]): HTMLElement | null {
       h("span", { class: "block-icon", "aria-hidden": "true" }, icon("star")),
       h("h2", { class: "block-title" }, t("libraryStarred")),
       h("span", { class: "block-meta" }, linksLabel(starred.length)),
-      h("span", { class: "virtual-tag" }, t("libraryVirtualCategory")),
       h("span", { class: "block-hint" }, t("libraryStarredHint")),
     ),
-    list,
+    starredRows(starred),
+  );
+}
+
+function renderStarredView(): HTMLElement {
+  const lib = state.lib;
+  if (!lib) return h("div", {});
+  const starred = starredEntries(collectLibraryLinkEntries(lib));
+  const header = contentHeader(t("libraryStarred"), {
+    meta: linksLabel(starred.length),
+  });
+  return h(
+    "div",
+    {},
+    contentTop(header),
+    h(
+      "section",
+      { class: "virtual-block star-block star-view", "aria-label": t("libraryStarred") },
+      starredRows(starred),
+    ),
   );
 }
 
@@ -1132,7 +1193,6 @@ function renderTop10Block(entries: LibraryLinkEntry[]): HTMLElement | null {
       { class: "block-head" },
       h("span", { class: "block-icon top-star", "aria-hidden": "true" }, icon("star")),
       h("h2", { class: "block-title" }, t("libraryTop10Title")),
-      h("span", { class: "virtual-tag" }, t("libraryVirtualCategory")),
       h("span", { class: "block-hint" }, t("libraryTop10Hint")),
     ),
     renderTopRows(ranked),
@@ -1143,17 +1203,7 @@ function renderTopView(): HTMLElement {
   const lib = state.lib;
   if (!lib) return h("div", {});
   const ranked = rankedTopEntries(collectLibraryLinkEntries(lib));
-  const header = h(
-    "div",
-    { class: "content-head" },
-    h("div", { class: "crumbs" }, t("libraryTop10Title")),
-    h(
-      "div",
-      { class: "head-row" },
-      h("h1", { class: "content-title" }, t("libraryTop10Title")),
-      h("span", { class: "content-meta" }, t("libraryTop10Hint")),
-    ),
-  );
+  const header = contentHeader(t("libraryTop10Title"), { meta: t("libraryTop10Hint") });
   const nodes: HTMLElement[] = [contentTop(header)];
   if (ranked.length === 0) {
     nodes.push(h("div", { class: "empty" }, t("libraryTop10Empty")));
@@ -1187,19 +1237,24 @@ function renderDuplicatesView(): HTMLElement {
   if (!lib) return h("div", {});
   const groups = state.settings.detectDuplicates ? findDuplicateGroups(lib) : [];
   const duplicateLinks = groups.reduce((total, group) => total + group.entries.length, 0);
+  const cleanupAttrs: Record<string, string | boolean> = {
+    type: "button",
+    id: "duplicates-cleanup",
+    "data-cleanup-duplicates": "true",
+    "data-write": "true",
+    disabled: groups.length === 0,
+  };
+  if (groups.length === 0) cleanupAttrs["data-cleanup-empty"] = "true";
   const nodes: HTMLElement[] = [
     contentTop(
-      h(
-        "div",
-        { class: "content-head" },
-        h("div", { class: "crumbs" }, t("libraryDuplicatesTitle")),
-        h(
+      contentHeader(t("libraryDuplicatesTitle"), {
+        meta: linksLabel(duplicateLinks),
+        actions: h(
           "div",
-          { class: "head-row" },
-          h("h1", { class: "content-title" }, t("libraryDuplicatesTitle")),
-          h("span", { class: "content-meta" }, linksLabel(duplicateLinks)),
+          { class: "actions" },
+          h("button", cleanupAttrs, t("libraryDuplicatesCleanupButton")),
         ),
-      ),
+      }),
     ),
     h("p", { class: "hint duplicate-hint" }, t("libraryDuplicatesHint")),
   ];
@@ -1210,7 +1265,9 @@ function renderDuplicatesView(): HTMLElement {
   for (const group of groups) {
     const list = h("ul", { class: "links" });
     for (const entry of group.entries) {
-      list.append(renderVirtualLink(entry.link, { path: duplicateEntryPath(entry) }));
+      list.append(
+        renderVirtualLink(entry.link, { path: duplicateEntryPath(entry), editable: true }),
+      );
     }
     nodes.push(
       h(
@@ -1237,15 +1294,9 @@ function renderDuplicatesView(): HTMLElement {
 function renderOverview(): HTMLElement {
   const lib = state.lib;
   if (!lib) return h("div", {});
-  const header = h(
-    "div",
-    { class: "content-head" },
-    h("div", { class: "crumbs" }, t("libraryAllCategories")),
-    h(
-      "div",
-      { class: "head-row" },
-      h("h1", { class: "content-title" }, t("libraryAllCategories")),
-      h("span", { class: "content-meta" }, t("libraryCategoryMeta", [String(totalLinks(lib))])),
+  const header = contentHeader(t("libraryAllCategories"), {
+    meta: t("libraryCategoryMeta", [String(totalLinks(lib))]),
+    actions:
       totalLinks(lib) > 0
         ? h(
             "div",
@@ -1256,12 +1307,11 @@ function renderOverview(): HTMLElement {
               "rotate",
             ),
           )
-        : null,
-    ),
-  );
+        : undefined,
+  });
   const entries = collectLibraryLinkEntries(lib);
   const parts: HTMLElement[] = [contentTop(header)];
-  const starredBlock = renderStarredBlock(entries);
+  const starredBlock = state.settings.showStarred ? renderStarredBlock(entries) : null;
   if (starredBlock) parts.push(starredBlock);
   const topBlock = state.settings.showTop10 ? renderTop10Block(entries) : null;
   if (topBlock) parts.push(topBlock);
@@ -1294,17 +1344,9 @@ function renderSearchView(): HTMLElement[] {
   const lib = state.lib;
   if (!lib) return [];
   const hits = searchLinks(lib, state.query);
-  const header = h(
-    "div",
-    { class: "content-head" },
-    h("div", { class: "crumbs" }, t("librarySearchTitle")),
-    h(
-      "div",
-      { class: "head-row" },
-      h("h1", { class: "content-title" }, t("librarySearchTitle")),
-      h("span", { class: "content-meta" }, t("librarySearchMeta", [String(hits.length)])),
-    ),
-  );
+  const header = contentHeader(t("librarySearchTitle"), {
+    meta: t("librarySearchMeta", [String(hits.length)]),
+  });
   const nodes: HTMLElement[] = [contentTop(header)];
   if (hits.length === 0) {
     nodes.push(h("div", { class: "empty" }, t("librarySearchEmpty", [state.query])));

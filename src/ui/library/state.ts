@@ -10,6 +10,7 @@ const STASH_COLLAPSED_KEY = "tabdrawer.outline-stashes-collapsed";
 const NO_STASH_COLLAPSED_KEY = "tabdrawer.no-stash-collapsed";
 const SORT_MODES_KEY = "tabdrawer.link-sort-modes";
 
+export const STARRED_VIEW = "virtual:starred";
 export const TOP_VIEW = "virtual:top";
 export const DUPLICATES_VIEW = "virtual:duplicates";
 

@@ -380,17 +380,44 @@
   "optionsLanguageEn": {
     "message": "English"
   },
+  "optionsLanguageJa": {
+    "message": "日本語"
+  },
+  "optionsLanguageKo": {
+    "message": "한국어"
+  },
+  "optionsLanguageEs": {
+    "message": "Español"
+  },
+  "optionsLanguageFr": {
+    "message": "Français"
+  },
+  "optionsLanguageDe": {
+    "message": "Deutsch"
+  },
+  "optionsLanguagePtBr": {
+    "message": "Português (Brasil)"
+  },
+  "optionsLanguageRu": {
+    "message": "Русский"
+  },
+  "optionsShowStarred": {
+    "message": "Starred category"
+  },
+  "optionsShowStarredHint": {
+    "message": "Show starred links; auto-hide when empty."
+  },
   "optionsShowTop10": {
-    "message": "TOP virtual category"
+    "message": "TOP category"
   },
   "optionsShowTop10Hint": {
-    "message": "Show the 10 most-opened links in the sidebar and at the top of All categories; hidden until there is open history"
+    "message": "Show the top 10 by cumulative opens; auto-hide when empty."
   },
   "optionsDetectDuplicates": {
-    "message": "Detect duplicate links"
+    "message": "Duplicate category"
   },
   "optionsDetectDuplicatesHint": {
-    "message": "Show the Duplicates virtual category in the sidebar by canonical URL; nothing is merged or deleted automatically. Off by default"
+    "message": "Group by canonical URL; auto-hide when empty. Never merges or deletes automatically."
   },
   "optionsSectionMouse": {
     "message": "Mouse"
@@ -702,13 +729,13 @@
     "message": "Refreshed $1 link icons; skipped $2."
   },
   "libraryStarred": {
-    "message": "Starred"
+    "message": "Starred category"
   },
   "libraryStarredHint": {
     "message": "Recently starred first"
   },
   "libraryTop10Title": {
-    "message": "TOP virtual category"
+    "message": "TOP category"
   },
   "libraryTop10Hint": {
     "message": "By total opens · up to 10 links"
@@ -725,11 +752,8 @@
   "libraryTop10Rank": {
     "message": "Rank $1"
   },
-  "libraryVirtualCategory": {
-    "message": "Virtual category"
-  },
   "libraryDuplicatesTitle": {
-    "message": "Duplicates"
+    "message": "Duplicate category"
   },
   "libraryDuplicatesHint": {
     "message": "Groups links with identical canonical URLs; tracking parameters and fragments are ignored. Nothing is merged or deleted automatically."
@@ -737,11 +761,29 @@
   "libraryDuplicatesEmpty": {
     "message": "No duplicate links found"
   },
+  "libraryDuplicatesCleanupButton": {
+    "message": "Clean up all"
+  },
+  "libraryDuplicatesCleanupTitle": {
+    "message": "Clean up duplicate links?"
+  },
+  "libraryDuplicatesCleanupConfirm": {
+    "message": "Clean up"
+  },
+  "libraryDuplicatesCleanupBody": {
+    "message": "Total duplicate links: $1\nUnique links kept: $2\nDuplicate links deleted: $3\n\nOne link is kept per group (the first in the list). The rest are moved to Trash together in a new stash."
+  },
+  "libraryDuplicatesCleanupStashName": {
+    "message": "Duplicate cleanup $1"
+  },
+  "libraryDuplicatesCleanupDone": {
+    "message": "Moved $1 duplicate links to Trash in a new stash."
+  },
   "libraryLinkSortLabel": {
     "message": "Sort links"
   },
   "librarySortManual": {
-    "message": "Manual order"
+    "message": "Order"
   },
   "librarySortTitle": {
     "message": "Title"
@@ -750,7 +792,7 @@
     "message": "URL"
   },
   "librarySortCaptured": {
-    "message": "Date added"
+    "message": "Date"
   },
   "librarySortDirection": {
     "message": "Toggle ascending or descending order"

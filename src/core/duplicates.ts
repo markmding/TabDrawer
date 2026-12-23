@@ -1,4 +1,5 @@
-import type { Category, Library, Link } from "./model";
+import { deleteStash, pruneEmptyStashes } from "./library";
+import { createStash, nowMs, type Category, type Library, type Link } from "./model";
 
 /** Query keys that only identify a campaign/referrer, not the page itself. */
 const TRACKING_PARAMS = new Set([
@@ -59,6 +60,17 @@ export interface DuplicateGroup {
   entries: DuplicateLinkEntry[];
 }
 
+export interface DuplicateCleanupResult {
+  /** Number of duplicate groups found when the cleanup ran. */
+  groups: number;
+  /** One link kept in each group. */
+  kept: number;
+  /** Duplicate links moved to the trash stash. */
+  removed: number;
+  /** The single restorable trash entry, or null when there was nothing to clean. */
+  trashEntryId: string | null;
+}
+
 /**
  * Group live links whose conservative canonical URL is exactly the same.
  * Links in the trash are not part of the library view. Order is deterministic:
@@ -87,4 +99,36 @@ export function findDuplicateGroups(lib: Library): DuplicateGroup[] {
     .filter(([, entries]) => entries.length > 1)
     .map(([key, entries]) => ({ key, entries }))
     .sort((a, b) => b.entries.length - a.entries.length || a.key.localeCompare(b.key));
+}
+
+/**
+ * Keep the first link of every duplicate group and move all later entries to
+ * Trash as one new stash. The whole selection is made from one snapshot of the
+ * library, so a group with several extras contributes every extra exactly once.
+ */
+export function cleanupDuplicateLinks(
+  lib: Library,
+  name: string,
+  at = nowMs(),
+): DuplicateCleanupResult {
+  const groups = findDuplicateGroups(lib);
+  const duplicates = groups.flatMap((group) => group.entries.slice(1));
+  if (duplicates.length === 0) {
+    return { groups: groups.length, kept: groups.length, removed: 0, trashEntryId: null };
+  }
+
+  // Reuse the ordinary stash deletion path: it removes the links from their
+  // original categories, records their origins and creates one trash entry.
+  const stash = createStash(name.trim() || "Duplicate links", at);
+  lib.stashes.unshift(stash);
+  for (const { link } of duplicates) link.stash_id = stash.id;
+  const entry = deleteStash(lib, stash.id, at);
+  pruneEmptyStashes(lib);
+
+  return {
+    groups: groups.length,
+    kept: groups.length,
+    removed: duplicates.length,
+    trashEntryId: entry.id,
+  };
 }

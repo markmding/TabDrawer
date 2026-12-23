@@ -1,0 +1,938 @@
+{
+  "extName": {
+    "message": "TabDrawer"
+  },
+  "extDescription": {
+    "message": "TabDrawer: локальная библиотека категорий и коллекций; экспорт в любое время."
+  },
+  "actionTitle": {
+    "message": "Сохранить вкладки текущего окна в TabDrawer"
+  },
+  "commandOpenLibrary": {
+    "message": "Открыть TabDrawer"
+  },
+  "contextOpenLibrary": {
+    "message": "Открыть TabDrawer"
+  },
+  "categoryUncategorized": {
+    "message": "Без категории"
+  },
+  "commonAll": {
+    "message": "Все"
+  },
+  "commonTrash": {
+    "message": "Корзина"
+  },
+  "commonRestore": {
+    "message": "Восстановить"
+  },
+  "commonRename": {
+    "message": "Переименовать"
+  },
+  "commonDelete": {
+    "message": "Удалить"
+  },
+  "commonOpen": {
+    "message": "Открыть"
+  },
+  "commonImport": {
+    "message": "Умный импорт"
+  },
+  "commonImportNow": {
+    "message": "Импорт"
+  },
+  "commonImportPaste": {
+    "message": "Импорт из буфера обмена"
+  },
+  "commonImportPasteHint": {
+    "message": "Вставьте текст OneTab, список URL или JSON TabDrawer"
+  },
+  "libraryExportHint": {
+    "message": "JSON всего дерева категорий, пригодный для повторного импорта"
+  },
+  "commonImportExport": {
+    "message": "Импорт / экспорт"
+  },
+  "commonExport": {
+    "message": "Экспорт JSON"
+  },
+  "commonExportFlat": {
+    "message": "Экспорт плоского JSON"
+  },
+  "commonExportFlatHint": {
+    "message": "Одна ссылка в строке с путём категории — для внешних инструментов; не для повторного импорта."
+  },
+  "commonSettings": {
+    "message": "Настройки"
+  },
+  "libraryImportHint": {
+    "message": "Автоматически определяет JSON TabDrawer, HTML OneTab или список URL"
+  },
+  "commonLinks": {
+    "message": "Ссылок: $1"
+  },
+  "commonSubcategories": {
+    "message": "Подкатегорий: $1"
+  },
+  "commonEmptyStash": {
+    "message": "Пустая коллекция"
+  },
+  "commonNoStash": {
+    "message": "Нет ссылок"
+  },
+  "commonSearchPlaceholder": {
+    "message": "Искать по заголовкам, URL или заметкам…"
+  },
+  "commonNewCategory": {
+    "message": "+ Новая категория"
+  },
+  "commonNewSubcategory": {
+    "message": "Новая подкатегория"
+  },
+  "treeToggle": {
+    "message": "Развернуть или свернуть"
+  },
+  "commonMove": {
+    "message": "Переместить"
+  },
+  "commonCancel": {
+    "message": "Отмена"
+  },
+  "commonConfirm": {
+    "message": "ОК"
+  },
+  "commonRetry": {
+    "message": "Повторить"
+  },
+  "libraryExportRaw": {
+    "message": "Экспорт исходных данных"
+  },
+  "libraryExportCategory": {
+    "message": "Экспорт JSON"
+  },
+  "libraryUntitled": {
+    "message": "Без названия"
+  },
+  "contextStashAll": {
+    "message": "Сохранить всё в TabDrawer"
+  },
+  "contextStashCurrent": {
+    "message": "Сохранить текущую вкладку в TabDrawer"
+  },
+  "selectionCount": {
+    "message": "Выбрано: $1 / видно: $2"
+  },
+  "selectionSelectAll": {
+    "message": "Выбрать все видимые ссылки"
+  },
+  "selectionSelectAllCount": {
+    "message": "Выбрать все видимые (ссылок: $1)"
+  },
+  "selectionSelectStash": {
+    "message": "Выбрать все ссылки этой коллекции"
+  },
+  "selectionMoveTitle": {
+    "message": "Переместить ссылки ($1)"
+  },
+  "selectionClear": {
+    "message": "Снять выделение"
+  },
+  "moveRoot": {
+    "message": "Корень"
+  },
+  "moveDialogTitle": {
+    "message": "Переместить «$1»"
+  },
+  "moveDialogTarget": {
+    "message": "Назначение"
+  },
+  "moveDialogConfirm": {
+    "message": "Переместить"
+  },
+  "pasteDialogTitle": {
+    "message": "Импорт из буфера обмена"
+  },
+  "pasteDialogHint": {
+    "message": "Поддерживает текст OneTab (URL | название), простой список URL или JSON TabDrawer."
+  },
+  "pasteDialogLabel": {
+    "message": "Содержимое для импорта"
+  },
+  "pasteDialogPlaceholder": {
+    "message": "Вставьте сюда…"
+  },
+  "libraryTitle": {
+    "message": "TabDrawer"
+  },
+  "libraryStash": {
+    "message": "Сохранить это окно в TabDrawer"
+  },
+  "libraryCategories": {
+    "message": "Категории"
+  },
+  "libraryAllCategories": {
+    "message": "Все категории"
+  },
+  "libraryTopLevel": {
+    "message": "Категории верхнего уровня"
+  },
+  "librarySubcategories": {
+    "message": "Подкатегории"
+  },
+  "libraryExpandAll": {
+    "message": "Развернуть все"
+  },
+  "libraryCollapseAll": {
+    "message": "Свернуть все"
+  },
+  "libraryStashes": {
+    "message": "Коллекции"
+  },
+  "libraryNoStash": {
+    "message": "Без коллекции"
+  },
+  "libraryEmptyCategory": {
+    "message": "В этой категории пока нет подкатегорий, коллекций или ссылок."
+  },
+  "libraryTrashEmpty": {
+    "message": "Корзина пуста."
+  },
+  "libraryTrashRetention": {
+    "message": "Удалённые элементы хранятся 30 дней, затем удаляются."
+  },
+  "libraryTrashEmptyButton": {
+    "message": "Очистить корзину"
+  },
+  "librarySearchEmpty": {
+    "message": "Нет ссылок по запросу «$1»."
+  },
+  "libraryCategoryMeta": {
+    "message": "Ссылок: $1"
+  },
+  "libraryCategoryMetaSubs": {
+    "message": "Ссылок: $1 · подкатегорий: $2"
+  },
+  "libraryStashed": {
+    "message": "Сохранено вкладок: $1."
+  },
+  "libraryReadonly": {
+    "message": "Не удалось прочитать данные ($1). Режим только для чтения."
+  },
+  "libraryQuarantine": {
+    "message": "Не удалось разобрать записи: $1. Они сохранены локально без изменений и не показаны в списке; экспортируйте исходные данные, чтобы их просмотреть."
+  },
+  "libraryActionFailed": {
+    "message": "Ошибка действия: $1"
+  },
+  "libraryImportDone": {
+    "message": "Импорт завершён."
+  },
+  "libraryImportFailed": {
+    "message": "Ошибка импорта: $1"
+  },
+  "libraryOneTabDone": {
+    "message": "Импортировано коллекций: $1, ссылок: $2."
+  },
+  "libraryOneTabSkipped": {
+    "message": "Импортировано коллекций: $1, ссылок: $2; пропущено недействительных ссылок: $3."
+  },
+  "libraryStashFailed": {
+    "message": "Не удалось сохранить; вкладки не закрыты"
+  },
+  "libraryNoTabs": {
+    "message": "Нет вкладок для сохранения"
+  },
+  "libraryTrashMeta": {
+    "message": "$1 · ссылок: $2"
+  },
+  "libraryTrashKindLink": {
+    "message": "Ссылка"
+  },
+  "libraryTrashKindStash": {
+    "message": "Коллекция"
+  },
+  "libraryTrashKindCategory": {
+    "message": "Категория"
+  },
+  "timeJustNow": {
+    "message": "Только что"
+  },
+  "timeMinutesAgo": {
+    "message": "$1 мин назад"
+  },
+  "timeHoursAgo": {
+    "message": "$1 ч назад"
+  },
+  "timeYesterday": {
+    "message": "Вчера"
+  },
+  "timeDaysAgo": {
+    "message": "$1 дн. назад"
+  },
+  "promptCategoryName": {
+    "message": "Название новой категории"
+  },
+  "promptSubcategoryName": {
+    "message": "Название новой подкатегории"
+  },
+  "promptRenameCategory": {
+    "message": "Название категории"
+  },
+  "promptRenameStash": {
+    "message": "Название коллекции"
+  },
+  "promptCategoryTitle": {
+    "message": "Новая категория"
+  },
+  "promptSubcategoryTitle": {
+    "message": "Новая подкатегория"
+  },
+  "promptRenameCategoryTitle": {
+    "message": "Переименовать категорию"
+  },
+  "promptRenameStashTitle": {
+    "message": "Переименовать коллекцию"
+  },
+  "confirmDeleteLink": {
+    "message": "Удалить эту ссылку? Она переместится в корзину на 30 дней."
+  },
+  "confirmDeleteLinksTitle": {
+    "message": "Удалить выбранные ссылки?"
+  },
+  "confirmDeleteLinks": {
+    "message": "Удалить выбранные ссылки ($1)? Каждая станет отдельной записью в корзине и будет доступна для восстановления 30 дней."
+  },
+  "confirmDeleteStash": {
+    "message": "Удалить эту коллекцию? Она переместится в корзину на 30 дней."
+  },
+  "confirmDeleteCategory": {
+    "message": "Удалить эту категорию и всё её содержимое? Она переместится в корзину на 30 дней."
+  },
+  "confirmEmptyTrash": {
+    "message": "Очистить корзину? Всё её содержимое будет удалено безвозвратно."
+  },
+  "confirmDeleteLinkTitle": {
+    "message": "Удалить ссылку?"
+  },
+  "confirmDeleteStashTitle": {
+    "message": "Удалить коллекцию?"
+  },
+  "confirmDeleteCategoryTitle": {
+    "message": "Удалить категорию?"
+  },
+  "confirmEmptyTrashTitle": {
+    "message": "Очистить корзину?"
+  },
+  "importSummaryTitle": {
+    "message": "Импорт завершён"
+  },
+  "libraryImportSummary": {
+    "message": "Добавлено категорий: $1, коллекций: $2, ссылок: $3; пропущено: $4."
+  },
+  "commonClose": {
+    "message": "Закрыть"
+  },
+  "optionsTitle": {
+    "message": "TabDrawer · Настройки"
+  },
+  "optionsHeading": {
+    "message": "Настройки"
+  },
+  "optionsCloseAfterStash": {
+    "message": "Закрывать вкладки после сохранения"
+  },
+  "optionsCloseHint": {
+    "message": "Как минимум одна вкладка остаётся открытой."
+  },
+  "optionsAutoStash": {
+    "message": "Создавать коллекцию при сохранении"
+  },
+  "optionsAutoStashHint": {
+    "message": "Выключено: ссылки сразу попадают в «Без категории»."
+  },
+  "optionsSectionStash": {
+    "message": "Сохранение"
+  },
+  "optionsSectionAppearance": {
+    "message": "Внешний вид"
+  },
+  "optionsTheme": {
+    "message": "Тема"
+  },
+  "optionsThemeSystem": {
+    "message": "Системная"
+  },
+  "optionsThemeLight": {
+    "message": "Светлая"
+  },
+  "optionsThemeDark": {
+    "message": "Тёмная"
+  },
+  "optionsLanguage": {
+    "message": "Язык интерфейса"
+  },
+  "optionsLanguageAuto": {
+    "message": "Как в браузере"
+  },
+  "optionsLanguageZh": {
+    "message": "中文"
+  },
+  "optionsLanguageEn": {
+    "message": "English"
+  },
+  "optionsLanguageJa": {
+    "message": "日本語"
+  },
+  "optionsLanguageKo": {
+    "message": "한국어"
+  },
+  "optionsLanguageEs": {
+    "message": "Español"
+  },
+  "optionsLanguageFr": {
+    "message": "Français"
+  },
+  "optionsLanguageDe": {
+    "message": "Deutsch"
+  },
+  "optionsLanguagePtBr": {
+    "message": "Português (Brasil)"
+  },
+  "optionsLanguageRu": {
+    "message": "Русский"
+  },
+  "optionsShowStarred": {
+    "message": "Категория «Избранное»"
+  },
+  "optionsShowStarredHint": {
+    "message": "Показывать избранные ссылки; скрыто, если их нет."
+  },
+  "optionsShowTop10": {
+    "message": "Категория TOP"
+  },
+  "optionsShowTop10Hint": {
+    "message": "Показывать 10 самых часто открываемых ссылок; скрыто без истории."
+  },
+  "optionsDetectDuplicates": {
+    "message": "Категория «Дубликаты»"
+  },
+  "optionsDetectDuplicatesHint": {
+    "message": "Группировка по каноническому URL; скрыто без дубликатов, без автоматического объединения и удаления."
+  },
+  "optionsSectionMouse": {
+    "message": "Мышь"
+  },
+  "optionsLeftClick": {
+    "message": "Клик левой кнопкой по значку"
+  },
+  "optionsLeftClickAll": {
+    "message": "Сохранить всё в TabDrawer"
+  },
+  "optionsLeftClickCurrent": {
+    "message": "Сохранить только текущую вкладку в TabDrawer"
+  },
+  "optionsRightMenu": {
+    "message": "Контекстное меню значка расширения"
+  },
+  "optionsMenuStashAll": {
+    "message": "Показывать «Сохранить всё в TabDrawer»"
+  },
+  "optionsMenuStashCurrent": {
+    "message": "Показывать «Сохранить текущую вкладку в TabDrawer»"
+  },
+  "optionsSectionShortcut": {
+    "message": "Сочетание клавиш"
+  },
+  "optionsShortcut": {
+    "message": "Открыть TabDrawer"
+  },
+  "optionsShortcutUnknown": {
+    "message": "Не задано"
+  },
+  "optionsOpenShortcutSettings": {
+    "message": "Настройки сочетаний клавиш"
+  },
+  "optionsOpenShortcutsFailed": {
+    "message": "Не удалось открыть. Перейдите по адресу: $1"
+  },
+  "optionsSaved": {
+    "message": "Сохранено"
+  },
+  "optionsSaveFailed": {
+    "message": "Ошибка сохранения: $1"
+  },
+  "optionsBack": {
+    "message": "Назад"
+  },
+  "optionsSectionAbout": {
+    "message": "О расширении"
+  },
+  "optionsAboutVersion": {
+    "message": "Версия"
+  },
+  "optionsAboutPermissions": {
+    "message": "Разрешения"
+  },
+  "optionsAboutLicense": {
+    "message": "Лицензия"
+  },
+  "optionsAboutSource": {
+    "message": "Проект с открытым исходным кодом"
+  },
+  "stashDefaultName": {
+    "message": "Сохранено $1"
+  },
+  "oneTabStashName": {
+    "message": "Импортированная коллекция $1"
+  },
+  "oneTabCategoryName": {
+    "message": "Импорт $1"
+  },
+  "importSuffix": {
+    "message": " (Импорт $1)"
+  },
+  "badgeStashed": {
+    "message": "Сохранено вкладок: $1"
+  },
+  "badgeStashedSkipped": {
+    "message": "Сохранено: $1, пропущено внутренних страниц: $2"
+  },
+  "badgeNoTabs": {
+    "message": "Нет вкладок для сохранения"
+  },
+  "badgeFailed": {
+    "message": "Не удалось сохранить; вкладки не закрыты"
+  },
+  "optionsSectionBackup": {
+    "message": "Резервные копии"
+  },
+  "optionsBackupHint": {
+    "message": "До 5 снимков, корзина не включается. Неудачное резервное копирование не блокирует текущую операцию."
+  },
+  "optionsBackupInterval": {
+    "message": "Интервал автоматического резервного копирования"
+  },
+  "optionsBackupOff": {
+    "message": "Выключено"
+  },
+  "optionsBackupDaily": {
+    "message": "Ежедневно"
+  },
+  "optionsBackupWeekly": {
+    "message": "Еженедельно"
+  },
+  "optionsBackupMonthly": {
+    "message": "Ежемесячно"
+  },
+  "optionsBackupLast": {
+    "message": "Последняя резервная копия"
+  },
+  "optionsBackupNever": {
+    "message": "Резервных копий пока нет"
+  },
+  "optionsBackupNow": {
+    "message": "Создать резервную копию сейчас"
+  },
+  "optionsBackupCreated": {
+    "message": "Резервная копия создана"
+  },
+  "optionsBackupRestored": {
+    "message": "Резервная копия восстановлена"
+  },
+  "optionsBackupFailed": {
+    "message": "Ошибка резервного копирования: $1"
+  },
+  "optionsBackupCounts": {
+    "message": "Категорий: $1 / коллекций: $2 / ссылок: $3"
+  },
+  "backupReasonInterval": {
+    "message": "По расписанию"
+  },
+  "backupReasonBeforeDelete": {
+    "message": "Перед удалением"
+  },
+  "backupReasonBeforeEmptyTrash": {
+    "message": "Перед очисткой корзины"
+  },
+  "backupReasonBeforeImport": {
+    "message": "Перед импортом"
+  },
+  "backupReasonBeforeRestore": {
+    "message": "Перед восстановлением"
+  },
+  "backupReasonManual": {
+    "message": "Вручную"
+  },
+  "confirmRestoreBackupTitle": {
+    "message": "Восстановить резервную копию?"
+  },
+  "confirmRestoreBackupBody": {
+    "message": "Дерево категорий будет заменено резервной копией от $1. Корзина сохранится, а текущее состояние сначала будет сохранено в новой резервной копии."
+  },
+  "errorE_STORAGE_READ": {
+    "message": "Не удалось прочитать данные. Режим только для чтения."
+  },
+  "errorE_STORAGE_WRITE": {
+    "message": "Не удалось сохранить. Повторите попытку."
+  },
+  "errorE_SCHEMA_NEWER": {
+    "message": "Файл создан более новой версией. Сначала обновите расширение."
+  },
+  "errorE_BAD_FILE": {
+    "message": "Не удалось разобрать файл."
+  },
+  "errorE_FILE_TOO_LARGE": {
+    "message": "Размер файла превышает лимит 20 МБ."
+  },
+  "errorE_IMPORT_EMPTY": {
+    "message": "В этом файле не найдено ссылок."
+  },
+  "errorE_IMPORT_TOO_DEEP": {
+    "message": "Файл слишком крупный или имеет слишком глубокую вложенность для импорта."
+  },
+  "errorE_MOVE_INVALID": {
+    "message": "Такое перемещение недопустимо."
+  },
+  "errorE_CYCLE": {
+    "message": "Категорию нельзя переместить в саму себя или в её подкатегорию."
+  },
+  "errorE_TARGET_GONE": {
+    "message": "Цель больше не существует. Обновите страницу и повторите попытку."
+  },
+  "errorE_NO_TABS": {
+    "message": "В этом окне нет вкладок для сохранения."
+  },
+  "errorE_UNKNOWN": {
+    "message": "Что-то пошло не так. Повторите попытку."
+  },
+  "stashMove": {
+    "message": "Переместить коллекцию"
+  },
+  "stashRename": {
+    "message": "Переименовать коллекцию"
+  },
+  "stashDelete": {
+    "message": "Удалить коллекцию и ссылки"
+  },
+  "stashDeleteTitle": {
+    "message": "Удалить эту коллекцию?"
+  },
+  "stashDeleteBody": {
+    "message": "Её ссылки ($1) также попадут в корзину; их можно восстановить в течение 30 дней."
+  },
+  "stashUnstash": {
+    "message": "Убрать из коллекции"
+  },
+  "stashUnstashTitle": {
+    "message": "Убрать эти ссылки из коллекции?"
+  },
+  "stashUnstashBody": {
+    "message": "Ссылки останутся в своих категориях без коллекции."
+  },
+  "optionsExportSnapshot": {
+    "message": "Экспорт"
+  },
+  "optionsBackupListTitle": {
+    "message": "История резервных копий ($1)"
+  },
+  "confirmDeleteBackupTitle": {
+    "message": "Удалить эту резервную копию?"
+  },
+  "confirmDeleteBackupBody": {
+    "message": "Резервная копия от $1 будет удалена безвозвратно."
+  },
+  "optionsBackupDeleted": {
+    "message": "Резервная копия удалена"
+  },
+  "libraryQuarantineClear": {
+    "message": "Очистить"
+  },
+  "confirmClearQuarantineTitle": {
+    "message": "Очистить неразбираемые записи?"
+  },
+  "confirmClearQuarantineBody": {
+    "message": "Записи ($1) будут удалены безвозвратно, восстановить их нельзя. Если нужна копия, сначала экспортируйте исходные данные."
+  },
+  "commonEdit": {
+    "message": "Редактировать"
+  },
+  "commonSave": {
+    "message": "Сохранить"
+  },
+  "commonOpenAll": {
+    "message": "Открыть все"
+  },
+  "commonCopyLink": {
+    "message": "Копировать ссылку"
+  },
+  "commonMoveToCategory": {
+    "message": "Переместить в категорию…"
+  },
+  "commonAddToStash": {
+    "message": "Добавить в коллекцию…"
+  },
+  "commonRemoveFromStash": {
+    "message": "Убрать из коллекции"
+  },
+  "librarySearchTitle": {
+    "message": "Результаты поиска"
+  },
+  "librarySearchMeta": {
+    "message": "Найдено ссылок: $1"
+  },
+  "editLinkTitle": {
+    "message": "Редактировать ссылку"
+  },
+  "editLinkTitleLabel": {
+    "message": "Заголовок"
+  },
+  "editLinkUrlLabel": {
+    "message": "URL"
+  },
+  "editLinkNotesLabel": {
+    "message": "Заметки"
+  },
+  "editLinkIconLabel": {
+    "message": "Значок"
+  },
+  "editLinkIconLatest": {
+    "message": "Обновить до актуального значка"
+  },
+  "editLinkIconClear": {
+    "message": "Удалить значок"
+  },
+  "editLinkTime": {
+    "message": "Сохранено: $1"
+  },
+  "editLinkUrlInvalid": {
+    "message": "URL должен начинаться с http:// или https://"
+  },
+  "dragMoveLinks": {
+    "message": "Переместить ссылки ($1)"
+  },
+  "libraryBackupWarning": {
+    "message": "Изменение сохранено, но создать резервную копию не удалось."
+  },
+  "commonUnstash": {
+    "message": "Убрать из коллекции"
+  },
+  "libraryRefreshIcons": {
+    "message": "Обновить значки"
+  },
+  "confirmRefreshIconsTitle": {
+    "message": "Обновить значки ссылок?"
+  },
+  "confirmRefreshIconsBody": {
+    "message": "Будут обновлены значки ссылок: $1; пользовательские и предустановленные значки будут заменены значком сайта (favicon)."
+  },
+  "libraryIconsRefreshed": {
+    "message": "Обновлены значки ссылок: $1; пропущено: $2."
+  },
+  "libraryStarred": {
+    "message": "Категория «Избранное»"
+  },
+  "libraryStarredHint": {
+    "message": "Сначала недавно добавленные в избранное"
+  },
+  "libraryTop10Title": {
+    "message": "Категория TOP"
+  },
+  "libraryTop10Hint": {
+    "message": "По общему числу открытий · до 10 ссылок"
+  },
+  "libraryTop10Empty": {
+    "message": "Открытий пока нет. Откройте любую ссылку, чтобы увидеть здесь 10 самых часто открываемых."
+  },
+  "libraryTop10Error": {
+    "message": "Не удалось прочитать историю открытий."
+  },
+  "libraryTop10Loading": {
+    "message": "Загрузка истории открытий…"
+  },
+  "libraryTop10Rank": {
+    "message": "Место $1"
+  },
+  "libraryDuplicatesTitle": {
+    "message": "Категория «Дубликаты»"
+  },
+  "libraryDuplicatesHint": {
+    "message": "Группирует ссылки с одинаковым каноническим URL; параметры отслеживания и фрагменты игнорируются. Ничего не объединяется и не удаляется автоматически."
+  },
+  "libraryDuplicatesEmpty": {
+    "message": "Дубликатов ссылок не найдено"
+  },
+  "libraryDuplicatesCleanupButton": {
+    "message": "Очистить все"
+  },
+  "libraryDuplicatesCleanupTitle": {
+    "message": "Очистить дубликаты ссылок?"
+  },
+  "libraryDuplicatesCleanupConfirm": {
+    "message": "Очистить"
+  },
+  "libraryDuplicatesCleanupBody": {
+    "message": "Всего дубликатов ссылок: $1\nУникальных ссылок сохранено: $2\nУдалено дубликатов ссылок: $3\n\nВ каждой группе остаётся одна ссылка (первая в списке). Остальные перемещаются в корзину вместе, в новую коллекцию."
+  },
+  "libraryDuplicatesCleanupStashName": {
+    "message": "Очистка дубликатов $1"
+  },
+  "libraryDuplicatesCleanupDone": {
+    "message": "Дубликаты ссылок ($1) перемещены в корзину в новой коллекции."
+  },
+  "libraryLinkSortLabel": {
+    "message": "Сортировка ссылок"
+  },
+  "librarySortManual": {
+    "message": "Порядок"
+  },
+  "librarySortTitle": {
+    "message": "Заголовок"
+  },
+  "librarySortUrl": {
+    "message": "URL"
+  },
+  "librarySortCaptured": {
+    "message": "Дата"
+  },
+  "librarySortDirection": {
+    "message": "Переключить сортировку по возрастанию или убыванию"
+  },
+  "libraryOpenCount": {
+    "message": "$1×"
+  },
+  "linkStar": {
+    "message": "В избранное"
+  },
+  "linkUnstar": {
+    "message": "Убрать из избранного"
+  },
+  "libraryNoLinksToRefresh": {
+    "message": "Нет ссылок для обновления."
+  },
+  "statsTitle": {
+    "message": "Статистика"
+  },
+  "statsMeta": {
+    "message": "Записываются только открытия ссылок · хранится на этом устройстве"
+  },
+  "statsPeriodLabel": {
+    "message": "Период статистики"
+  },
+  "statsPeriodWeek": {
+    "message": "На этой неделе"
+  },
+  "statsPeriodMonth": {
+    "message": "В этом месяце"
+  },
+  "statsPeriodYear": {
+    "message": "В этом году"
+  },
+  "statsFrom": {
+    "message": "С $1"
+  },
+  "statsTotalOpens": {
+    "message": "Всего открытий"
+  },
+  "statsAllHistory": {
+    "message": "Все записанные открытия"
+  },
+  "statsPeriodOpensLabel": {
+    "message": "Открыто: $1"
+  },
+  "statsInPeriod": {
+    "message": "За выбранный период"
+  },
+  "statsLinksWithOpens": {
+    "message": "Ссылки с открытиями"
+  },
+  "statsLinksTotal": {
+    "message": "Всего ссылок: $1"
+  },
+  "statsLastOpened": {
+    "message": "Последнее открытие"
+  },
+  "statsLocalTime": {
+    "message": "Местное время"
+  },
+  "statsLinkTableTitle": {
+    "message": "Открытия ссылок"
+  },
+  "statsLinkTableHint": {
+    "message": "Сортировка по числу открытий за выбранный период"
+  },
+  "statsColumnLink": {
+    "message": "Ссылка"
+  },
+  "statsColumnCategory": {
+    "message": "Категория"
+  },
+  "statsColumnPeriodOpens": {
+    "message": "За период"
+  },
+  "statsColumnTotalOpens": {
+    "message": "Всего"
+  },
+  "statsColumnLastOpened": {
+    "message": "Последнее открытие"
+  },
+  "statsColumnProperties": {
+    "message": "Свойства"
+  },
+  "statsRecordsTitle": {
+    "message": "История открытий"
+  },
+  "statsRecordsMeta": {
+    "message": "$1 · записей: $2"
+  },
+  "statsColumnOpenedAt": {
+    "message": "Время открытия"
+  },
+  "statsEmptyPeriod": {
+    "message": "За выбранный период открытий нет."
+  },
+  "statsNoLinks": {
+    "message": "Нет ссылок."
+  },
+  "statsClear": {
+    "message": "Очистить статистику…"
+  },
+  "confirmClearStatsTitle": {
+    "message": "Очистить статистику?"
+  },
+  "confirmClearStatsBody": {
+    "message": "Все записанные время открытий и счётчики за периоды будут удалены. Ссылки и категории не изменятся."
+  },
+  "statsClearButton": {
+    "message": "Очистить статистику"
+  },
+  "statsUnavailable": {
+    "message": "Статистика недоступна."
+  },
+  "statsLoading": {
+    "message": "Загрузка…"
+  },
+  "statsNote": {
+    "message": "Хранится локально по годам; не загружается в сеть и не включается в экспорт JSON. Периоды считаются по местному часовому поясу: неделя начинается в понедельник в 00:00, месяц — 1-го числа, год — 1 января."
+  },
+  "editStatsTitle": {
+    "message": "Статистика открытий"
+  },
+  "editStatsTotal": {
+    "message": "Всего открытий: $1"
+  },
+  "editStatsLast": {
+    "message": "Последнее открытие: $1"
+  },
+  "editStatsPeriod": {
+    "message": "Период"
+  },
+  "editStatsPeriodOpens": {
+    "message": "Открытий за период: $1"
+  },
+  "editStatsRecords": {
+    "message": "История открытий"
+  },
+  "editStatsEmpty": {
+    "message": "Открытий пока нет."
+  }
+}

@@ -51,6 +51,13 @@ export interface BackupSnapshot {
 
 export interface BackupState {
   snapshots: BackupSnapshot[];
+  /**
+   * Timestamp of the newest successful interval snapshot. It lives outside the
+   * rolling pool so pruning or deleting snapshots cannot move the schedule.
+   * Older states without this field are seeded from their surviving interval
+   * snapshots by parseBackupState().
+   */
+  lastIntervalAt?: number;
 }
 
 export interface BackupSummary {
@@ -178,6 +185,7 @@ export function parseBackupState(raw: unknown): BackupState {
   if (!isRecord(raw) || !Array.isArray(raw.snapshots)) return { snapshots: [] };
 
   const snapshots: BackupSnapshot[] = [];
+  let lastIntervalAt = Math.max(0, num(raw.lastIntervalAt));
   for (const item of raw.snapshots) {
     // A corrupt snapshot is disposable: drop it instead of failing the list.
     if (!isRecord(item) || !Array.isArray(item.categories)) continue;
@@ -215,7 +223,7 @@ export function parseBackupState(raw: unknown): BackupState {
 
       const merged = [...(quarantine ?? []), ...extraQuarantine];
 
-      snapshots.push({
+      const snapshot: BackupSnapshot = {
         id: str(item.id) || newId(),
         at_ms: num(item.at_ms),
         reason: isReason(reason) ? reason : "manual",
@@ -225,14 +233,21 @@ export function parseBackupState(raw: unknown): BackupState {
         categories,
         stashes,
         ...(merged.length > 0 ? { quarantine: merged } : {}),
-      });
+      };
+      snapshots.push(snapshot);
+      if (snapshot.reason === "interval" && snapshot.at_ms > lastIntervalAt) {
+        lastIntervalAt = snapshot.at_ms;
+      }
     } catch {
       // A malformed or unreadable snapshot must not hide the surviving ones.
       continue;
     }
   }
 
-  return { snapshots: pruneSnapshots(snapshots) };
+  return {
+    snapshots: pruneSnapshots(snapshots),
+    ...(lastIntervalAt > 0 ? { lastIntervalAt } : {}),
+  };
 }
 
 export function summarizeSnapshots(state: BackupState): BackupSummary[] {

@@ -46,7 +46,7 @@ export async function writeLibrary(lib: Library): Promise<void> {
 }
 
 export interface MutateOptions {
-  /** Snapshot recorded before this mutation; leave empty for interval checks. */
+  /** Safety snapshot recorded before this mutation, if one is required. */
   snapshot?: SnapshotReason;
 }
 
@@ -58,7 +58,9 @@ export function mutateLibrary<T>(
     const lib = await readLibrary();
     purgeTrash(lib);
     if (options.snapshot) await captureSnapshotSafely(lib, options.snapshot);
-    else await maybeIntervalSnapshot(lib);
+    // The interval schedule is independent of safety snapshots: a due
+    // interval backup is still taken on writes that already record one.
+    await maybeIntervalSnapshot(lib);
     const result = await fn(lib);
     await writeLibrary(lib);
     return result;

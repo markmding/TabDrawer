@@ -136,6 +136,52 @@ function virtualLinkMenu(linkId: string, event: MouseEvent): void {
   ]);
 }
 
+/** Duplicate rows edit one real link: the view itself never takes a selection. */
+function duplicateLinkMenu(linkId: string, event: MouseEvent): void {
+  const lib = state.lib;
+  if (!lib) return;
+  const link = findLink(lib, linkId)?.link;
+  if (!link) return;
+  const starred = (link.starred_at_ms ?? 0) > 0;
+  showMenu(event.clientX, event.clientY, [
+    { label: t("commonOpen"), action: () => void openLinkById(linkId) },
+    { label: t("commonEdit"), action: () => openEditLink(linkId) },
+    {
+      label: t(starred ? "linkUnstar" : "linkStar"),
+      action: () => void run({ type: "link:star", id: linkId, starred: !starred }),
+    },
+    {
+      label: t("commonCopyLink"),
+      action: () => void navigator.clipboard?.writeText(link.url),
+    },
+    {
+      label: t("commonMoveToCategory"),
+      action: () => openMove("link", linkId, link.title, "category"),
+    },
+    {
+      label: t("commonAddToStash"),
+      action: () => openMove("link", linkId, link.title, "stash"),
+    },
+    {
+      label: t("commonRemoveFromStash"),
+      action: () => void run({ type: "link:stash", id: linkId, stashId: null }),
+    },
+    {
+      label: t("commonDelete"),
+      danger: true,
+      action: () =>
+        openConfirm(
+          {
+            title: t("confirmDeleteLinkTitle"),
+            body: t("confirmDeleteLink"),
+            confirmText: t("commonDelete"),
+          },
+          () => void run({ type: "link:delete", id: linkId }),
+        ),
+    },
+  ]);
+}
+
 function stashMenu(stashId: string, event: MouseEvent): void {
   const lib = state.lib;
   if (!lib) return;
@@ -261,8 +307,10 @@ export function handleContextMenu(event: MouseEvent): void {
     const id = row.dataset.linkId || row.dataset.dragLink;
     if (!id) return;
     event.preventDefault();
-    if (row.classList.contains("virtual-row")) virtualLinkMenu(id, event);
-    else linkMenu(id, event);
+    if (row.classList.contains("virtual-row")) {
+      if (row.dataset.editableVirtual === "true") duplicateLinkMenu(id, event);
+      else virtualLinkMenu(id, event);
+    } else linkMenu(id, event);
     return;
   }
   const stashHead = target.closest<HTMLElement>(".stash-head");

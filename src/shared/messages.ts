@@ -2,7 +2,19 @@ import type { BackupInterval, BackupSummary } from "../core/backup";
 import type { Library, TrashEntry } from "../core/model";
 import type { OneTabStash } from "../core/onetab";
 
-export type LanguageSetting = "auto" | "zh_CN" | "en";
+export const LANGUAGE_SETTINGS = [
+  "auto",
+  "zh_CN",
+  "en",
+  "ja",
+  "ko",
+  "es",
+  "fr",
+  "de",
+  "pt_BR",
+  "ru",
+] as const;
+export type LanguageSetting = (typeof LANGUAGE_SETTINGS)[number];
 export type ThemeSetting = "system" | "light" | "dark";
 export type StashScope = "all" | "current";
 
@@ -18,6 +30,8 @@ export interface Settings {
   leftClickAction: StashScope;
   menuStashAll: boolean;
   menuStashCurrent: boolean;
+  /** Show the Starred virtual category block on the all-categories page. */
+  showStarred: boolean;
   /** Show the virtual TOP10 links block on the all-categories page. */
   showTop10: boolean;
   /** Show the computed duplicate-URLs virtual category. */
@@ -62,6 +76,7 @@ export type Req =
       categoryId?: string;
     }
   | { type: "links:refresh-icons"; ids: string[] }
+  | { type: "duplicates:cleanup" }
   | {
       type: "links:move";
       ids: string[];

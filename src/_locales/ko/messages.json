@@ -1,0 +1,938 @@
+{
+  "extName": {
+    "message": "TabDrawer"
+  },
+  "extDescription": {
+    "message": "TabDrawer: 카테고리와 보관을 위한 로컬 우선 라이브러리, 언제든지 내보내기"
+  },
+  "actionTitle": {
+    "message": "현재 창의 탭을 TabDrawer에 보관"
+  },
+  "commandOpenLibrary": {
+    "message": "TabDrawer 열기"
+  },
+  "contextOpenLibrary": {
+    "message": "TabDrawer 열기"
+  },
+  "categoryUncategorized": {
+    "message": "미분류"
+  },
+  "commonAll": {
+    "message": "전체"
+  },
+  "commonTrash": {
+    "message": "휴지통"
+  },
+  "commonRestore": {
+    "message": "복원"
+  },
+  "commonRename": {
+    "message": "이름 변경"
+  },
+  "commonDelete": {
+    "message": "삭제"
+  },
+  "commonOpen": {
+    "message": "열기"
+  },
+  "commonImport": {
+    "message": "스마트 가져오기"
+  },
+  "commonImportNow": {
+    "message": "가져오기"
+  },
+  "commonImportPaste": {
+    "message": "클립보드에서 가져오기"
+  },
+  "commonImportPasteHint": {
+    "message": "OneTab 텍스트, URL 목록 또는 TabDrawer JSON 붙여넣기"
+  },
+  "libraryExportHint": {
+    "message": "전체 카테고리 트리 JSON, 다시 가져오기 가능"
+  },
+  "commonImportExport": {
+    "message": "가져오기 / 내보내기"
+  },
+  "commonExport": {
+    "message": "JSON 내보내기"
+  },
+  "commonExportFlat": {
+    "message": "플랫 JSON 내보내기"
+  },
+  "commonExportFlatHint": {
+    "message": "링크당 한 줄, 카테고리 경로 포함. 외부 도구용이며 다시 가져올 수 없습니다."
+  },
+  "commonSettings": {
+    "message": "설정"
+  },
+  "libraryImportHint": {
+    "message": "TabDrawer JSON, OneTab HTML 또는 URL 목록을 자동으로 인식합니다"
+  },
+  "commonLinks": {
+    "message": "링크 $1개"
+  },
+  "commonSubcategories": {
+    "message": "하위 카테고리 $1개"
+  },
+  "commonEmptyStash": {
+    "message": "빈 보관"
+  },
+  "commonNoStash": {
+    "message": "링크 없음"
+  },
+  "commonSearchPlaceholder": {
+    "message": "제목, URL 또는 메모 검색…"
+  },
+  "commonNewCategory": {
+    "message": "+ 새 카테고리"
+  },
+  "commonNewSubcategory": {
+    "message": "새 하위 카테고리"
+  },
+  "treeToggle": {
+    "message": "펼치기 또는 접기"
+  },
+  "commonMove": {
+    "message": "이동"
+  },
+  "commonCancel": {
+    "message": "취소"
+  },
+  "commonConfirm": {
+    "message": "확인"
+  },
+  "commonRetry": {
+    "message": "다시 시도"
+  },
+  "libraryExportRaw": {
+    "message": "원시 데이터 내보내기"
+  },
+  "libraryExportCategory": {
+    "message": "JSON 내보내기"
+  },
+  "libraryUntitled": {
+    "message": "제목 없음"
+  },
+  "contextStashAll": {
+    "message": "모두 TabDrawer에 보관"
+  },
+  "contextStashCurrent": {
+    "message": "현재 탭만 TabDrawer에 보관"
+  },
+  "selectionCount": {
+    "message": "$1개 선택됨 / $2개 표시 중"
+  },
+  "selectionSelectAll": {
+    "message": "표시된 모든 페이지 선택"
+  },
+  "selectionSelectAllCount": {
+    "message": "표시된 모든 항목 선택 (링크 $1개)"
+  },
+  "selectionSelectStash": {
+    "message": "이 보관의 모든 링크 선택"
+  },
+  "selectionMoveTitle": {
+    "message": "링크 $1개 이동"
+  },
+  "selectionClear": {
+    "message": "선택 해제"
+  },
+  "moveRoot": {
+    "message": "루트"
+  },
+  "moveDialogTitle": {
+    "message": "“$1” 이동"
+  },
+  "moveDialogTarget": {
+    "message": "대상 위치"
+  },
+  "moveDialogConfirm": {
+    "message": "이동"
+  },
+  "pasteDialogTitle": {
+    "message": "클립보드에서 가져오기"
+  },
+  "pasteDialogHint": {
+    "message": "OneTab 텍스트(URL | 제목), 일반 URL 목록 또는 TabDrawer JSON을 지원합니다."
+  },
+  "pasteDialogLabel": {
+    "message": "가져올 내용"
+  },
+  "pasteDialogPlaceholder": {
+    "message": "여기에 붙여넣으세요…"
+  },
+  "libraryTitle": {
+    "message": "TabDrawer"
+  },
+  "libraryStash": {
+    "message": "현재 창을 TabDrawer에 보관"
+  },
+  "libraryCategories": {
+    "message": "카테고리"
+  },
+  "libraryAllCategories": {
+    "message": "모든 카테고리"
+  },
+  "libraryTopLevel": {
+    "message": "최상위 카테고리"
+  },
+  "librarySubcategories": {
+    "message": "하위 카테고리"
+  },
+  "libraryExpandAll": {
+    "message": "모두 펼치기"
+  },
+  "libraryCollapseAll": {
+    "message": "모두 접기"
+  },
+  "libraryStashes": {
+    "message": "보관"
+  },
+  "libraryNoStash": {
+    "message": "보관 없음"
+  },
+  "libraryEmptyCategory": {
+    "message": "이 카테고리에는 아직 하위 카테고리, 보관 또는 링크가 없습니다."
+  },
+  "libraryTrashEmpty": {
+    "message": "휴지통이 비어 있습니다."
+  },
+  "libraryTrashRetention": {
+    "message": "삭제된 항목은 30일 동안 보관된 후 제거됩니다."
+  },
+  "libraryTrashEmptyButton": {
+    "message": "휴지통 비우기"
+  },
+  "librarySearchEmpty": {
+    "message": "“$1”에 해당하는 링크가 없습니다."
+  },
+  "libraryCategoryMeta": {
+    "message": "링크 $1개"
+  },
+  "libraryCategoryMetaSubs": {
+    "message": "링크 $1개 · 하위 카테고리 $2개"
+  },
+  "libraryStashed": {
+    "message": "탭 $1개를 보관했습니다."
+  },
+  "libraryReadonly": {
+    "message": "데이터를 읽지 못했습니다($1). 읽기 전용 모드입니다."
+  },
+  "libraryQuarantine": {
+    "message": "레코드 $1개를 구문 분석할 수 없습니다. 해당 레코드는 로컬에 그대로 보관되고 목록에는 표시되지 않습니다. 원시 데이터를 내보내 확인할 수 있습니다."
+  },
+  "libraryActionFailed": {
+    "message": "작업 실패: $1"
+  },
+  "libraryImportDone": {
+    "message": "가져오기를 완료했습니다."
+  },
+  "libraryImportFailed": {
+    "message": "가져오기 실패: $1"
+  },
+  "libraryOneTabDone": {
+    "message": "보관 $1개, 링크 $2개를 가져왔습니다."
+  },
+  "libraryOneTabSkipped": {
+    "message": "보관 $1개, 링크 $2개를 가져왔으며 잘못된 링크 $3개를 건너뛰었습니다."
+  },
+  "libraryStashFailed": {
+    "message": "보관하지 못했습니다. 탭이 닫히지 않았습니다."
+  },
+  "libraryNoTabs": {
+    "message": "보관할 탭이 없습니다"
+  },
+  "libraryTrashMeta": {
+    "message": "$1 · 링크 $2개"
+  },
+  "libraryTrashKindLink": {
+    "message": "링크"
+  },
+  "libraryTrashKindStash": {
+    "message": "보관"
+  },
+  "libraryTrashKindCategory": {
+    "message": "카테고리"
+  },
+  "timeJustNow": {
+    "message": "방금"
+  },
+  "timeMinutesAgo": {
+    "message": "$1분 전"
+  },
+  "timeHoursAgo": {
+    "message": "$1시간 전"
+  },
+  "timeYesterday": {
+    "message": "어제"
+  },
+  "timeDaysAgo": {
+    "message": "$1일 전"
+  },
+  "promptCategoryName": {
+    "message": "새 카테고리 이름"
+  },
+  "promptSubcategoryName": {
+    "message": "새 하위 카테고리 이름"
+  },
+  "promptRenameCategory": {
+    "message": "카테고리 이름"
+  },
+  "promptRenameStash": {
+    "message": "보관 이름"
+  },
+  "promptCategoryTitle": {
+    "message": "새 카테고리"
+  },
+  "promptSubcategoryTitle": {
+    "message": "새 하위 카테고리"
+  },
+  "promptRenameCategoryTitle": {
+    "message": "카테고리 이름 변경"
+  },
+  "promptRenameStashTitle": {
+    "message": "보관 이름 변경"
+  },
+  "confirmDeleteLink": {
+    "message": "이 링크를 삭제할까요? 30일 동안 휴지통에 보관됩니다."
+  },
+  "confirmDeleteLinksTitle": {
+    "message": "선택한 링크를 삭제할까요?"
+  },
+  "confirmDeleteLinks": {
+    "message": "선택한 링크 $1개를 삭제할까요? 링크마다 각각의 휴지통 항목이 생기며 30일 동안 복원할 수 있습니다."
+  },
+  "confirmDeleteStash": {
+    "message": "이 보관을 삭제할까요? 30일 동안 휴지통에 보관됩니다."
+  },
+  "confirmDeleteCategory": {
+    "message": "이 카테고리와 그 안의 모든 항목을 삭제할까요? 30일 동안 휴지통에 보관됩니다."
+  },
+  "confirmEmptyTrash": {
+    "message": "휴지통을 비울까요? 모든 항목이 영구 삭제됩니다."
+  },
+  "confirmDeleteLinkTitle": {
+    "message": "링크를 삭제할까요?"
+  },
+  "confirmDeleteStashTitle": {
+    "message": "보관을 삭제할까요?"
+  },
+  "confirmDeleteCategoryTitle": {
+    "message": "카테고리를 삭제할까요?"
+  },
+  "confirmEmptyTrashTitle": {
+    "message": "휴지통을 비울까요?"
+  },
+  "importSummaryTitle": {
+    "message": "가져오기 완료"
+  },
+  "libraryImportSummary": {
+    "message": "카테고리 $1개, 보관 $2개, 링크 $3개를 추가했으며 $4개를 건너뛰었습니다."
+  },
+  "commonClose": {
+    "message": "닫기"
+  },
+  "optionsTitle": {
+    "message": "TabDrawer · 설정"
+  },
+  "optionsHeading": {
+    "message": "설정"
+  },
+  "optionsCloseAfterStash": {
+    "message": "보관 후 탭 닫기"
+  },
+  "optionsCloseHint": {
+    "message": "최소 한 개의 탭은 열린 상태로 유지됩니다."
+  },
+  "optionsAutoStash": {
+    "message": "보관 시 보관 자동 생성"
+  },
+  "optionsAutoStashHint": {
+    "message": "끄면 링크가 미분류에 바로 들어갑니다."
+  },
+  "optionsSectionStash": {
+    "message": "보관"
+  },
+  "optionsSectionAppearance": {
+    "message": "모양"
+  },
+  "optionsTheme": {
+    "message": "테마"
+  },
+  "optionsThemeSystem": {
+    "message": "시스템 설정"
+  },
+  "optionsThemeLight": {
+    "message": "라이트"
+  },
+  "optionsThemeDark": {
+    "message": "다크"
+  },
+  "optionsLanguage": {
+    "message": "인터페이스 언어"
+  },
+  "optionsLanguageAuto": {
+    "message": "브라우저 따르기"
+  },
+  "optionsLanguageZh": {
+    "message": "中文"
+  },
+  "optionsLanguageEn": {
+    "message": "English"
+  },
+  "optionsLanguageJa": {
+    "message": "日本語"
+  },
+  "optionsLanguageKo": {
+    "message": "한국어"
+  },
+  "optionsLanguageEs": {
+    "message": "Español"
+  },
+  "optionsLanguageFr": {
+    "message": "Français"
+  },
+  "optionsLanguageDe": {
+    "message": "Deutsch"
+  },
+  "optionsLanguagePtBr": {
+    "message": "Português (Brasil)"
+  },
+  "optionsLanguageRu": {
+    "message": "Русский"
+  },
+  "optionsShowStarred": {
+    "message": "별표 카테고리"
+  },
+  "optionsShowStarredHint": {
+    "message": "별표한 링크를 표시합니다. 없으면 자동으로 숨겨집니다."
+  },
+  "optionsShowTop10": {
+    "message": "TOP 카테고리"
+  },
+  "optionsShowTop10Hint": {
+    "message": "누적 열기 횟수 상위 10개를 표시합니다. 없으면 자동으로 숨겨집니다."
+  },
+  "optionsDetectDuplicates": {
+    "message": "중복 링크 카테고리"
+  },
+  "optionsDetectDuplicatesHint": {
+    "message": "정규화된 URL로 그룹화합니다. 중복이 없으면 자동으로 숨겨지며 자동 병합·삭제는 하지 않습니다."
+  },
+  "optionsSectionMouse": {
+    "message": "마우스"
+  },
+  "optionsLeftClick": {
+    "message": "아이콘 왼쪽 클릭"
+  },
+  "optionsLeftClickAll": {
+    "message": "모두 TabDrawer에 보관"
+  },
+  "optionsLeftClickCurrent": {
+    "message": "현재 탭만 TabDrawer에 보관"
+  },
+  "optionsRightMenu": {
+    "message": "확장 아이콘 우클릭 메뉴"
+  },
+  "optionsMenuStashAll": {
+    "message": "“모두 TabDrawer에 보관” 표시"
+  },
+  "optionsMenuStashCurrent": {
+    "message": "“현재 탭만 TabDrawer에 보관” 표시"
+  },
+  "optionsSectionShortcut": {
+    "message": "단축키"
+  },
+  "optionsShortcut": {
+    "message": "TabDrawer 열기"
+  },
+  "optionsShortcutUnknown": {
+    "message": "설정 안 됨"
+  },
+  "optionsOpenShortcutSettings": {
+    "message": "단축키 설정"
+  },
+  "optionsOpenShortcutsFailed": {
+    "message": "열지 못했습니다. 방문해 주세요: $1"
+  },
+  "optionsSaved": {
+    "message": "저장됨"
+  },
+  "optionsSaveFailed": {
+    "message": "저장 실패: $1"
+  },
+  "optionsBack": {
+    "message": "뒤로"
+  },
+  "optionsSectionAbout": {
+    "message": "정보"
+  },
+  "optionsAboutVersion": {
+    "message": "버전"
+  },
+  "optionsAboutPermissions": {
+    "message": "권한"
+  },
+  "optionsAboutLicense": {
+    "message": "라이선스"
+  },
+  "optionsAboutSource": {
+    "message": "오픈 소스 프로젝트"
+  },
+  "stashDefaultName": {
+    "message": "보관 $1"
+  },
+  "oneTabStashName": {
+    "message": "가져온 보관 $1"
+  },
+  "oneTabCategoryName": {
+    "message": "가져온 $1"
+  },
+  "importSuffix": {
+    "message": " (가져온 $1)"
+  },
+  "badgeStashed": {
+    "message": "탭 $1개 보관 완료"
+  },
+  "badgeStashedSkipped": {
+    "message": "탭 $1개 보관, 내부 페이지 $2개 건너뜀"
+  },
+  "badgeNoTabs": {
+    "message": "보관할 탭 없음"
+  },
+  "badgeFailed": {
+    "message": "보관 실패, 탭이 닫히지 않음"
+  },
+  "optionsSectionBackup": {
+    "message": "백업"
+  },
+  "optionsBackupHint": {
+    "message": "스냅샷 최대 5개, 휴지통 제외. 백업에 실패해도 진행 중인 작업을 막지 않습니다."
+  },
+  "optionsBackupInterval": {
+    "message": "자동 백업 간격"
+  },
+  "optionsBackupOff": {
+    "message": "끔"
+  },
+  "optionsBackupDaily": {
+    "message": "매일"
+  },
+  "optionsBackupWeekly": {
+    "message": "매주"
+  },
+  "optionsBackupMonthly": {
+    "message": "매월"
+  },
+  "optionsBackupLast": {
+    "message": "마지막 백업"
+  },
+  "optionsBackupNever": {
+    "message": "아직 백업 없음"
+  },
+  "optionsBackupNow": {
+    "message": "지금 백업"
+  },
+  "optionsBackupCreated": {
+    "message": "백업 생성됨"
+  },
+  "optionsBackupRestored": {
+    "message": "백업 복원됨"
+  },
+  "optionsBackupFailed": {
+    "message": "백업 실패: $1"
+  },
+  "optionsBackupCounts": {
+    "message": "카테고리 $1개 / 보관 $2개 / 링크 $3개"
+  },
+  "backupReasonInterval": {
+    "message": "예약"
+  },
+  "backupReasonBeforeDelete": {
+    "message": "삭제 전"
+  },
+  "backupReasonBeforeEmptyTrash": {
+    "message": "휴지통 비우기 전"
+  },
+  "backupReasonBeforeImport": {
+    "message": "가져오기 전"
+  },
+  "backupReasonBeforeRestore": {
+    "message": "복원 전"
+  },
+  "backupReasonManual": {
+    "message": "수동"
+  },
+  "confirmRestoreBackupTitle": {
+    "message": "백업을 복원할까요?"
+  },
+  "confirmRestoreBackupBody": {
+    "message": "카테고리 트리가 $1의 백업으로 교체됩니다. 휴지통은 유지되며 현재 상태는 먼저 백업으로 저장됩니다."
+  },
+  "errorE_STORAGE_READ": {
+    "message": "데이터를 읽지 못했습니다. 읽기 전용 모드입니다."
+  },
+  "errorE_STORAGE_WRITE": {
+    "message": "저장하지 못했습니다. 다시 시도해 주세요."
+  },
+  "errorE_SCHEMA_NEWER": {
+    "message": "더 최신 버전의 파일입니다. 먼저 확장을 업데이트해 주세요."
+  },
+  "errorE_BAD_FILE": {
+    "message": "이 파일을 구문 분석할 수 없습니다."
+  },
+  "errorE_FILE_TOO_LARGE": {
+    "message": "파일이 20MB 제한을 초과합니다."
+  },
+  "errorE_IMPORT_EMPTY": {
+    "message": "이 파일에서 링크를 찾을 수 없습니다."
+  },
+  "errorE_IMPORT_TOO_DEEP": {
+    "message": "파일이 너무 깊거나 커서 가져올 수 없습니다."
+  },
+  "errorE_MOVE_INVALID": {
+    "message": "허용되지 않는 이동입니다."
+  },
+  "errorE_CYCLE": {
+    "message": "카테고리를 자기 자신이나 하위 카테고리로 이동할 수 없습니다."
+  },
+  "errorE_TARGET_GONE": {
+    "message": "대상이 더 이상 존재하지 않습니다. 새로고침 후 다시 시도해 주세요."
+  },
+  "errorE_NO_TABS": {
+    "message": "이 창에 보관할 탭이 없습니다."
+  },
+  "errorE_UNKNOWN": {
+    "message": "문제가 발생했습니다. 다시 시도해 주세요."
+  },
+  "stashMove": {
+    "message": "보관 이동"
+  },
+  "stashRename": {
+    "message": "보관 이름 변경"
+  },
+  "stashDelete": {
+    "message": "보관 및 링크 삭제"
+  },
+  "stashDeleteTitle": {
+    "message": "이 보관을 삭제할까요?"
+  },
+  "stashDeleteBody": {
+    "message": "링크 $1개도 함께 휴지통으로 이동하며 30일 동안 복원할 수 있습니다."
+  },
+  "stashUnstash": {
+    "message": "보관 해제"
+  },
+  "stashUnstashTitle": {
+    "message": "이 링크들의 보관을 해제할까요?"
+  },
+  "stashUnstashBody": {
+    "message": "링크는 원래 카테고리에 “보관 없음”으로 남습니다."
+  },
+  "optionsExportSnapshot": {
+    "message": "내보내기"
+  },
+  "optionsBackupListTitle": {
+    "message": "백업 기록 ($1)"
+  },
+  "confirmDeleteBackupTitle": {
+    "message": "이 백업을 삭제할까요?"
+  },
+  "confirmDeleteBackupBody": {
+    "message": "$1의 백업이 영구 삭제됩니다."
+  },
+  "optionsBackupDeleted": {
+    "message": "백업 삭제됨"
+  },
+  "libraryQuarantineClear": {
+    "message": "지우기"
+  },
+  "confirmClearQuarantineTitle": {
+    "message": "구문 분석할 수 없는 레코드를 지울까요?"
+  },
+  "confirmClearQuarantineBody": {
+    "message": "레코드 $1개가 영구 삭제되며 복구할 수 없습니다. 사본이 필요하면 먼저 원시 데이터를 내보내세요."
+  },
+  "commonEdit": {
+    "message": "편집"
+  },
+  "commonSave": {
+    "message": "저장"
+  },
+  "commonOpenAll": {
+    "message": "모두 열기"
+  },
+  "commonCopyLink": {
+    "message": "링크 복사"
+  },
+  "commonMoveToCategory": {
+    "message": "카테고리로 이동…"
+  },
+  "commonAddToStash": {
+    "message": "보관에 추가…"
+  },
+  "commonRemoveFromStash": {
+    "message": "보관에서 제거"
+  },
+  "librarySearchTitle": {
+    "message": "검색 결과"
+  },
+  "librarySearchMeta": {
+    "message": "링크 $1개 찾음"
+  },
+  "editLinkTitle": {
+    "message": "링크 편집"
+  },
+  "editLinkTitleLabel": {
+    "message": "제목"
+  },
+  "editLinkUrlLabel": {
+    "message": "URL"
+  },
+  "editLinkNotesLabel": {
+    "message": "메모"
+  },
+  "editLinkIconLabel": {
+    "message": "아이콘"
+  },
+  "editLinkIconLatest": {
+    "message": "최신 아이콘으로 업데이트"
+  },
+  "editLinkIconClear": {
+    "message": "아이콘 지우기"
+  },
+  "editLinkTime": {
+    "message": "보관 시간: $1"
+  },
+  "editLinkUrlInvalid": {
+    "message": "URL은 http:// 또는 https://로 시작해야 합니다"
+  },
+  "dragMoveLinks": {
+    "message": "링크 $1개 이동"
+  },
+  "libraryBackupWarning": {
+    "message": "변경 사항은 저장되었지만 백업 스냅샷을 만들지 못했습니다."
+  },
+  "commonUnstash": {
+    "message": "보관 해제"
+  },
+  "libraryRefreshIcons": {
+    "message": "아이콘 새로고침"
+  },
+  "confirmRefreshIconsTitle": {
+    "message": "링크 아이콘을 새로고침할까요?"
+  },
+  "confirmRefreshIconsBody": {
+    "message": "링크 $1개의 아이콘을 새로고침합니다. 사용자 지정 또는 사전 설정 아이콘은 각 사이트의 favicon으로 대체됩니다."
+  },
+  "libraryIconsRefreshed": {
+    "message": "링크 아이콘 $1개를 새로고침했으며 $2개를 건너뛰었습니다."
+  },
+  "libraryStarred": {
+    "message": "별표 카테고리"
+  },
+  "libraryStarredHint": {
+    "message": "최근에 별표한 항목이 먼저"
+  },
+  "libraryTop10Title": {
+    "message": "TOP 카테고리"
+  },
+  "libraryTop10Hint": {
+    "message": "총 열기 횟수 기준 · 최대 링크 10개"
+  },
+  "libraryTop10Empty": {
+    "message": "아직 열기 기록이 없습니다. 링크를 열면 가장 많이 연 링크 10개가 여기에 표시됩니다."
+  },
+  "libraryTop10Error": {
+    "message": "열기 기록을 읽지 못했습니다."
+  },
+  "libraryTop10Loading": {
+    "message": "열기 기록을 불러오는 중…"
+  },
+  "libraryTop10Rank": {
+    "message": "$1위"
+  },
+  "libraryDuplicatesTitle": {
+    "message": "중복 링크 카테고리"
+  },
+  "libraryDuplicatesHint": {
+    "message": "정규화된 URL이 동일한 링크를 그룹화합니다. 추적 매개변수와 프래그먼트는 무시됩니다. 자동으로 병합하거나 삭제하지 않습니다."
+  },
+  "libraryDuplicatesEmpty": {
+    "message": "중복 링크가 없습니다"
+  },
+  "libraryDuplicatesCleanupButton": {
+    "message": "모두 정리"
+  },
+  "libraryDuplicatesCleanupTitle": {
+    "message": "중복 링크를 정리할까요?"
+  },
+  "libraryDuplicatesCleanupConfirm": {
+    "message": "정리"
+  },
+  "libraryDuplicatesCleanupBody": {
+    "message": "전체 중복 링크: $1\n고유 링크 유지: $2\n삭제된 중복 링크: $3\n\n그룹마다 링크 하나(목록의 첫 번째)를 유지합니다. 나머지는 새 보관으로 함께 휴지통에 이동합니다."
+  },
+  "libraryDuplicatesCleanupStashName": {
+    "message": "중복 정리 $1"
+  },
+  "libraryDuplicatesCleanupDone": {
+    "message": "중복 링크 $1개를 새 보관으로 휴지통에 이동했습니다."
+  },
+  "libraryLinkSortLabel": {
+    "message": "링크 정렬"
+  },
+  "librarySortManual": {
+    "message": "순서"
+  },
+  "librarySortTitle": {
+    "message": "제목"
+  },
+  "librarySortUrl": {
+    "message": "URL"
+  },
+  "librarySortCaptured": {
+    "message": "날짜"
+  },
+  "librarySortDirection": {
+    "message": "오름차순 또는 내림차순 전환"
+  },
+  "libraryOpenCount": {
+    "message": "$1회"
+  },
+  "linkStar": {
+    "message": "별표 추가"
+  },
+  "linkUnstar": {
+    "message": "별표 해제"
+  },
+  "libraryNoLinksToRefresh": {
+    "message": "새로고침할 링크가 없습니다."
+  },
+  "statsTitle": {
+    "message": "통계"
+  },
+  "statsMeta": {
+    "message": "링크 열기만 기록 · 이 기기에 저장"
+  },
+  "statsPeriodLabel": {
+    "message": "통계 기간"
+  },
+  "statsPeriodWeek": {
+    "message": "이번 주"
+  },
+  "statsPeriodMonth": {
+    "message": "이번 달"
+  },
+  "statsPeriodYear": {
+    "message": "올해"
+  },
+  "statsFrom": {
+    "message": "$1부터"
+  },
+  "statsTotalOpens": {
+    "message": "총 열기 횟수"
+  },
+  "statsAllHistory": {
+    "message": "전체 열기 기록"
+  },
+  "statsPeriodOpensLabel": {
+    "message": "$1 열기 횟수"
+  },
+  "statsInPeriod": {
+    "message": "선택한 기간 내"
+  },
+  "statsLinksWithOpens": {
+    "message": "열기 기록이 있는 링크"
+  },
+  "statsLinksTotal": {
+    "message": "전체 링크 $1개"
+  },
+  "statsLastOpened": {
+    "message": "마지막 열기"
+  },
+  "statsLocalTime": {
+    "message": "현지 시간"
+  },
+  "statsLinkTableTitle": {
+    "message": "링크 열기"
+  },
+  "statsLinkTableHint": {
+    "message": "선택한 기간의 열기 횟수 순"
+  },
+  "statsColumnLink": {
+    "message": "링크"
+  },
+  "statsColumnCategory": {
+    "message": "카테고리"
+  },
+  "statsColumnPeriodOpens": {
+    "message": "이번 기간"
+  },
+  "statsColumnTotalOpens": {
+    "message": "누적"
+  },
+  "statsColumnLastOpened": {
+    "message": "마지막 열기"
+  },
+  "statsColumnProperties": {
+    "message": "속성"
+  },
+  "statsRecordsTitle": {
+    "message": "열기 기록"
+  },
+  "statsRecordsMeta": {
+    "message": "$1 · 레코드 $2개"
+  },
+  "statsColumnOpenedAt": {
+    "message": "연 시각"
+  },
+  "statsEmptyPeriod": {
+    "message": "선택한 기간에 열기 기록이 없습니다."
+  },
+  "statsNoLinks": {
+    "message": "링크가 없습니다."
+  },
+  "statsClear": {
+    "message": "통계 지우기…"
+  },
+  "confirmClearStatsTitle": {
+    "message": "통계를 지울까요?"
+  },
+  "confirmClearStatsBody": {
+    "message": "기록된 모든 열기 시간과 기간별 횟수가 삭제됩니다. 링크와 카테고리는 변경되지 않습니다."
+  },
+  "statsClearButton": {
+    "message": "통계 지우기"
+  },
+  "statsUnavailable": {
+    "message": "통계를 사용할 수 없습니다."
+  },
+  "statsLoading": {
+    "message": "불러오는 중…"
+  },
+  "statsNote": {
+    "message": "연도별로 나누어 로컬에 저장되며 업로드되지 않고 JSON 내보내기에 포함되지 않습니다. 기간은 현지 시간대를 기준으로 하며 주는 월요일 00:00, 월은 1일, 년은 1월 1일부터 시작합니다."
+  },
+  "editStatsTitle": {
+    "message": "열기 통계"
+  },
+  "editStatsTotal": {
+    "message": "총 열기: $1회"
+  },
+  "editStatsLast": {
+    "message": "마지막 열기: $1"
+  },
+  "editStatsPeriod": {
+    "message": "기간"
+  },
+  "editStatsPeriodOpens": {
+    "message": "기간 내 열기: $1회"
+  },
+  "editStatsRecords": {
+    "message": "열기 기록"
+  },
+  "editStatsEmpty": {
+    "message": "아직 열기 기록이 없습니다."
+  }
+}

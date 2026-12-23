@@ -1,0 +1,938 @@
+{
+  "extName": {
+    "message": "TabDrawer"
+  },
+  "extDescription": {
+    "message": "TabDrawer: カテゴリとスタッシュを管理するローカルファーストのライブラリ。いつでもエクスポートできます。"
+  },
+  "actionTitle": {
+    "message": "現在のウィンドウのタブをTabDrawerにスタッシュ"
+  },
+  "commandOpenLibrary": {
+    "message": "TabDrawerを開く"
+  },
+  "contextOpenLibrary": {
+    "message": "TabDrawerを開く"
+  },
+  "categoryUncategorized": {
+    "message": "未分類"
+  },
+  "commonAll": {
+    "message": "すべて"
+  },
+  "commonTrash": {
+    "message": "ごみ箱"
+  },
+  "commonRestore": {
+    "message": "復元"
+  },
+  "commonRename": {
+    "message": "名前を変更"
+  },
+  "commonDelete": {
+    "message": "削除"
+  },
+  "commonOpen": {
+    "message": "開く"
+  },
+  "commonImport": {
+    "message": "スマートインポート"
+  },
+  "commonImportNow": {
+    "message": "インポート"
+  },
+  "commonImportPaste": {
+    "message": "クリップボードからインポート"
+  },
+  "commonImportPasteHint": {
+    "message": "OneTabのテキスト、URLリスト、またはTabDrawer JSONを貼り付け"
+  },
+  "libraryExportHint": {
+    "message": "完全なカテゴリツリーのJSON。再インポート可能"
+  },
+  "commonImportExport": {
+    "message": "インポート / エクスポート"
+  },
+  "commonExport": {
+    "message": "JSONをエクスポート"
+  },
+  "commonExportFlat": {
+    "message": "フラットJSONをエクスポート"
+  },
+  "commonExportFlatHint": {
+    "message": "1行につき1つのリンク（カテゴリパス付き）。外部ツール用で、再インポートには使えません。"
+  },
+  "commonSettings": {
+    "message": "設定"
+  },
+  "libraryImportHint": {
+    "message": "TabDrawer JSON、OneTab HTML、URLリストを自動で判別します"
+  },
+  "commonLinks": {
+    "message": "$1 個のリンク"
+  },
+  "commonSubcategories": {
+    "message": "$1 個のサブカテゴリ"
+  },
+  "commonEmptyStash": {
+    "message": "空のスタッシュ"
+  },
+  "commonNoStash": {
+    "message": "リンクなし"
+  },
+  "commonSearchPlaceholder": {
+    "message": "タイトル、URL、メモを検索…"
+  },
+  "commonNewCategory": {
+    "message": "+ 新しいカテゴリ"
+  },
+  "commonNewSubcategory": {
+    "message": "新しいサブカテゴリ"
+  },
+  "treeToggle": {
+    "message": "展開または折りたたみ"
+  },
+  "commonMove": {
+    "message": "移動"
+  },
+  "commonCancel": {
+    "message": "キャンセル"
+  },
+  "commonConfirm": {
+    "message": "OK"
+  },
+  "commonRetry": {
+    "message": "再試行"
+  },
+  "libraryExportRaw": {
+    "message": "生データをエクスポート"
+  },
+  "libraryExportCategory": {
+    "message": "JSONをエクスポート"
+  },
+  "libraryUntitled": {
+    "message": "無題"
+  },
+  "contextStashAll": {
+    "message": "すべてをTabDrawerにスタッシュ"
+  },
+  "contextStashCurrent": {
+    "message": "現在のタブをTabDrawerにスタッシュ"
+  },
+  "selectionCount": {
+    "message": "$1 件選択 / $2 件表示"
+  },
+  "selectionSelectAll": {
+    "message": "表示中のすべてのページを選択"
+  },
+  "selectionSelectAllCount": {
+    "message": "表示中をすべて選択（$1 個のリンク）"
+  },
+  "selectionSelectStash": {
+    "message": "このスタッシュのすべてのリンクを選択"
+  },
+  "selectionMoveTitle": {
+    "message": "$1 個のリンクを移動"
+  },
+  "selectionClear": {
+    "message": "選択を解除"
+  },
+  "moveRoot": {
+    "message": "ルート"
+  },
+  "moveDialogTitle": {
+    "message": "「$1」を移動"
+  },
+  "moveDialogTarget": {
+    "message": "移動先"
+  },
+  "moveDialogConfirm": {
+    "message": "移動"
+  },
+  "pasteDialogTitle": {
+    "message": "クリップボードからインポート"
+  },
+  "pasteDialogHint": {
+    "message": "OneTabのテキスト（URL | タイトル）、プレーンなURLリスト、またはTabDrawer JSONに対応しています。"
+  },
+  "pasteDialogLabel": {
+    "message": "インポートする内容"
+  },
+  "pasteDialogPlaceholder": {
+    "message": "ここに貼り付け…"
+  },
+  "libraryTitle": {
+    "message": "TabDrawer"
+  },
+  "libraryStash": {
+    "message": "現在のウィンドウをTabDrawerにスタッシュ"
+  },
+  "libraryCategories": {
+    "message": "カテゴリ"
+  },
+  "libraryAllCategories": {
+    "message": "すべてのカテゴリ"
+  },
+  "libraryTopLevel": {
+    "message": "トップレベルカテゴリ"
+  },
+  "librarySubcategories": {
+    "message": "サブカテゴリ"
+  },
+  "libraryExpandAll": {
+    "message": "すべて展開"
+  },
+  "libraryCollapseAll": {
+    "message": "すべて折りたたむ"
+  },
+  "libraryStashes": {
+    "message": "スタッシュ"
+  },
+  "libraryNoStash": {
+    "message": "スタッシュなし"
+  },
+  "libraryEmptyCategory": {
+    "message": "このカテゴリにはまだサブカテゴリ、スタッシュ、リンクがありません。"
+  },
+  "libraryTrashEmpty": {
+    "message": "ごみ箱は空です。"
+  },
+  "libraryTrashRetention": {
+    "message": "削除された項目は30日間保持され、その後削除されます。"
+  },
+  "libraryTrashEmptyButton": {
+    "message": "ごみ箱を空にする"
+  },
+  "librarySearchEmpty": {
+    "message": "「$1」に一致するリンクはありません。"
+  },
+  "libraryCategoryMeta": {
+    "message": "$1 個のリンク"
+  },
+  "libraryCategoryMetaSubs": {
+    "message": "$1 個のリンク · $2 個のサブカテゴリ"
+  },
+  "libraryStashed": {
+    "message": "$1 個のタブをスタッシュしました。"
+  },
+  "libraryReadonly": {
+    "message": "データの読み込みに失敗しました（$1）。読み取り専用モードです。"
+  },
+  "libraryQuarantine": {
+    "message": "$1 件のレコードを解析できませんでした。ローカルにそのまま保持され、リストには表示されません。詳細を確認するには生データをエクスポートしてください。"
+  },
+  "libraryActionFailed": {
+    "message": "操作に失敗しました：$1"
+  },
+  "libraryImportDone": {
+    "message": "インポートが完了しました。"
+  },
+  "libraryImportFailed": {
+    "message": "インポートに失敗しました：$1"
+  },
+  "libraryOneTabDone": {
+    "message": "$1 個のスタッシュ、$2 個のリンクをインポートしました。"
+  },
+  "libraryOneTabSkipped": {
+    "message": "$1 個のスタッシュ、$2 個のリンクをインポートしました。$3 個の無効なリンクはスキップしました。"
+  },
+  "libraryStashFailed": {
+    "message": "スタッシュに失敗しました。タブは閉じられていません"
+  },
+  "libraryNoTabs": {
+    "message": "スタッシュするタブがありません"
+  },
+  "libraryTrashMeta": {
+    "message": "$1 · $2 個のリンク"
+  },
+  "libraryTrashKindLink": {
+    "message": "リンク"
+  },
+  "libraryTrashKindStash": {
+    "message": "スタッシュ"
+  },
+  "libraryTrashKindCategory": {
+    "message": "カテゴリ"
+  },
+  "timeJustNow": {
+    "message": "たった今"
+  },
+  "timeMinutesAgo": {
+    "message": "$1 分前"
+  },
+  "timeHoursAgo": {
+    "message": "$1 時間前"
+  },
+  "timeYesterday": {
+    "message": "昨日"
+  },
+  "timeDaysAgo": {
+    "message": "$1 日前"
+  },
+  "promptCategoryName": {
+    "message": "新しいカテゴリの名前"
+  },
+  "promptSubcategoryName": {
+    "message": "新しいサブカテゴリの名前"
+  },
+  "promptRenameCategory": {
+    "message": "カテゴリ名"
+  },
+  "promptRenameStash": {
+    "message": "スタッシュ名"
+  },
+  "promptCategoryTitle": {
+    "message": "新しいカテゴリ"
+  },
+  "promptSubcategoryTitle": {
+    "message": "新しいサブカテゴリ"
+  },
+  "promptRenameCategoryTitle": {
+    "message": "カテゴリ名を変更"
+  },
+  "promptRenameStashTitle": {
+    "message": "スタッシュ名を変更"
+  },
+  "confirmDeleteLink": {
+    "message": "このリンクを削除しますか？ごみ箱に移動し、30日間は復元できます。"
+  },
+  "confirmDeleteLinksTitle": {
+    "message": "選択したリンクを削除しますか？"
+  },
+  "confirmDeleteLinks": {
+    "message": "選択した $1 個のリンクを削除しますか？それぞれが個別のごみ箱項目になり、30日間は復元できます。"
+  },
+  "confirmDeleteStash": {
+    "message": "このスタッシュを削除しますか？ごみ箱に移動し、30日間は復元できます。"
+  },
+  "confirmDeleteCategory": {
+    "message": "このカテゴリとその内容をすべて削除しますか？ごみ箱に移動し、30日間は復元できます。"
+  },
+  "confirmEmptyTrash": {
+    "message": "ごみ箱を空にしますか？すべての内容が完全に削除されます。"
+  },
+  "confirmDeleteLinkTitle": {
+    "message": "リンクを削除しますか？"
+  },
+  "confirmDeleteStashTitle": {
+    "message": "スタッシュを削除しますか？"
+  },
+  "confirmDeleteCategoryTitle": {
+    "message": "カテゴリを削除しますか？"
+  },
+  "confirmEmptyTrashTitle": {
+    "message": "ごみ箱を空にしますか？"
+  },
+  "importSummaryTitle": {
+    "message": "インポートが完了しました"
+  },
+  "libraryImportSummary": {
+    "message": "$1 個のカテゴリ、$2 個のスタッシュ、$3 個のリンクを追加しました。$4 個はスキップしました。"
+  },
+  "commonClose": {
+    "message": "閉じる"
+  },
+  "optionsTitle": {
+    "message": "TabDrawer · 設定"
+  },
+  "optionsHeading": {
+    "message": "設定"
+  },
+  "optionsCloseAfterStash": {
+    "message": "スタッシュ後にタブを閉じる"
+  },
+  "optionsCloseHint": {
+    "message": "少なくとも1つのタブは開いたままになります。"
+  },
+  "optionsAutoStash": {
+    "message": "スタッシュ時に新しいスタッシュを作成"
+  },
+  "optionsAutoStashHint": {
+    "message": "オフ：リンクは直接「未分類」に入ります。"
+  },
+  "optionsSectionStash": {
+    "message": "スタッシュ"
+  },
+  "optionsSectionAppearance": {
+    "message": "外観"
+  },
+  "optionsTheme": {
+    "message": "テーマ"
+  },
+  "optionsThemeSystem": {
+    "message": "システム"
+  },
+  "optionsThemeLight": {
+    "message": "ライト"
+  },
+  "optionsThemeDark": {
+    "message": "ダーク"
+  },
+  "optionsLanguage": {
+    "message": "表示言語"
+  },
+  "optionsLanguageAuto": {
+    "message": "ブラウザに従う"
+  },
+  "optionsLanguageZh": {
+    "message": "中文"
+  },
+  "optionsLanguageEn": {
+    "message": "English"
+  },
+  "optionsLanguageJa": {
+    "message": "日本語"
+  },
+  "optionsLanguageKo": {
+    "message": "한국어"
+  },
+  "optionsLanguageEs": {
+    "message": "Español"
+  },
+  "optionsLanguageFr": {
+    "message": "Français"
+  },
+  "optionsLanguageDe": {
+    "message": "Deutsch"
+  },
+  "optionsLanguagePtBr": {
+    "message": "Português (Brasil)"
+  },
+  "optionsLanguageRu": {
+    "message": "Русский"
+  },
+  "optionsShowStarred": {
+    "message": "スター付きカテゴリ"
+  },
+  "optionsShowStarredHint": {
+    "message": "スター付きリンクを表示。なければ自動で非表示。"
+  },
+  "optionsShowTop10": {
+    "message": "TOP カテゴリ"
+  },
+  "optionsShowTop10Hint": {
+    "message": "累計アクセス数上位10件を表示。なければ自動で非表示。"
+  },
+  "optionsDetectDuplicates": {
+    "message": "重複リンクカテゴリ"
+  },
+  "optionsDetectDuplicatesHint": {
+    "message": "正規化URLでグループ化。重複がなければ自動で非表示。自動統合・削除はしません。"
+  },
+  "optionsSectionMouse": {
+    "message": "マウス"
+  },
+  "optionsLeftClick": {
+    "message": "アイコンを左クリックしたとき"
+  },
+  "optionsLeftClickAll": {
+    "message": "すべてをTabDrawerにスタッシュ"
+  },
+  "optionsLeftClickCurrent": {
+    "message": "現在のタブのみTabDrawerにスタッシュ"
+  },
+  "optionsRightMenu": {
+    "message": "拡張機能アイコンの右クリックメニュー"
+  },
+  "optionsMenuStashAll": {
+    "message": "「すべてをTabDrawerにスタッシュ」を表示"
+  },
+  "optionsMenuStashCurrent": {
+    "message": "「現在のタブをTabDrawerにスタッシュ」を表示"
+  },
+  "optionsSectionShortcut": {
+    "message": "ショートカット"
+  },
+  "optionsShortcut": {
+    "message": "TabDrawerを開く"
+  },
+  "optionsShortcutUnknown": {
+    "message": "未設定"
+  },
+  "optionsOpenShortcutSettings": {
+    "message": "ショートカット設定"
+  },
+  "optionsOpenShortcutsFailed": {
+    "message": "開けませんでした。次のURLにアクセスしてください：$1"
+  },
+  "optionsSaved": {
+    "message": "保存しました"
+  },
+  "optionsSaveFailed": {
+    "message": "保存に失敗しました：$1"
+  },
+  "optionsBack": {
+    "message": "戻る"
+  },
+  "optionsSectionAbout": {
+    "message": "この拡張機能について"
+  },
+  "optionsAboutVersion": {
+    "message": "バージョン"
+  },
+  "optionsAboutPermissions": {
+    "message": "権限"
+  },
+  "optionsAboutLicense": {
+    "message": "ライセンス"
+  },
+  "optionsAboutSource": {
+    "message": "オープンソースプロジェクト"
+  },
+  "stashDefaultName": {
+    "message": "スタッシュ $1"
+  },
+  "oneTabStashName": {
+    "message": "インポートしたスタッシュ $1"
+  },
+  "oneTabCategoryName": {
+    "message": "インポート $1"
+  },
+  "importSuffix": {
+    "message": "（インポート $1）"
+  },
+  "badgeStashed": {
+    "message": "$1 個のタブをスタッシュしました"
+  },
+  "badgeStashedSkipped": {
+    "message": "$1 個をスタッシュし、$2 個の内部ページをスキップしました"
+  },
+  "badgeNoTabs": {
+    "message": "スタッシュするタブがありません"
+  },
+  "badgeFailed": {
+    "message": "スタッシュに失敗しました。タブは閉じられていません"
+  },
+  "optionsSectionBackup": {
+    "message": "バックアップ"
+  },
+  "optionsBackupHint": {
+    "message": "最大5件のスナップショットを保存します（ごみ箱は除く）。バックアップに失敗しても、進行中の操作がブロックされることはありません。"
+  },
+  "optionsBackupInterval": {
+    "message": "自動バックアップの間隔"
+  },
+  "optionsBackupOff": {
+    "message": "オフ"
+  },
+  "optionsBackupDaily": {
+    "message": "毎日"
+  },
+  "optionsBackupWeekly": {
+    "message": "毎週"
+  },
+  "optionsBackupMonthly": {
+    "message": "毎月"
+  },
+  "optionsBackupLast": {
+    "message": "前回のバックアップ"
+  },
+  "optionsBackupNever": {
+    "message": "バックアップはまだありません"
+  },
+  "optionsBackupNow": {
+    "message": "今すぐバックアップ"
+  },
+  "optionsBackupCreated": {
+    "message": "バックアップを作成しました"
+  },
+  "optionsBackupRestored": {
+    "message": "バックアップを復元しました"
+  },
+  "optionsBackupFailed": {
+    "message": "バックアップに失敗しました：$1"
+  },
+  "optionsBackupCounts": {
+    "message": "$1 カテゴリ / $2 スタッシュ / $3 リンク"
+  },
+  "backupReasonInterval": {
+    "message": "スケジュール"
+  },
+  "backupReasonBeforeDelete": {
+    "message": "削除前"
+  },
+  "backupReasonBeforeEmptyTrash": {
+    "message": "ごみ箱を空にする前"
+  },
+  "backupReasonBeforeImport": {
+    "message": "インポート前"
+  },
+  "backupReasonBeforeRestore": {
+    "message": "復元前"
+  },
+  "backupReasonManual": {
+    "message": "手動"
+  },
+  "confirmRestoreBackupTitle": {
+    "message": "バックアップを復元しますか？"
+  },
+  "confirmRestoreBackupBody": {
+    "message": "カテゴリツリーが $1 のバックアップに置き換えられます。ごみ箱は保持され、現在の状態は先にバックアップとして保存されます。"
+  },
+  "errorE_STORAGE_READ": {
+    "message": "データの読み込みに失敗しました。読み取り専用モードです。"
+  },
+  "errorE_STORAGE_WRITE": {
+    "message": "保存に失敗しました。もう一度お試しください。"
+  },
+  "errorE_SCHEMA_NEWER": {
+    "message": "このファイルは新しいバージョンのものです。先に拡張機能を更新してください。"
+  },
+  "errorE_BAD_FILE": {
+    "message": "このファイルは解析できません。"
+  },
+  "errorE_FILE_TOO_LARGE": {
+    "message": "ファイルが20MBの上限を超えています。"
+  },
+  "errorE_IMPORT_EMPTY": {
+    "message": "このファイルにはインポートできるリンクが見つかりませんでした。"
+  },
+  "errorE_IMPORT_TOO_DEEP": {
+    "message": "ファイルの階層が深すぎるか大きすぎるため、インポートできません。"
+  },
+  "errorE_MOVE_INVALID": {
+    "message": "この移動は許可されていません。"
+  },
+  "errorE_CYCLE": {
+    "message": "カテゴリを自分自身またはサブカテゴリに移動することはできません。"
+  },
+  "errorE_TARGET_GONE": {
+    "message": "対象はすでに存在しません。更新してから再試行してください。"
+  },
+  "errorE_NO_TABS": {
+    "message": "このウィンドウにはスタッシュするタブがありません。"
+  },
+  "errorE_UNKNOWN": {
+    "message": "問題が発生しました。もう一度お試しください。"
+  },
+  "stashMove": {
+    "message": "スタッシュを移動"
+  },
+  "stashRename": {
+    "message": "スタッシュ名を変更"
+  },
+  "stashDelete": {
+    "message": "スタッシュとリンクを削除"
+  },
+  "stashDeleteTitle": {
+    "message": "このスタッシュを削除しますか？"
+  },
+  "stashDeleteBody": {
+    "message": "このスタッシュの $1 個のリンクもごみ箱に移動します。30日間は復元できます。"
+  },
+  "stashUnstash": {
+    "message": "スタッシュ解除"
+  },
+  "stashUnstashTitle": {
+    "message": "このリンクのスタッシュを解除しますか？"
+  },
+  "stashUnstashBody": {
+    "message": "リンクは元のカテゴリに残り、「スタッシュなし」になります。"
+  },
+  "optionsExportSnapshot": {
+    "message": "エクスポート"
+  },
+  "optionsBackupListTitle": {
+    "message": "バックアップ履歴（$1）"
+  },
+  "confirmDeleteBackupTitle": {
+    "message": "このバックアップを削除しますか？"
+  },
+  "confirmDeleteBackupBody": {
+    "message": "$1 のバックアップが完全に削除されます。"
+  },
+  "optionsBackupDeleted": {
+    "message": "バックアップを削除しました"
+  },
+  "libraryQuarantineClear": {
+    "message": "クリア"
+  },
+  "confirmClearQuarantineTitle": {
+    "message": "解析できないレコードをクリアしますか？"
+  },
+  "confirmClearQuarantineBody": {
+    "message": "$1 件のレコードが完全に削除され、復元できません。コピーが必要な場合は、先に生データをエクスポートしてください。"
+  },
+  "commonEdit": {
+    "message": "編集"
+  },
+  "commonSave": {
+    "message": "保存"
+  },
+  "commonOpenAll": {
+    "message": "すべて開く"
+  },
+  "commonCopyLink": {
+    "message": "リンクをコピー"
+  },
+  "commonMoveToCategory": {
+    "message": "カテゴリに移動…"
+  },
+  "commonAddToStash": {
+    "message": "スタッシュに追加…"
+  },
+  "commonRemoveFromStash": {
+    "message": "スタッシュから削除"
+  },
+  "librarySearchTitle": {
+    "message": "検索結果"
+  },
+  "librarySearchMeta": {
+    "message": "$1 個のリンクが見つかりました"
+  },
+  "editLinkTitle": {
+    "message": "リンクを編集"
+  },
+  "editLinkTitleLabel": {
+    "message": "タイトル"
+  },
+  "editLinkUrlLabel": {
+    "message": "URL"
+  },
+  "editLinkNotesLabel": {
+    "message": "メモ"
+  },
+  "editLinkIconLabel": {
+    "message": "アイコン"
+  },
+  "editLinkIconLatest": {
+    "message": "最新のアイコンに更新"
+  },
+  "editLinkIconClear": {
+    "message": "アイコンをクリア"
+  },
+  "editLinkTime": {
+    "message": "保存日時：$1"
+  },
+  "editLinkUrlInvalid": {
+    "message": "URLは http:// または https:// で始まる必要があります"
+  },
+  "dragMoveLinks": {
+    "message": "$1 個のリンクを移動"
+  },
+  "libraryBackupWarning": {
+    "message": "変更は保存されましたが、バックアップスナップショットを作成できませんでした。"
+  },
+  "commonUnstash": {
+    "message": "スタッシュ解除"
+  },
+  "libraryRefreshIcons": {
+    "message": "アイコンを更新"
+  },
+  "confirmRefreshIconsTitle": {
+    "message": "リンクのアイコンを更新しますか？"
+  },
+  "confirmRefreshIconsBody": {
+    "message": "$1 個のリンクのアイコンを最新に更新します。カスタムアイコンやプリセットアイコンは各サイトのfaviconに置き換えられます。"
+  },
+  "libraryIconsRefreshed": {
+    "message": "$1 個のリンクアイコンを更新し、$2 個をスキップしました。"
+  },
+  "libraryStarred": {
+    "message": "スター付きカテゴリ"
+  },
+  "libraryStarredHint": {
+    "message": "最近スターを付けた順"
+  },
+  "libraryTop10Title": {
+    "message": "TOP カテゴリ"
+  },
+  "libraryTop10Hint": {
+    "message": "累計アクセス回数順 · 最大10個のリンク"
+  },
+  "libraryTop10Empty": {
+    "message": "まだアクセス履歴がありません。リンクを開くと、アクセス回数上位10個のリンクがここに表示されます。"
+  },
+  "libraryTop10Error": {
+    "message": "アクセス履歴を読み込めませんでした。"
+  },
+  "libraryTop10Loading": {
+    "message": "アクセス履歴を読み込み中…"
+  },
+  "libraryTop10Rank": {
+    "message": "$1 位"
+  },
+  "libraryDuplicatesTitle": {
+    "message": "重複リンクカテゴリ"
+  },
+  "libraryDuplicatesHint": {
+    "message": "正規化URLが同じリンクをグループ化します。トラッキングパラメータとフラグメントは無視されます。自動的な統合や削除は行いません。"
+  },
+  "libraryDuplicatesEmpty": {
+    "message": "重複リンクは見つかりませんでした"
+  },
+  "libraryDuplicatesCleanupButton": {
+    "message": "すべてクリーンアップ"
+  },
+  "libraryDuplicatesCleanupTitle": {
+    "message": "重複リンクをクリーンアップしますか？"
+  },
+  "libraryDuplicatesCleanupConfirm": {
+    "message": "クリーンアップ"
+  },
+  "libraryDuplicatesCleanupBody": {
+    "message": "重複リンクの合計：$1\n一意のリンクとして保持：$2\n削除される重複リンク：$3\n\n各グループにつき1つのリンク（リストの最初）を保持します。残りは新しいスタッシュにまとめられ、ごみ箱に移動されます。"
+  },
+  "libraryDuplicatesCleanupStashName": {
+    "message": "重複クリーンアップ $1"
+  },
+  "libraryDuplicatesCleanupDone": {
+    "message": "$1 個の重複リンクを新しいスタッシュにまとめてごみ箱に移動しました。"
+  },
+  "libraryLinkSortLabel": {
+    "message": "リンクの並び替え"
+  },
+  "librarySortManual": {
+    "message": "並び順"
+  },
+  "librarySortTitle": {
+    "message": "タイトル"
+  },
+  "librarySortUrl": {
+    "message": "URL"
+  },
+  "librarySortCaptured": {
+    "message": "日付"
+  },
+  "librarySortDirection": {
+    "message": "昇順・降順を切り替え"
+  },
+  "libraryOpenCount": {
+    "message": "$1 回"
+  },
+  "linkStar": {
+    "message": "スターを付ける"
+  },
+  "linkUnstar": {
+    "message": "スターを外す"
+  },
+  "libraryNoLinksToRefresh": {
+    "message": "更新するリンクがありません。"
+  },
+  "statsTitle": {
+    "message": "統計"
+  },
+  "statsMeta": {
+    "message": "記録されるのはリンクのアクセスのみ · このデバイスに保存"
+  },
+  "statsPeriodLabel": {
+    "message": "統計期間"
+  },
+  "statsPeriodWeek": {
+    "message": "今週"
+  },
+  "statsPeriodMonth": {
+    "message": "今月"
+  },
+  "statsPeriodYear": {
+    "message": "今年"
+  },
+  "statsFrom": {
+    "message": "$1 から"
+  },
+  "statsTotalOpens": {
+    "message": "累計アクセス回数"
+  },
+  "statsAllHistory": {
+    "message": "すべてのアクセス履歴"
+  },
+  "statsPeriodOpensLabel": {
+    "message": "$1のアクセス数"
+  },
+  "statsInPeriod": {
+    "message": "選択した期間内"
+  },
+  "statsLinksWithOpens": {
+    "message": "アクセス記録のあるリンク"
+  },
+  "statsLinksTotal": {
+    "message": "全 $1 個のリンク"
+  },
+  "statsLastOpened": {
+    "message": "最終アクセス"
+  },
+  "statsLocalTime": {
+    "message": "ローカル時間"
+  },
+  "statsLinkTableTitle": {
+    "message": "リンクのアクセス数"
+  },
+  "statsLinkTableHint": {
+    "message": "選択した期間内のアクセス回数順"
+  },
+  "statsColumnLink": {
+    "message": "リンク"
+  },
+  "statsColumnCategory": {
+    "message": "カテゴリ"
+  },
+  "statsColumnPeriodOpens": {
+    "message": "この期間"
+  },
+  "statsColumnTotalOpens": {
+    "message": "累計"
+  },
+  "statsColumnLastOpened": {
+    "message": "最終アクセス"
+  },
+  "statsColumnProperties": {
+    "message": "プロパティ"
+  },
+  "statsRecordsTitle": {
+    "message": "アクセス履歴"
+  },
+  "statsRecordsMeta": {
+    "message": "$1 · $2 件のレコード"
+  },
+  "statsColumnOpenedAt": {
+    "message": "アクセス日時"
+  },
+  "statsEmptyPeriod": {
+    "message": "選択した期間内にアクセスはありません。"
+  },
+  "statsNoLinks": {
+    "message": "リンクがありません。"
+  },
+  "statsClear": {
+    "message": "統計をクリア…"
+  },
+  "confirmClearStatsTitle": {
+    "message": "統計をクリアしますか？"
+  },
+  "confirmClearStatsBody": {
+    "message": "記録されたすべてのアクセス日時と期間のカウントを削除します。リンクとカテゴリは変更されません。"
+  },
+  "statsClearButton": {
+    "message": "統計をクリア"
+  },
+  "statsUnavailable": {
+    "message": "統計を利用できません。"
+  },
+  "statsLoading": {
+    "message": "読み込み中…"
+  },
+  "statsNote": {
+    "message": "このデバイスに年ごとに分けて保存されます。アップロードされず、JSONエクスポートにも含まれません。期間はローカルタイムゾーンで計算され、週は月曜00:00から、月は1日から、年は1月1日から始まります。"
+  },
+  "editStatsTitle": {
+    "message": "アクセス統計"
+  },
+  "editStatsTotal": {
+    "message": "累計アクセス回数：$1"
+  },
+  "editStatsLast": {
+    "message": "最終アクセス：$1"
+  },
+  "editStatsPeriod": {
+    "message": "期間"
+  },
+  "editStatsPeriodOpens": {
+    "message": "期間内のアクセス数：$1"
+  },
+  "editStatsRecords": {
+    "message": "アクセス履歴"
+  },
+  "editStatsEmpty": {
+    "message": "まだアクセス記録がありません。"
+  }
+}

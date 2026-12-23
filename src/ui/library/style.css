@@ -471,7 +471,8 @@ button:disabled {
 }
 .content-meta {
   color: var(--hint);
-  font-size: 0.72rem;
+  font-size: var(--font-size-hint);
+  line-height: var(--line-height-hint);
 }
 .crumbs {
   flex: none;
@@ -862,6 +863,9 @@ dialog::backdrop {
   font-size: 1rem;
   overflow-wrap: anywhere;
 }
+#confirm-text {
+  white-space: pre-line;
+}
 .move-field {
   display: flex;
   flex-direction: column;
@@ -1180,6 +1184,9 @@ body.is-dragging * {
 .type-duplicates {
   color: var(--type-link);
 }
+.type-starred {
+  color: var(--accent);
+}
 .list-sort {
   display: inline-flex;
   flex: none;
@@ -1260,7 +1267,8 @@ body.is-dragging * {
 .stats-card-sub {
   margin-top: 2px;
   color: var(--hint);
-  font-size: 0.7rem;
+  font-size: var(--font-size-hint);
+  line-height: var(--line-height-hint);
 }
 .stats-section {
   margin-top: 12px;
@@ -1346,7 +1354,8 @@ body.is-dragging * {
 .stats-empty {
   padding: 18px;
   color: var(--hint);
-  font-size: 0.75rem;
+  font-size: var(--font-size-hint);
+  line-height: var(--line-height-hint);
   text-align: center;
 }
 .stats-properties {
@@ -1360,7 +1369,8 @@ body.is-dragging * {
   border: 1px dashed var(--border);
   border-radius: var(--radius);
   color: var(--hint);
-  font-size: 0.75rem;
+  font-size: var(--font-size-hint);
+  line-height: var(--line-height-hint);
 }
 .edit-stats {
   margin-top: 14px;
@@ -1508,12 +1518,14 @@ body.is-dragging * {
 }
 .block-meta {
   color: var(--hint);
-  font-size: 0.75rem;
+  font-size: var(--font-size-hint);
+  line-height: var(--line-height-hint);
 }
 .block-hint {
   margin-left: auto;
   color: var(--hint);
-  font-size: 0.75rem;
+  font-size: var(--font-size-hint);
+  line-height: var(--line-height-hint);
 }
 .duplicate-hint {
   margin: 10px 0 0;
@@ -1527,18 +1539,11 @@ body.is-dragging * {
 .duplicate-group .block-meta {
   margin-left: auto;
 }
-.virtual-tag {
-  padding: 0 6px;
-  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border));
-  border-radius: 999px;
-  color: var(--accent);
-  font-size: 0.65625rem;
-  line-height: 18px;
-}
 .block-empty {
   padding: 16px 12px;
   color: var(--hint);
-  font-size: 0.78rem;
+  font-size: var(--font-size-hint);
+  line-height: var(--line-height-hint);
 }
 .virtual-row {
   gap: 8px;

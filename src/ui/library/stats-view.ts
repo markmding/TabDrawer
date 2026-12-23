@@ -7,6 +7,7 @@ import {
   type StatsVolumes,
 } from "../../core/stats";
 import { formatDateTime, formatTimestamp, t } from "../shared/i18n";
+import { contentHeader } from "./content-header";
 import { openConfirm } from "./dialogs";
 import { h } from "./dom";
 import { state } from "./state";
@@ -61,18 +62,10 @@ function buildHeader(clear: (() => void) | null): HTMLElement {
   return h(
     "div",
     { class: "content-top" },
-    h(
-      "div",
-      { class: "content-head" },
-      h("div", { class: "crumbs" }, t("statsTitle")),
-      h(
-        "div",
-        { class: "head-row" },
-        h("h1", { class: "content-title" }, t("statsTitle")),
-        h("span", { class: "content-meta" }, t("statsMeta")),
-        h("div", { class: "actions" }, clearButton),
-      ),
-    ),
+    contentHeader(t("statsTitle"), {
+      meta: t("statsMeta"),
+      actions: h("div", { class: "actions" }, clearButton),
+    }),
   );
 }
 

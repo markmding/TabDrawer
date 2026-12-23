@@ -2,6 +2,71 @@
 
 All notable changes to TabDrawer are documented here.
 
+## [0.12.5] - 2026-12-22
+
+### Changed
+
+- The Settings page now uses a balanced two-column waterfall on desktop: all six cards, including Backup and About, share the same column width and flow into the shorter column. The original top-to-bottom reading and keyboard order is preserved, and screens ≤900px fall back to one column. The layout reflows when backup history expands, fonts load or the interface language changes.
+- Backup records are now consistently two lines: the first line shows the backup name (time and reason) with export, restore and delete actions; the second shows its category, stash and link counts plus size. Records no longer squeeze or wrap awkwardly when the Settings cards become half-width.
+- Hint and explanatory text now uses one smaller type scale across the library, statistics and Settings pages. The Starred, TOP and Duplicate category descriptions were shortened in all nine languages to a single sentence.
+
+### Fixed
+
+- Automatic interval backups no longer restart their schedule when safety or manual snapshots push the old interval snapshot out of the five-slot history, or when a snapshot is deleted. The interval anchor is persisted separately from the rolling snapshot pool, survives background restarts, and migrates from the newest surviving interval snapshot on existing installs. The five-snapshot / 8MB limits and write-time interval checks are unchanged.
+
+## [0.12.4] - 2026-12-22
+
+### Added
+
+- The Starred category now has its own sidebar entry and read-only view, matching its overview block. It appears when the Starred category switch is on and at least one link is starred, counts the starred links, and lists them newest-starred first. Unstarring the last link, emptying the category or turning the switch off hides the sidebar entry and view; leaving it while selected returns to All categories. Rows only offer open and star/unstar, with no checkboxes, drag handles or bulk actions.
+
+### Changed
+
+- Virtual categories now appear in a consistent order: Starred category → TOP category → Duplicate category → Uncategorized → normal categories. Settings, hints, sidebar entries, overview blocks, views and cleanup confirmations now use the same names in all nine languages: "星标分类", "TOP分类" and "重复链接分类" (English: "Starred category", "TOP category" and "Duplicate category"). Old labels such as "TOP virtual category", "Detect duplicate links" and "Duplicates" are gone, along with the redundant "Virtual category" badge.
+- Top-level pages now show a single page heading instead of repeating the same text as a breadcrumb. All categories, Uncategorized, virtual categories, search and statistics each have one title; nested categories keep their parent-path breadcrumbs so orientation is preserved. Page headers now share one builder.
+
+## [0.12.3] - 2026-12-22
+
+### Added
+
+- A separate "Starred category" switch in Settings › Appearance. It is on by default, so existing starred links remain visible after upgrading; turning it off only hides the Starred block and does not clear stars.
+
+### Changed
+
+- Virtual categories now follow one visibility rule: each one is shown only when its switch is on and it has content. An enabled Starred, TOP or Duplicates category with zero links is hidden, and appears again automatically when matching links exist. An empty Uncategorized category stays hidden. Hiding or emptying the currently open virtual category returns to All categories.
+- Duplicate detection no longer shows an empty Duplicates page: with no duplicate groups, both its sidebar entry and content are hidden, including right after cleaning up the last group.
+
+### Fixed
+
+- Automatic interval backups are no longer postponed by manual or safety snapshots. The interval schedule is anchored only to the latest interval backup and is read from persisted backup history, so it survives restarts and snapshot deletion. Every library write now checks the interval even when it also records a safety snapshot, and restoring a snapshot records the pre-restore state without losing the snapshot you selected.
+
+## [0.12.2] - 2026-12-22
+
+### Added
+
+- One-click duplicate cleanup: the Duplicates heading now has a "Clean up all" button beside the link count. Clicking it opens a confirmation showing the total duplicate links, the unique links kept (one per group) and the duplicate links to be removed; cancelling leaves the library unchanged. After confirming, the first link in each group stays, while the other duplicates are gathered into a new timestamped stash and moved to Trash together as one restorable entry.
+- Seven new interface languages: Japanese, Korean, Spanish, French, German, Brazilian Portuguese and Russian, alongside Chinese and English. Choose one in Settings › Appearance or let Auto follow the browser language; an unrecognised language falls back to English. The choice takes effect immediately and is kept after reopening, with dates shown in the selected language.
+
+### Fixed
+
+- Turning off the TOP virtual category now always removes it from both the sidebar and the library content. A library page that missed settings updates while in the background or restored from the back-forward cache re-reads settings and library data when it regains focus or becomes visible again; late replies cannot restore stale settings, and any leftover TOP block is cleared on render.
+
+## [0.12.1] - 2026-12-22
+
+### Added
+
+- Duplicates view now lets you manage each duplicate link: row buttons for star, edit, move and delete, plus a full per-link context menu that also includes copy, add to stash and remove from stash. There are still no checkboxes or drag handles. Edits, moves and deletions recalculate groups immediately, and a group disappears once only one matching link remains.
+
+### Changed
+
+- The sidebar now orders available entries as TOP virtual category → Duplicates → Uncategorized → regular categories, followed by Trash and Statistics.
+- Link-list sort labels are shorter: Order, Title, URL and Date. The sort fields and saved behaviour are unchanged.
+
+### Fixed
+
+- Turning the TOP virtual category off in Settings now takes effect when returning to the library, even if the page was restored from the back-forward cache or missed storage notifications while in the background. The library data is also refreshed on restore.
+- Clicking All categories while TOP is enabled no longer makes the TOP sidebar entry disappear briefly and reappear.
+
 ## [0.12.0] - 2026-12-22
 
 ### Added

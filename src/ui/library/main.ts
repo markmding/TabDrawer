@@ -1,8 +1,8 @@
 import "./style.css";
 import { browser, SETTINGS_KEY, STORAGE_KEY } from "../../platform/browser";
 import { searchLinks } from "../../core/search";
-import { getLanguage, resolveLanguage, setLanguage } from "../../shared/i18n";
-import type { Settings } from "../../shared/messages";
+import { getLanguage, htmlLanguageTag, resolveLanguage, setLanguage } from "../../shared/i18n";
+import type { Res, Settings } from "../../shared/messages";
 import { mountBrand } from "../shared/brand";
 import { t } from "../shared/i18n";
 import { applyTheme } from "../shared/theme";
@@ -52,7 +52,7 @@ import { resetTop10Stats } from "./top10";
 let searchTimer: number | undefined;
 
 function applyStaticText(): void {
-  document.documentElement.lang = getLanguage() === "zh_CN" ? "zh-CN" : "en";
+  document.documentElement.lang = htmlLanguageTag(getLanguage());
   document.title = t("libraryTitle");
   search.placeholder = t("commonSearchPlaceholder");
   search.setAttribute("aria-label", t("commonSearchPlaceholder"));
@@ -190,25 +190,50 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
+let settingsRequest = 0;
+let booted = false;
+
+async function reloadSettings(): Promise<void> {
+  const request = ++settingsRequest;
+  const res: Res<Settings> = await send<Settings>({ type: "settings:get" });
+  // A slow reply must never overwrite the state from a newer read.
+  if (request !== settingsRequest || !res.ok) return;
+  const next = res.data;
+  const languageChanged = next.language !== state.settings.language;
+  const top10Changed = next.showTop10 !== state.settings.showTop10;
+  state.settings = next;
+  applyTheme(next.theme);
+  if (languageChanged) location.reload();
+  if (top10Changed) resetTop10Stats();
+  // Render even when the diff says nothing changed: the cached state may
+  // already match storage while an old TOP block is still on screen.
+  render();
+}
+
 browser.storage.onChanged.addListener((changes, area) => {
   if (area !== "local") return;
   if (changes[STORAGE_KEY]) void refresh(false);
-  if (changes[SETTINGS_KEY]) {
-    void (async () => {
-      const res = await send<Settings>({ type: "settings:get" });
-      if (!res.ok) return;
-      const next = res.data;
-      const languageChanged = next.language !== state.settings.language;
-      const top10Changed = next.showTop10 !== state.settings.showTop10;
-      const duplicatesChanged = next.detectDuplicates !== state.settings.detectDuplicates;
-      state.settings = next;
-      applyTheme(next.theme);
-      if (languageChanged) location.reload();
-      if (top10Changed) resetTop10Stats();
-      if (top10Changed || duplicatesChanged) render();
-    })();
-  }
+  if (changes[SETTINGS_KEY]) void reloadSettings();
 });
+
+function reloadActivePage(): void {
+  if (!booted) return;
+  void reloadSettings();
+  void refresh(false);
+}
+
+// A page restored from the back-forward cache (or resumed after being frozen)
+// may have missed storage events sent while it was away. Re-read settings and
+// the library when it becomes active again so a disabled TOP category and old
+// content cannot remain on screen. The normal storage listener still handles
+// every live change.
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) reloadActivePage();
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") reloadActivePage();
+});
+window.addEventListener("focus", reloadActivePage);
 
 async function boot(): Promise<void> {
   mountBrand(brand);
@@ -224,6 +249,7 @@ async function boot(): Promise<void> {
   syncTopHeight();
   updateSelectionBar();
   await refresh();
+  booted = true;
   if (!window.matchMedia("(pointer: coarse)").matches) search.focus();
 }
 
