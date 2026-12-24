@@ -1,14 +1,16 @@
 import { findCategory, countLinks, totalLinks } from "../../core/library";
-import { findDuplicateGroups, type DuplicateLinkEntry } from "../../core/duplicates";
+import type { DuplicateLinkEntry } from "../../core/duplicates";
 import type { Category, Library, Link, Stash, TrashEntry } from "../../core/model";
 import { searchLinks } from "../../core/search";
 import { LINK_SORT_FIELDS, sortLinks, type LinkSortState } from "../../core/sort";
 import { rankOpenCounts } from "../../core/stats";
-import { isRestorableUrl, sanitizeFaviconUrl } from "../../core/url";
+import { isRestorableUrl } from "../../core/url";
 import { formatTimestamp, t } from "../shared/i18n";
-import { icon, PRESET_ICON_NAMES, type IconName } from "../shared/icons";
+import { icon, type IconName } from "../shared/icons";
 import { contentHeader } from "./content-header";
 import { content, h, selectionBar, tree } from "./dom";
+import { cachedDuplicateGroups } from "./duplicates-cache";
+import { linkIconElement } from "./link-icon";
 import { updateSelectionBar } from "./selection";
 import {
   categorySortKey,
@@ -291,7 +293,7 @@ export function renderTree(): void {
   };
 
   if (state.settings.detectDuplicates) {
-    const duplicateGroups = findDuplicateGroups(lib);
+    const duplicateGroups = cachedDuplicateGroups(lib);
     if (duplicateGroups.length > 0) {
       const duplicateLinks = duplicateGroups.reduce(
         (total, group) => total + group.entries.length,
@@ -352,8 +354,6 @@ export function renderTree(): void {
   tree.replaceChildren(...nodes);
 }
 
-const PRESET_ICONS = new Set<string>(PRESET_ICON_NAMES);
-
 function iconButton(
   attrs: Record<string, string | boolean>,
   label: string,
@@ -376,27 +376,6 @@ function contentTop(header: HTMLElement): HTMLElement {
     top.append(header);
   }
   return top;
-}
-
-function linkIconElement(link: Link): HTMLElement {
-  const wrap = h("span", { class: "link-icon type-link" });
-  if (link.icon && PRESET_ICONS.has(link.icon)) {
-    wrap.append(icon(link.icon as IconName));
-    return wrap;
-  }
-  const faviconUrl = sanitizeFaviconUrl(link.favicon_url);
-  if (faviconUrl) {
-    const img = document.createElement("img");
-    img.className = "link-favicon";
-    img.alt = "";
-    img.loading = "lazy";
-    img.src = faviconUrl;
-    img.addEventListener("error", () => img.replaceWith(icon("globe")));
-    wrap.append(img);
-    return wrap;
-  }
-  wrap.append(icon("globe"));
-  return wrap;
 }
 
 function starButton(link: Link): HTMLButtonElement {
@@ -479,7 +458,7 @@ export function hasVisibleStarred(lib: Library): boolean {
 
 /** True only when duplicate detection is on and there is at least one duplicate group. */
 export function hasVisibleDuplicates(lib: Library): boolean {
-  return state.settings.detectDuplicates && findDuplicateGroups(lib).length > 0;
+  return state.settings.detectDuplicates && cachedDuplicateGroups(lib).length > 0;
 }
 
 function linkSortControl(key: string, sort: LinkSortState): HTMLElement {
@@ -606,7 +585,7 @@ export function renderContent(): void {
     return;
   }
   if (state.selected === DUPLICATES_VIEW) {
-    if (!state.settings.detectDuplicates || findDuplicateGroups(lib).length === 0) {
+    if (!state.settings.detectDuplicates || cachedDuplicateGroups(lib).length === 0) {
       state.selected = "all";
       content.replaceChildren(renderOverview());
     } else {
@@ -765,7 +744,7 @@ function renderOutlineChildren(category: Category, withHeadings: boolean): HTMLE
   const looseCollapsed = state.collapsedNoStash.has(category.id);
   const looseHead = h(
     "div",
-    { class: "section-head", "data-drop-nostash": "true" },
+    { class: "section-head", "data-drop-nostash": "true", "data-category-id": category.id },
     loose.length > 0
       ? h(
           "button",
@@ -846,6 +825,8 @@ function renderStash(stash: Stash, links: Link[], category: Category): HTMLEleme
     "header",
     {
       class: "stash-head",
+      draggable: "true",
+      "data-drag-stash": stash.id,
       "data-drop-stash": stash.id,
       "data-category-id": category.id,
     },
@@ -1018,7 +999,7 @@ function renderLink(link: Link, opts: { path?: string } = {}): HTMLLIElement {
     h(
       "div",
       { class: "link-main" },
-      h("span", { class: "link-title", title: link.title }, link.title),
+      h("span", { class: "link-title", title: link.url }, link.title),
       meta,
     ),
     linkActionButtons(link, true),
@@ -1104,7 +1085,7 @@ function renderVirtualLink(
     h(
       "div",
       { class: "link-main" },
-      h("span", { class: "link-title", title: link.title }, link.title),
+      h("span", { class: "link-title", title: link.url }, link.title),
       meta,
     ),
   );
@@ -1235,7 +1216,7 @@ function duplicateEntryPath(entry: DuplicateLinkEntry): string {
 function renderDuplicatesView(): HTMLElement {
   const lib = state.lib;
   if (!lib) return h("div", {});
-  const groups = state.settings.detectDuplicates ? findDuplicateGroups(lib) : [];
+  const groups = state.settings.detectDuplicates ? cachedDuplicateGroups(lib) : [];
   const duplicateLinks = groups.reduce((total, group) => total + group.entries.length, 0);
   const cleanupAttrs: Record<string, string | boolean> = {
     type: "button",

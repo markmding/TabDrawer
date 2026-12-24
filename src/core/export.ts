@@ -1,20 +1,22 @@
 import {
   DataError,
   IMPORT_PARSE_LIMITS,
+  MAX_CATEGORY_NAME_LENGTH,
+  MAX_IMPORT_BYTES,
+  MAX_IMPORT_NODES,
+  MAX_LINK_URL_LENGTH,
   SCHEMA_VERSION,
-  cloneLink,
-  createCategory,
+  clampLinkTitle,
   newId,
   nowMs,
-  parseCategoryTree,
+  parseImportTree,
   parseLibrary,
-  parseStashTree,
+  utf8ByteLength,
   type Category,
   type Library,
   type Link,
   type Stash,
 } from "./model";
-import { stampShort } from "./datetime";
 import { systemCategory } from "./library";
 import { sanitizeFaviconUrl } from "./url";
 
@@ -31,6 +33,11 @@ export interface ImportSummary {
   stashes: number;
   links: number;
   skipped: number;
+}
+
+export interface ExportUsage {
+  nodes: number;
+  bytes: number;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -54,6 +61,33 @@ function serializeContent(categories: Category[], stashes: Stash[], at: number):
 
 export function serializeLibrary(lib: Library, at = nowMs()): string {
   return serializeContent(lib.categories, lib.stashes, at);
+}
+
+/**
+ * Size and node usage of the data an export would contain. Trash is excluded,
+ * matching the export format. Used before persisting mutations so the library
+ * can never grow past what a fresh install is allowed to import.
+ */
+export function exportUsage(lib: Library, at = nowMs()): ExportUsage {
+  let nodes = lib.stashes.length;
+  const walk = (categories: Category[]): void => {
+    for (const category of categories) {
+      nodes += 1 + category.links.length;
+      walk(category.categories);
+    }
+  };
+  walk(lib.categories);
+  // Exact serialized size is required because JSON escaping (quotes,
+  // backslashes, control characters) can exceed the raw string byte sum.
+  const bytes = utf8ByteLength(serializeLibrary(lib, at));
+  return { nodes, bytes };
+}
+
+export function exceedsLibraryCapacity(after: ExportUsage, before: ExportUsage): boolean {
+  return (
+    (after.nodes > MAX_IMPORT_NODES && after.nodes > before.nodes) ||
+    (after.bytes > MAX_IMPORT_BYTES && after.bytes > before.bytes)
+  );
 }
 
 /** Per-category export: only the stashes referenced inside the subtree travel. */
@@ -112,23 +146,20 @@ export function serializeFlatLibrary(lib: Library, at = nowMs()): string {
   );
 }
 
-export function parseExport(text: string): ExportEnvelope {
-  let raw: unknown;
-  try {
-    raw = JSON.parse(text);
-  } catch {
+export function parseExportValue(input: unknown): ExportEnvelope {
+  if (!isRecord(input) || input.app !== "TabDrawer") throw new DataError("E_BAD_FILE");
+  if (input.format === "flat") throw new DataError("E_IMPORT_FLAT");
+
+  const version = input.schemaVersion;
+  if (typeof version !== "number" || !Number.isInteger(version)) {
     throw new DataError("E_BAD_FILE");
   }
-
-  if (!isRecord(raw) || raw.app !== "TabDrawer") throw new DataError("E_BAD_FILE");
-
-  const version = typeof raw.schemaVersion === "number" ? raw.schemaVersion : -1;
   if (version > SCHEMA_VERSION) throw new DataError("E_SCHEMA_NEWER");
   if (version < 1) throw new DataError("E_BAD_FILE");
 
   if (version < 4) {
     // v1–v3 kept groups nested in categories; parseLibrary converts them.
-    const legacy = parseLibrary(raw, IMPORT_PARSE_LIMITS);
+    const legacy = parseLibrary(input, IMPORT_PARSE_LIMITS);
     return {
       schemaVersion: version,
       categories: legacy.categories,
@@ -137,22 +168,29 @@ export function parseExport(text: string): ExportEnvelope {
     };
   }
 
-  if (raw.categories !== undefined && !Array.isArray(raw.categories)) {
-    throw new DataError("E_BAD_FILE");
-  }
-  const report = parseCategoryTree(raw.categories, IMPORT_PARSE_LIMITS);
-  const stashReport = parseStashTree(raw.stashes, IMPORT_PARSE_LIMITS);
-
+  const report = parseImportTree(input, IMPORT_PARSE_LIMITS);
   return {
     schemaVersion: version,
     categories: report.categories,
-    stashes: stashReport.stashes,
-    invalid: report.quarantine.length + stashReport.quarantine.length,
+    stashes: report.stashes,
+    invalid: report.quarantine.length,
   };
 }
 
+export function parseExport(text: string): ExportEnvelope {
+  // Strip a UTF-8 BOM, which Windows editors commonly prepend to JSON files.
+  const body = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
+  let raw: unknown;
+  try {
+    raw = JSON.parse(body);
+  } catch {
+    throw new DataError("E_BAD_FILE");
+  }
+  return parseExportValue(raw);
+}
+
 function validLink(link: Link): boolean {
-  return link.url.trim().length > 0;
+  return link.url.trim().length > 0 && link.url.length <= MAX_LINK_URL_LENGTH;
 }
 
 function collectStashRefs(category: Category, out: Set<string>): void {
@@ -162,51 +200,52 @@ function collectStashRefs(category: Category, out: Set<string>): void {
   for (const child of category.categories) collectStashRefs(child, out);
 }
 
-export function importLibrary(
-  lib: Library,
-  text: string,
-  at = nowMs(),
-  suffix?: string,
-): ImportSummary {
-  const { categories, stashes, invalid } = parseExport(text);
+function importEnvelope(lib: Library, envelope: ExportEnvelope, at: number): ImportSummary {
+  const { categories, stashes, invalid } = envelope;
   const summary: ImportSummary = { categories: 0, stashes: 0, links: 0, skipped: invalid };
-  const label = suffix?.trim() ? suffix : `（导入 ${stampShort(at)}）`;
 
   const referenced = new Set<string>();
   for (const category of categories) collectStashRefs(category, referenced);
 
+  // Reuse the freshly parsed objects in place: re-cloning the whole tree here
+  // doubled memory and CPU for large imports.
   const remap = new Map<string, string>();
   const importedStashes: Stash[] = [];
   for (const stash of stashes) {
     if (!referenced.has(stash.id)) continue;
-    const copy: Stash = { id: newId(), name: stash.name, at_ms: stash.at_ms || at };
-    remap.set(stash.id, copy.id);
-    importedStashes.push(copy);
+    const oldId = stash.id;
+    stash.id = newId();
+    stash.name = stash.name.slice(0, MAX_CATEGORY_NAME_LENGTH);
+    stash.at_ms = stash.at_ms || at;
+    remap.set(oldId, stash.id);
+    importedStashes.push(stash);
     summary.stashes += 1;
   }
 
-  const cloneLinks = (source: Link[]): Link[] => {
-    const links: Link[] = [];
-    for (const link of source) {
+  const adoptLinks = (links: Link[]): Link[] => {
+    const kept: Link[] = [];
+    for (const link of links) {
       if (!validLink(link)) {
         summary.skipped += 1;
         continue;
       }
-      const copy = cloneLink(link, at);
-      copy.stash_id = link.stash_id ? (remap.get(link.stash_id) ?? null) : null;
-      links.push(copy);
+      link.id = newId();
+      link.title = clampLinkTitle(link.title, link.url);
+      link.captured_at_ms = link.captured_at_ms || at;
+      link.stash_id = link.stash_id ? (remap.get(link.stash_id) ?? null) : null;
+      kept.push(link);
       summary.links += 1;
     }
-    return links;
+    return kept;
   };
 
-  const cloneCategory = (source: Category, root: boolean): Category => {
-    const category = createCategory(root ? `${source.name}${label}` : source.name, {
-      createdAt: at,
-    });
+  const adoptCategory = (category: Category): Category => {
+    category.id = newId();
+    category.name = category.name.slice(0, MAX_CATEGORY_NAME_LENGTH);
     category.is_system = false;
-    category.categories = source.categories.map((child) => cloneCategory(child, false));
-    category.links = cloneLinks(source.links);
+    category.created_at_ms = at;
+    category.categories = category.categories.map((child) => adoptCategory(child));
+    category.links = adoptLinks(category.links);
     summary.categories += 1;
     return category;
   };
@@ -214,9 +253,9 @@ export function importLibrary(
   const targetSystem = systemCategory(lib);
   const mergeSystem = (source: Category): void => {
     for (const child of source.categories) {
-      targetSystem.categories.push(cloneCategory(child, false));
+      targetSystem.categories.push(adoptCategory(child));
     }
-    targetSystem.links.push(...cloneLinks(source.links));
+    targetSystem.links.push(...adoptLinks(source.links));
   };
 
   const imported: Category[] = [];
@@ -225,7 +264,7 @@ export function importLibrary(
       mergeSystem(category);
       continue;
     }
-    imported.push(cloneCategory(category, true));
+    imported.push(adoptCategory(category));
   }
 
   if (summary.links === 0) throw new DataError("E_IMPORT_EMPTY");
@@ -233,4 +272,12 @@ export function importLibrary(
   lib.categories.push(...imported);
   lib.stashes.push(...importedStashes);
   return summary;
+}
+
+export function importLibrary(lib: Library, text: string, at = nowMs()): ImportSummary {
+  return importEnvelope(lib, parseExport(text), at);
+}
+
+export function importLibraryValue(lib: Library, raw: unknown, at = nowMs()): ImportSummary {
+  return importEnvelope(lib, parseExportValue(raw), at);
 }

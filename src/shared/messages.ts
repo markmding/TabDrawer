@@ -40,6 +40,7 @@ export interface Settings {
 
 export type Req =
   | { type: "library:get" }
+  | { type: "state:version" }
   | { type: "link:open"; id: string }
   | { type: "stats:get" }
   | { type: "stats:clear" }
@@ -98,6 +99,8 @@ export type Req =
     }
   | { type: "import:json"; text: string }
   | { type: "import:onetab"; stashes: OneTabStash[]; skipped?: number }
+  | { type: "import:onetab-text"; text: string }
+  | { type: "import:bookmarks"; categories: unknown[]; skipped?: number }
   | { type: "backup:list" }
   | { type: "backup:create" }
   | { type: "backup:restore"; id: string }
@@ -108,7 +111,8 @@ export type Req =
   | { type: "settings:set"; settings: Settings };
 
 export type Res<T> =
-  { ok: true; data: T; warning?: string } | { ok: false; code: string; message?: string };
+  | { ok: true; data: T; warning?: string; revision?: number }
+  | { ok: false; code: string; message?: string };
 
 export interface StashResult {
   stashed: number;

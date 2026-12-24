@@ -1331,6 +1331,16 @@ body.is-dragging * {
 .stats-link-cell {
   display: flex;
   min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+.stats-link-icon {
+  display: inline-flex;
+  flex: none;
+}
+.stats-link-text {
+  display: flex;
+  min-width: 0;
   flex-direction: column;
   gap: 1px;
 }

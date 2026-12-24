@@ -2,10 +2,13 @@
   "manifest_version": 3,
   "name": "__MSG_extName__",
   "description": "__MSG_extDescription__",
-  "version": "0.12.5",
+  "version": "0.13.1",
   "default_locale": "zh_CN",
   "minimum_chrome_version": "121",
-  "permissions": ["tabs", "storage", "unlimitedStorage", "contextMenus"],
+  "permissions": ["tabs", "storage", "unlimitedStorage", "contextMenus", "alarms"],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; img-src 'self' data: https: http:"
+  },
   "background": {
     "service_worker": "background.js",
     "scripts": ["background.js"]

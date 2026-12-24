@@ -1,7 +1,7 @@
 import "./style.css";
 import type { BackupSummary, SnapshotReason } from "../../core/backup";
 import { stampFile } from "../../core/datetime";
-import { BACKUP_KEY, browser } from "../../platform/browser";
+import { BACKUP_KEY, browser, SETTINGS_KEY } from "../../platform/browser";
 import { DEFAULT_SETTINGS, SETTINGS_VERSION } from "../../platform/settings";
 import type { Req, Res, Settings } from "../../shared/messages";
 import { getLanguage, htmlLanguageTag, resolveLanguage, setLanguage } from "../../shared/i18n";
@@ -472,11 +472,31 @@ backupToggle.addEventListener("click", () => {
 
 applyBackupListState();
 
-// Backups also change from the background (deletes, interval snapshots), so
-// keep the list live instead of showing a stale one.
+// Backups and settings can also change from the background or another options
+// tab, so keep the form and backup list live instead of showing stale state.
 browser.storage.onChanged.addListener((changes, area) => {
-  if (area === "local" && changes[BACKUP_KEY]) void loadBackups();
+  if (area !== "local") return;
+  if (changes[BACKUP_KEY]) void loadBackups();
+  if (changes[SETTINGS_KEY]) void reloadSettings();
 });
+
+async function reloadSettings(): Promise<void> {
+  let res: Res<Settings>;
+  try {
+    res = await send<Settings>({ type: "settings:get" });
+  } catch {
+    return;
+  }
+  if (!res.ok) return;
+  const previousLanguage = settings?.language;
+  const switched = previousLanguage !== res.data.language;
+  settings = res.data;
+  const resolved = resolveLanguage(res.data.language, browser.i18n.getUILanguage());
+  setLanguage(resolved);
+  applyTheme(res.data.theme);
+  if (switched) applyStaticText();
+  fillForm(res.data);
+}
 
 async function boot(): Promise<void> {
   const version = browser.runtime.getManifest().version;

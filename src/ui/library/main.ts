@@ -199,6 +199,7 @@ async function reloadSettings(): Promise<void> {
   // A slow reply must never overwrite the state from a newer read.
   if (request !== settingsRequest || !res.ok) return;
   const next = res.data;
+  if (typeof res.revision === "number") state.seenSettingsRevision = res.revision;
   const languageChanged = next.language !== state.settings.language;
   const top10Changed = next.showTop10 !== state.settings.showTop10;
   state.settings = next;
@@ -216,10 +217,19 @@ browser.storage.onChanged.addListener((changes, area) => {
   if (changes[SETTINGS_KEY]) void reloadSettings();
 });
 
-function reloadActivePage(): void {
+async function reloadActivePage(): Promise<void> {
   if (!booted) return;
-  void reloadSettings();
-  void refresh(false);
+  // Compare persisted revision counters instead of re-reading and re-rendering
+  // the whole library on every focus/visibility change.
+  const res = await send<{ library: number; settings: number }>({ type: "state:version" });
+  if (!res.ok) return;
+  const libraryStale =
+    state.seenLibraryRevision === null || state.seenLibraryRevision !== res.data.library;
+  const settingsStale =
+    state.seenSettingsRevision === null || state.seenSettingsRevision !== res.data.settings;
+  if (!libraryStale && !settingsStale) return;
+  if (settingsStale) await reloadSettings();
+  if (libraryStale) await refresh(false);
 }
 
 // A page restored from the back-forward cache (or resumed after being frozen)
@@ -228,12 +238,14 @@ function reloadActivePage(): void {
 // content cannot remain on screen. The normal storage listener still handles
 // every live change.
 window.addEventListener("pageshow", (event) => {
-  if (event.persisted) reloadActivePage();
+  if (event.persisted) void reloadActivePage();
 });
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible") reloadActivePage();
+  if (document.visibilityState === "visible") void reloadActivePage();
 });
-window.addEventListener("focus", reloadActivePage);
+// Regaining focus also resumes a page that may have missed storage events
+// (for example after back-forward cache restore).
+window.addEventListener("focus", () => void reloadActivePage());
 
 async function boot(): Promise<void> {
   mountBrand(brand);

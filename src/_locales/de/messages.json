@@ -488,9 +488,6 @@
   "oneTabCategoryName": {
     "message": "Importiert $1"
   },
-  "importSuffix": {
-    "message": " (Importiert $1)"
-  },
   "badgeStashed": {
     "message": "$1 Tabs abgelegt"
   },
@@ -589,6 +586,12 @@
   },
   "errorE_IMPORT_TOO_DEEP": {
     "message": "Die Datei ist zu tief oder zu groß für den Import."
+  },
+  "errorE_IMPORT_FLAT": {
+    "message": "Flache Exportdateien sind für externe Tools bestimmt und können nicht importiert werden."
+  },
+  "errorE_LIBRARY_FULL": {
+    "message": "Die Bibliothek hat ihre Kapazitätsgrenze erreicht. Bitte zuerst aufräumen."
   },
   "errorE_MOVE_INVALID": {
     "message": "Dieses Verschieben ist nicht zulässig."
@@ -855,7 +858,7 @@
     "message": "Ortszeit"
   },
   "statsLinkTableTitle": {
-    "message": "Link-Aufrufe"
+    "message": "Ranglistenstatistik"
   },
   "statsLinkTableHint": {
     "message": "Nach Öffnungen im gewählten Zeitraum sortiert"
@@ -883,6 +886,9 @@
   },
   "statsRecordsMeta": {
     "message": "$1 · $2 Einträge"
+  },
+  "statsRecordsMore": {
+    "message": "$1 ältere Einträge ausgeblendet"
   },
   "statsColumnOpenedAt": {
     "message": "Geöffnet am"

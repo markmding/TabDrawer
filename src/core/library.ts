@@ -1,6 +1,9 @@
 import { isRestorableUrl, sanitizeFaviconUrl } from "./url";
 import {
   DataError,
+  MAX_IMPORT_DEPTH,
+  MAX_LINK_TITLE_LENGTH,
+  MAX_NOTES_LENGTH,
   TRASH_RETENTION_MS,
   cloneCategoryDeep,
   cloneLink,
@@ -242,6 +245,29 @@ function moveStashFromCategory(category: Category, stashId: string, target: Cate
   target.links.push(...moved);
 }
 
+function clearCategoryStashRefs(category: Category, stashId: string): void {
+  for (const link of category.links) {
+    if (link.stash_id === stashId) link.stash_id = null;
+  }
+  for (const child of category.categories) clearCategoryStashRefs(child, stashId);
+}
+
+/** Clears references to a deleted/dissolved stash from every trash entry. */
+function clearStashRefsInTrash(lib: Library, stashId: string): void {
+  for (const entry of lib.trash) {
+    if (entry.kind === "link") {
+      if (entry.link.stash_id === stashId) entry.link.stash_id = null;
+    } else if (entry.kind === "stash") {
+      for (const item of entry.links) {
+        if (item.link.stash_id === stashId) item.link.stash_id = null;
+      }
+    } else {
+      clearCategoryStashRefs(entry.category, stashId);
+      entry.stashes = entry.stashes.filter((stash) => stash.id !== stashId);
+    }
+  }
+}
+
 /** Clears the stash label on all its links and removes the stash record. */
 export function unstash(lib: Library, stashId: string): void {
   const hit = findStash(lib, stashId);
@@ -251,10 +277,9 @@ export function unstash(lib: Library, stashId: string): void {
       if (link.stash_id === stashId) link.stash_id = null;
     }
   }
-  // Keep trashed links consistent: a dissolved stash must not dangle there.
-  for (const entry of lib.trash) {
-    if (entry.kind === "link" && entry.link.stash_id === stashId) entry.link.stash_id = null;
-  }
+  // Keep trashed links/categories/stashes consistent: a dissolved stash must
+  // not dangle there or be resurrected when a deleted category is restored.
+  clearStashRefsInTrash(lib, stashId);
   lib.stashes.splice(hit.index, 1);
 }
 
@@ -263,6 +288,14 @@ function containsCategory(category: Category, id: string): boolean {
     if (child.id === id || containsCategory(child, id)) return true;
   }
   return false;
+}
+
+function categorySubtreeHeight(category: Category): number {
+  let height = 1;
+  for (const child of category.categories) {
+    height = Math.max(height, 1 + categorySubtreeHeight(child));
+  }
+  return height;
 }
 
 export function moveCategory(
@@ -274,15 +307,22 @@ export function moveCategory(
   const hit = findCategory(lib, categoryId);
   if (!hit) throw new MoveError("E_TARGET_GONE");
   if (hit.category.is_system) throw new MoveError("E_MOVE_INVALID");
+  const height = categorySubtreeHeight(hit.category);
 
   let targetList: Category[];
   if (target.kind === "root") {
+    if (height > MAX_IMPORT_DEPTH) throw new MoveError("E_MOVE_INVALID");
     targetList = lib.categories;
   } else {
     if (target.id === categoryId) throw new MoveError("E_CYCLE");
     const parent = findCategory(lib, target.id);
     if (!parent) throw new MoveError("E_TARGET_GONE");
     if (containsCategory(hit.category, target.id)) throw new MoveError("E_CYCLE");
+    // path.length is the parent's 1-based depth; the moved subtree's deepest
+    // node ends up at parentDepth + height.
+    if (parent.path.length + height > MAX_IMPORT_DEPTH) {
+      throw new MoveError("E_MOVE_INVALID");
+    }
     targetList = parent.category.categories;
   }
 
@@ -335,6 +375,9 @@ export function deleteStash(lib: Library, stashId: string, at = nowMs()): TrashE
   };
   walk(lib.categories, []);
 
+  // Existing trash entries may still reference this stash; clear those before
+  // adding the new entry (whose own links must keep pointing at its record).
+  clearStashRefsInTrash(lib, stashId);
   lib.stashes.splice(hit.index, 1);
   const entry: TrashEntry = {
     id: newId(),
@@ -404,6 +447,8 @@ function resolveCategory(lib: Library, ids: string[]): Category | null {
 /** Re-inserts a restored link; re-keys it when the id is already taken. */
 function placeLink(lib: Library, link: Link, originIds: string[]): void {
   const placed = findLink(lib, link.id) ? cloneLink(link) : link;
+  // A stash may have been deleted while the link sat in the trash.
+  if (placed.stash_id && !findStash(lib, placed.stash_id)) placed.stash_id = null;
   const category = resolveCategory(lib, originIds) ?? systemCategory(lib);
   category.links.push(placed);
 }
@@ -494,10 +539,10 @@ export function updateLink(
     link.url = url;
   }
   if (patch.title !== undefined) {
-    const title = patch.title.trim();
+    const title = patch.title.trim().slice(0, MAX_LINK_TITLE_LENGTH);
     link.title = title || link.url;
   }
-  if (patch.notes !== undefined) link.notes = patch.notes.trim().slice(0, 500);
+  if (patch.notes !== undefined) link.notes = patch.notes.trim().slice(0, MAX_NOTES_LENGTH);
   if (patch.icon !== undefined) link.icon = patch.icon;
   if (patch.favicon_url !== undefined) link.favicon_url = sanitizeFaviconUrl(patch.favicon_url);
   return link;

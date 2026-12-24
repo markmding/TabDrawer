@@ -1,5 +1,6 @@
 import { LANGUAGE_SETTINGS, type LanguageSetting, type Settings } from "../shared/messages";
 import { browser, SETTINGS_KEY } from "./browser";
+import { nextRevision, REVISIONS_KEY } from "./revisions";
 
 /**
  * Bumped when a default changes in a way existing installs must pick up.
@@ -93,6 +94,7 @@ export async function readSettings(): Promise<Settings> {
 
 export async function writeSettings(settings: Settings): Promise<Settings> {
   const normalized = normalizeSettings(settings);
-  await browser.storage.local.set({ [SETTINGS_KEY]: normalized });
+  const revision = await nextRevision("settings");
+  await browser.storage.local.set({ [SETTINGS_KEY]: normalized, [REVISIONS_KEY]: revision });
   return normalized;
 }

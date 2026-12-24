@@ -488,9 +488,6 @@
   "oneTabCategoryName": {
     "message": "インポート $1"
   },
-  "importSuffix": {
-    "message": "（インポート $1）"
-  },
   "badgeStashed": {
     "message": "$1 個のタブをスタッシュしました"
   },
@@ -589,6 +586,12 @@
   },
   "errorE_IMPORT_TOO_DEEP": {
     "message": "ファイルの階層が深すぎるか大きすぎるため、インポートできません。"
+  },
+  "errorE_IMPORT_FLAT": {
+    "message": "フラット書き出しファイルは外部ツール用のため、インポートできません。"
+  },
+  "errorE_LIBRARY_FULL": {
+    "message": "ライブラリが容量上限に達しました。先に整理してください。"
   },
   "errorE_MOVE_INVALID": {
     "message": "この移動は許可されていません。"
@@ -855,7 +858,7 @@
     "message": "ローカル時間"
   },
   "statsLinkTableTitle": {
-    "message": "リンクのアクセス数"
+    "message": "ランキング統計"
   },
   "statsLinkTableHint": {
     "message": "選択した期間内のアクセス回数順"
@@ -883,6 +886,9 @@
   },
   "statsRecordsMeta": {
     "message": "$1 · $2 件のレコード"
+  },
+  "statsRecordsMore": {
+    "message": "古い記録 $1 件を省略"
   },
   "statsColumnOpenedAt": {
     "message": "アクセス日時"

@@ -488,9 +488,6 @@
   "oneTabCategoryName": {
     "message": "导入 $1"
   },
-  "importSuffix": {
-    "message": "（导入 $1）"
-  },
   "badgeStashed": {
     "message": "已收纳 $1 个标签页"
   },
@@ -589,6 +586,12 @@
   },
   "errorE_IMPORT_TOO_DEEP": {
     "message": "文件层级过深或节点过多，无法导入。"
+  },
+  "errorE_IMPORT_FLAT": {
+    "message": "扁平导出文件仅供外部工具使用，不能导入。"
+  },
+  "errorE_LIBRARY_FULL": {
+    "message": "链屉已达容量上限，请先清理后再试。"
   },
   "errorE_MOVE_INVALID": {
     "message": "不能移动到该位置。"
@@ -855,7 +858,7 @@
     "message": "本机时间"
   },
   "statsLinkTableTitle": {
-    "message": "链接打开统计"
+    "message": "排行统计"
   },
   "statsLinkTableHint": {
     "message": "按所选周期的打开次数排序"
@@ -883,6 +886,9 @@
   },
   "statsRecordsMeta": {
     "message": "$1 · $2 条"
+  },
+  "statsRecordsMore": {
+    "message": "已省略更早的 $1 条记录"
   },
   "statsColumnOpenedAt": {
     "message": "打开时间"

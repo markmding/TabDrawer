@@ -1,5 +1,8 @@
 export const STATS_VERSION = 1;
 
+/** Upper bound on timestamps retained per link per year (newest are kept). */
+export const MAX_OPEN_TIMESTAMPS_PER_LINK = 5000;
+
 export type StatsPeriod = "week" | "month" | "year";
 
 export interface StatsIndex {
@@ -49,7 +52,8 @@ export function parseStatsVolume(raw: unknown, year: number): StatsVolume {
       if (!Array.isArray(value)) continue;
       const timestamps = value
         .filter((at): at is number => typeof at === "number" && Number.isFinite(at))
-        .sort((a, b) => a - b);
+        .sort((a, b) => a - b)
+        .slice(-MAX_OPEN_TIMESTAMPS_PER_LINK);
       if (timestamps.length > 0) links[linkId] = timestamps;
     }
   }
@@ -60,7 +64,9 @@ export function parseStatsVolume(raw: unknown, year: number): StatsVolume {
 export function addOpenTimes(volume: StatsVolume, linkIds: string[], at: number): StatsVolume {
   const links: Record<string, number[]> = { ...volume.links };
   for (const linkId of new Set(linkIds)) {
-    links[linkId] = [...(links[linkId] ?? []), at].sort((a, b) => a - b);
+    links[linkId] = [...(links[linkId] ?? []), at]
+      .sort((a, b) => a - b)
+      .slice(-MAX_OPEN_TIMESTAMPS_PER_LINK);
   }
   return { version: STATS_VERSION, year: volume.year, links };
 }

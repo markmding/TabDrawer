@@ -488,9 +488,6 @@
   "oneTabCategoryName": {
     "message": "가져온 $1"
   },
-  "importSuffix": {
-    "message": " (가져온 $1)"
-  },
   "badgeStashed": {
     "message": "탭 $1개 보관 완료"
   },
@@ -589,6 +586,12 @@
   },
   "errorE_IMPORT_TOO_DEEP": {
     "message": "파일이 너무 깊거나 커서 가져올 수 없습니다."
+  },
+  "errorE_IMPORT_FLAT": {
+    "message": "플랫 내보내기 파일은 외부 도구용이므로 가져올 수 없습니다."
+  },
+  "errorE_LIBRARY_FULL": {
+    "message": "라이브러리가 용량 한도에 도달했습니다. 먼저 정리하세요."
   },
   "errorE_MOVE_INVALID": {
     "message": "허용되지 않는 이동입니다."
@@ -855,7 +858,7 @@
     "message": "현지 시간"
   },
   "statsLinkTableTitle": {
-    "message": "링크 열기"
+    "message": "순위 통계"
   },
   "statsLinkTableHint": {
     "message": "선택한 기간의 열기 횟수 순"
@@ -883,6 +886,9 @@
   },
   "statsRecordsMeta": {
     "message": "$1 · 레코드 $2개"
+  },
+  "statsRecordsMore": {
+    "message": "이전 기록 $1개 생략됨"
   },
   "statsColumnOpenedAt": {
     "message": "연 시각"

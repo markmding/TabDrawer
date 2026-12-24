@@ -49,6 +49,8 @@ export interface LibraryUiState {
   linkCounts: Map<string, number>;
   totalLinkCount: number;
   refreshGeneration: number;
+  seenLibraryRevision: number | null;
+  seenSettingsRevision: number | null;
   top10Stats: StatsVolumes | null;
   top10StatsLoaded: boolean;
   top10StatsLoading: boolean;
@@ -87,6 +89,8 @@ export const state: LibraryUiState = {
   linkCounts: new Map<string, number>(),
   totalLinkCount: 0,
   refreshGeneration: 0,
+  seenLibraryRevision: null,
+  seenSettingsRevision: null,
   top10Stats: null,
   top10StatsLoaded: false,
   top10StatsLoading: false,

@@ -10,6 +10,7 @@ import { formatDateTime, formatTimestamp, t } from "../shared/i18n";
 import { contentHeader } from "./content-header";
 import { openConfirm } from "./dialogs";
 import { h } from "./dom";
+import { linkIconElement } from "./link-icon";
 import { state } from "./state";
 import { clearStatsRemote, fetchStats } from "./stats-data";
 import { resetTop10Stats } from "./top10";
@@ -174,8 +175,13 @@ function buildStatsBody(
         h(
           "div",
           { class: "stats-link-cell" },
-          h("span", { class: "stats-link-title", title: row.link.title }, row.link.title),
-          h("span", { class: "stats-link-url", title: row.link.url }, row.link.url),
+          h("span", { class: "stats-link-icon" }, linkIconElement(row.link)),
+          h(
+            "div",
+            { class: "stats-link-text" },
+            h("span", { class: "stats-link-title", title: row.link.url }, row.link.title),
+            h("span", { class: "stats-link-url", title: row.link.url }, row.link.url),
+          ),
         ),
       ),
       h("td", { class: "stats-muted-cell" }, row.categoryPath),
@@ -236,15 +242,35 @@ function buildStatsBody(
     }
   }
   records.sort((a, b) => b.at - a.at);
-  const recordRows = records.map((record) =>
-    h(
-      "tr",
-      {},
-      h("td", { class: "stats-muted-cell" }, formatDateTime(record.at)),
-      h("td", {}, record.title),
-      h("td", { class: "stats-muted-cell" }, record.path),
-    ),
-  );
+  const MAX_STATS_RECORD_ROWS = 300;
+  const recordRows = records
+    .slice(0, MAX_STATS_RECORD_ROWS)
+    .map((record) =>
+      h(
+        "tr",
+        {},
+        h("td", { class: "stats-muted-cell" }, formatDateTime(record.at)),
+        h("td", {}, record.title),
+        h("td", { class: "stats-muted-cell" }, record.path),
+      ),
+    );
+  if (records.length > MAX_STATS_RECORD_ROWS) {
+    recordRows.push(
+      h(
+        "tr",
+        {},
+        h(
+          "td",
+          { colspan: "3" },
+          h(
+            "div",
+            { class: "stats-muted-cell" },
+            t("statsRecordsMore", [String(records.length - MAX_STATS_RECORD_ROWS)]),
+          ),
+        ),
+      ),
+    );
+  }
   if (recordRows.length === 0) {
     recordRows.push(
       h(

@@ -2,6 +2,45 @@
 
 All notable changes to TabDrawer are documented here.
 
+## [0.13.1] - 2026-12-24
+
+### Changed
+
+- Importing is lighter and faster: TabDrawer JSON reuses the parsed tree instead of cloning it a second time, browser bookmarks HTML passes structured categories directly instead of being serialized to JSON and parsed again, OneTab plain text is parsed in the background, and file size is measured by UTF-8 byte length without allocating an encoded copy.
+
+### Fixed
+
+- A library within the supported range now always re-imports after export: writes that would push exportable data past 50,000 nodes or 20MB are rejected before saving (deletions and shrinking edits still work, and already-oversized libraries stay readable). Imports now count categories, links and collections against one shared 50,000-node budget instead of counting collections separately.
+- Import errors are explicit and consistent across formats: flat JSON exports report that they cannot be re-imported, non-integer schema versions are rejected, UTF-8 BOM files load, and malformed category, link or collection containers report a bad file instead of being silently emptied. OneTab and bookmarks imports enforce the same title/URL/note/icon/name lengths, depth limits and node limits as JSON imports.
+
+## [0.13.0] - 2026-12-24
+
+### Added
+
+- Automatic interval backups now actually run on schedule: a one-shot `alarms` timer wakes the background at the next due time instead of relying only on library writes. Checks also run on startup, install/update, settings changes, opening the library, listing or creating backups, and restoring; failed or overdue checks retry after one hour, turning interval backups off clears the alarm, and installs without a saved anchor create their first interval snapshot on the first check. This adds the `alarms` permission (five permissions in total). Failed mutations no longer leave an orphan safety snapshot that consumes one of the five backup slots.
+- Saved remote favicons are shown again: the extension page CSP permits `https:`/`http:` images, remote images load with `no-referrer`, lazy loading and async decoding, and fall back to the globe icon on error. Only valid http(s) URLs and inline raster data URLs are accepted; scripts remain restricted to the extension itself.
+
+### Changed
+
+- Hovering a link title now shows its full URL instead of the title, on the library list and the Ranking statistics table.
+- The statistics link table is renamed "排行统计" (Open rankings) in all nine languages. Each row now shows the link icon on the left, with this period's opens and cumulative total on the right; existing category, last-opened and properties columns are kept.
+- Importing TabDrawer JSON now preserves original category and collection names exactly — no import timestamp is appended. Re-importing can keep same-name categories and collections side by side; OneTab imports still generate time-based names.
+- Focus and visibility refreshes now compare lightweight persisted revision counters instead of re-reading and re-rendering the whole library on every focus change. The revision counters are written atomically with library/settings updates, survive background restarts, and external storage edits are counted too.
+- Duplicate-link grouping is cached per library object in the UI, so rendering and cleanup confirmation reuse the result until the library is refreshed.
+
+### Fixed
+
+- Fixed unreachable collection drag-and-drop, dropping links onto another category's "no collection" header not moving them to that category, and dialog shortcuts leaking through when the edit or paste dialog is open.
+- Stashing now reports success even if closing the source tabs fails afterwards, and closing tabs no longer creates an unnecessary blank tab.
+- Import now accepts only http/https links (other schemes are counted as invalid), truncates oversized fields, and enforces the 20MB limit by UTF-8 bytes. Deleting or dissolving a collection clears dangling references in the trash.
+- Link open statistics keep the newest 5,000 timestamps per link per year; the statistics page and edit dialog cap rendered rows at the newest 300 / 200 and show how many older records were omitted in all nine languages.
+- Backup list now stays in sync between open Settings tabs.
+
+### Security
+
+- Background messages now verify the sender is this extension and validate basic request structure before dispatch; OneTab import splitting no longer uses the backtracking-prone whitespace regex, and category nesting is capped at 100 levels for new trees.
+- Stored libraries now have a generous 1,000-level depth cap so damaged or hostile deeply nested data cannot overflow recursion, while valid existing libraries remain readable. Extension pages restrict images to `'self'`, `data:`, `https:` and `http:` and scripts to `'self'`.
+
 ## [0.12.5] - 2026-12-22
 
 ### Changed

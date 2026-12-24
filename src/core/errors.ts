@@ -12,6 +12,8 @@ export const ERROR_CODES = [
   "E_FILE_TOO_LARGE",
   "E_IMPORT_EMPTY",
   "E_IMPORT_TOO_DEEP",
+  "E_IMPORT_FLAT",
+  "E_LIBRARY_FULL",
   "E_NO_TABS",
   "E_MOVE_INVALID",
   "E_CYCLE",

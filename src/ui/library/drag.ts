@@ -297,9 +297,15 @@ document.addEventListener("drop", (event) => {
   }
 
   if (payload.kind === "link" && noStashDrop) {
+    const categoryId = noStashDrop.dataset.categoryId;
     clearDragUI();
     void (async () => {
-      await run({ type: "links:stash", ids: payload.ids, stashId: null });
+      await run({
+        type: "links:stash",
+        ids: payload.ids,
+        stashId: null,
+        ...(categoryId ? { categoryId } : {}),
+      });
       clearSelection();
       renderContent();
     })();

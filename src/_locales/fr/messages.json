@@ -488,9 +488,6 @@
   "oneTabCategoryName": {
     "message": "Catégorie importée $1"
   },
-  "importSuffix": {
-    "message": " (import du $1)"
-  },
   "badgeStashed": {
     "message": "Onglets enregistrés : $1"
   },
@@ -589,6 +586,12 @@
   },
   "errorE_IMPORT_TOO_DEEP": {
     "message": "Le fichier est trop volumineux ou sa structure trop profonde pour être importé."
+  },
+  "errorE_IMPORT_FLAT": {
+    "message": "Les fichiers d’exportation à plat sont destinés aux outils externes et ne peuvent pas être importés."
+  },
+  "errorE_LIBRARY_FULL": {
+    "message": "La bibliothèque a atteint sa limite de capacité. Supprimez d’abord quelque chose."
   },
   "errorE_MOVE_INVALID": {
     "message": "Ce déplacement n’est pas autorisé."
@@ -855,7 +858,7 @@
     "message": "Heure locale"
   },
   "statsLinkTableTitle": {
-    "message": "Ouvertures des liens"
+    "message": "Statistiques de classement"
   },
   "statsLinkTableHint": {
     "message": "Triés par nombre d’ouvertures sur la période sélectionnée"
@@ -883,6 +886,9 @@
   },
   "statsRecordsMeta": {
     "message": "$1 · $2 enregistrements"
+  },
+  "statsRecordsMore": {
+    "message": "$1 enregistrements plus anciens masqués"
   },
   "statsColumnOpenedAt": {
     "message": "Date d’ouverture"

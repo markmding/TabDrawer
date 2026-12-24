@@ -488,9 +488,6 @@
   "oneTabCategoryName": {
     "message": "Importada em $1"
   },
-  "importSuffix": {
-    "message": " (Importado em $1)"
-  },
   "badgeStashed": {
     "message": "$1 abas guardadas"
   },
@@ -589,6 +586,12 @@
   },
   "errorE_IMPORT_TOO_DEEP": {
     "message": "O arquivo é muito profundo ou grande para ser importado."
+  },
+  "errorE_IMPORT_FLAT": {
+    "message": "Arquivos de exportação planos são para ferramentas externas e não podem ser importados."
+  },
+  "errorE_LIBRARY_FULL": {
+    "message": "A biblioteca atingiu o limite de capacidade. Limpe algo primeiro."
   },
   "errorE_MOVE_INVALID": {
     "message": "Essa movimentação não é permitida."
@@ -855,7 +858,7 @@
     "message": "Horário local"
   },
   "statsLinkTableTitle": {
-    "message": "Aberturas de links"
+    "message": "Estatísticas de ranking"
   },
   "statsLinkTableHint": {
     "message": "Ordenado por aberturas no período selecionado"
@@ -883,6 +886,9 @@
   },
   "statsRecordsMeta": {
     "message": "$1 · $2 registros"
+  },
+  "statsRecordsMore": {
+    "message": "$1 registros mais antigos ocultos"
   },
   "statsColumnOpenedAt": {
     "message": "Aberto em"

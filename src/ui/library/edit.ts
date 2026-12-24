@@ -7,7 +7,7 @@ import {
   type StatsPeriod,
   type StatsVolumes,
 } from "../../core/stats";
-import { isRestorableUrl, sanitizeFaviconUrl } from "../../core/url";
+import { isDisplayableFaviconUrl, isRestorableUrl } from "../../core/url";
 import { formatDateTime, formatTimestamp, t } from "../shared/i18n";
 import { icon, PRESET_ICON_NAMES, type IconName } from "../shared/icons";
 import {
@@ -56,12 +56,12 @@ function presetNames(): string[] {
 function previewIcon(): Element {
   if (editIcon && presetNames().includes(editIcon)) return icon(editIcon as IconName);
   const url = pendingFaviconUrl ?? currentLink?.favicon_url ?? "";
-  const clean = sanitizeFaviconUrl(url);
-  if (clean) {
+  if (isDisplayableFaviconUrl(url)) {
     const img = document.createElement("img");
     img.className = "icon-preview-img";
     img.alt = "";
-    img.src = clean;
+    img.referrerPolicy = "no-referrer";
+    img.src = url;
     img.addEventListener("error", () => img.replaceWith(icon("globe")));
     return img;
   }
@@ -151,9 +151,25 @@ function renderEditStats(): void {
     });
     return button;
   });
-  const recordRows = all.map((at) =>
-    h("tr", {}, h("td", { class: "edit-stats-time" }, formatDateTime(at))),
-  );
+  // Render at most the newest rows; the summary above still reports the full
+  // total so long-lived links cannot create an unbounded table.
+  const MAX_EDIT_STATS_ROWS = 200;
+  const recordRows = all
+    .slice(0, MAX_EDIT_STATS_ROWS)
+    .map((at) => h("tr", {}, h("td", { class: "edit-stats-time" }, formatDateTime(at))));
+  if (all.length > MAX_EDIT_STATS_ROWS) {
+    recordRows.push(
+      h(
+        "tr",
+        {},
+        h(
+          "td",
+          { class: "edit-stats-time", colspan: "1" },
+          t("statsRecordsMore", [String(all.length - MAX_EDIT_STATS_ROWS)]),
+        ),
+      ),
+    );
+  }
   editStats.replaceChildren(
     h("h3", { class: "edit-stats-title" }, t("editStatsTitle")),
     h(
@@ -186,6 +202,7 @@ function renderEditStats(): void {
 }
 
 export function openEditLink(id: string): void {
+  if (editDialog.open) return;
   const lib = state.lib;
   const hit = lib ? findLink(lib, id) : null;
   if (!hit) return;

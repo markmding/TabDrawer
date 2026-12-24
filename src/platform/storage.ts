@@ -7,8 +7,10 @@ import {
   type Library,
 } from "../core/model";
 import { purgeTrash } from "../core/library";
-import { captureSnapshotSafely, maybeIntervalSnapshot } from "./backup";
+import { exportUsage, exceedsLibraryCapacity } from "../core/export";
+import { maybeIntervalSnapshot, persistSnapshotSafely, prepareSnapshot } from "./backup";
 import { browser, STORAGE_KEY } from "./browser";
+import { nextRevision, REVISIONS_KEY } from "./revisions";
 
 let queue: Promise<unknown> = Promise.resolve();
 
@@ -37,7 +39,8 @@ export async function readLibrary(): Promise<Library> {
 
 export async function writeLibrary(lib: Library): Promise<void> {
   try {
-    await browser.storage.local.set({ [STORAGE_KEY]: lib });
+    const revision = await nextRevision("library");
+    await browser.storage.local.set({ [STORAGE_KEY]: lib, [REVISIONS_KEY]: revision });
   } catch {
     // Map to a stable code so pages show a localized "save failed" message
     // instead of the generic E_UNKNOWN fallback.
@@ -57,12 +60,21 @@ export function mutateLibrary<T>(
   return runInQueue(async () => {
     const lib = await readLibrary();
     purgeTrash(lib);
-    if (options.snapshot) await captureSnapshotSafely(lib, options.snapshot);
+    // Prepare the safety snapshot before the mutation, but only persist it
+    // after the write succeeds: failed operations must not consume slots.
+    const safetySnapshot = options.snapshot ? prepareSnapshot(lib, options.snapshot) : null;
     // The interval schedule is independent of safety snapshots: a due
     // interval backup is still taken on writes that already record one.
     await maybeIntervalSnapshot(lib);
+    const before = exportUsage(lib);
     const result = await fn(lib);
+    // Imports and other growth must stay within what a fresh install can read
+    // back; existing oversized libraries remain readable and shrinkable.
+    if (exceedsLibraryCapacity(exportUsage(lib), before)) {
+      throw new DataError("E_LIBRARY_FULL");
+    }
     await writeLibrary(lib);
+    if (safetySnapshot) await persistSnapshotSafely(safetySnapshot);
     return result;
   });
 }

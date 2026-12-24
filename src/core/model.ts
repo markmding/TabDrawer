@@ -1,5 +1,5 @@
 import type { ErrorCode } from "./errors";
-import { sanitizeFaviconUrl } from "./url";
+import { isRestorableUrl, sanitizeFaviconUrl } from "./url";
 
 export const SCHEMA_VERSION = 6;
 export const SYSTEM_CATEGORY_ID = "uncategorized";
@@ -13,6 +13,41 @@ export const MAX_IMPORT_DEPTH = 100;
 export const MAX_IMPORT_NODES = 50_000;
 /** Raw JSON/HTML import size limit, shared by the page and the background. */
 export const MAX_IMPORT_BYTES = 20 * 1024 * 1024;
+export const MAX_LINK_TITLE_LENGTH = 2048;
+export const MAX_LINK_URL_LENGTH = 8192;
+export const MAX_NOTES_LENGTH = 500;
+export const MAX_ICON_KEY_LENGTH = 64;
+export const MAX_CATEGORY_NAME_LENGTH = 512;
+
+/** UTF-8 byte length without allocating a full encoded copy of the string. */
+export function utf8ByteLength(text: string): number {
+  let bytes = 0;
+  for (let index = 0; index < text.length; index += 1) {
+    const code = text.charCodeAt(index);
+    if (code < 0x80) {
+      bytes += 1;
+    } else if (code < 0x800) {
+      bytes += 2;
+    } else if (
+      code >= 0xd800 &&
+      code <= 0xdbff &&
+      index + 1 < text.length &&
+      text.charCodeAt(index + 1) >= 0xdc00 &&
+      text.charCodeAt(index + 1) <= 0xdfff
+    ) {
+      bytes += 4;
+      index += 1;
+    } else {
+      bytes += 3;
+    }
+  }
+  return bytes;
+}
+
+export function clampLinkTitle(title: string, url: string): string {
+  const trimmed = title.trim().slice(0, MAX_LINK_TITLE_LENGTH);
+  return trimmed || url.slice(0, MAX_LINK_TITLE_LENGTH);
+}
 
 /** A saved URL. A link always lives in exactly one category. */
 export interface Link {
@@ -106,11 +141,14 @@ export interface Library {
 
 export class DataError extends Error {
   readonly code: ErrorCode;
+  /** Structural corruption that must reject the whole payload, not quarantine a node. */
+  readonly fatal: boolean;
 
-  constructor(code: ErrorCode, message = code) {
+  constructor(code: ErrorCode, message = code, fatal = false) {
     super(message);
     this.name = "DataError";
     this.code = code;
+    this.fatal = fatal;
   }
 }
 
@@ -134,19 +172,19 @@ export function createLink(input: {
 }): Link {
   return {
     id: newId(),
-    title: input.title || input.url,
+    title: clampLinkTitle(input.title, input.url),
     url: input.url,
     favicon_url: sanitizeFaviconUrl(input.favicon_url ?? input.favicon),
-    favicon: input.favicon ?? "",
+    favicon: typeof input.favicon === "string" ? input.favicon : "",
     captured_at_ms: input.captured_at_ms ?? nowMs(),
     stash_id: input.stash_id ?? null,
-    notes: input.notes ?? "",
-    icon: input.icon ?? null,
+    notes: (input.notes ?? "").slice(0, MAX_NOTES_LENGTH),
+    icon: typeof input.icon === "string" ? input.icon.slice(0, MAX_ICON_KEY_LENGTH) : null,
   };
 }
 
 export function createStash(name: string, at = nowMs()): Stash {
-  return { id: newId(), name, at_ms: at };
+  return { id: newId(), name: name.slice(0, MAX_CATEGORY_NAME_LENGTH), at_ms: at };
 }
 
 export function createCategory(
@@ -155,7 +193,7 @@ export function createCategory(
 ): Category {
   return {
     id: options.id ?? newId(),
-    name,
+    name: name.slice(0, MAX_CATEGORY_NAME_LENGTH),
     is_system: options.is_system ?? false,
     created_at_ms: options.createdAt ?? nowMs(),
     categories: [],
@@ -217,13 +255,17 @@ export const IMPORT_PARSE_LIMITS: ParseLimits = {
   maxNodes: MAX_IMPORT_NODES,
 };
 
+export const MAX_STORED_DEPTH = 1000;
+
 /**
- * The extension's own stored library and snapshots have no artificial size or
- * depth cap. Imports can still make them grow past MAX_IMPORT_NODES over time,
- * so reusing the import guard here would eventually make valid data unreadable.
+ * The extension's own stored library and snapshots have no artificial node cap.
+ * Imports can still make them grow past MAX_IMPORT_NODES over time, so reusing
+ * the import node guard here would eventually make valid data unreadable. A
+ * generous depth cap still bounds recursion so damaged or hostile deeply nested
+ * data cannot overflow the stack; new trees are capped at MAX_CATEGORY_DEPTH.
  */
 export const STORED_PARSE_LIMITS: ParseLimits = {
-  maxDepth: Number.POSITIVE_INFINITY,
+  maxDepth: MAX_STORED_DEPTH,
   maxNodes: Number.POSITIVE_INFINITY,
 };
 
@@ -263,19 +305,22 @@ function countNode(state: ParseState, depth: number): void {
 
 function parseLinkStrict(raw: unknown, stashId: string | null = null): Link {
   if (!isRecord(raw)) throw new DataError("E_BAD_FILE");
-  const url = str(raw.url);
-  const favicon = str(raw.favicon);
+  const url = str(raw.url).trim();
+  const favicon = sanitizeFaviconUrl(str(raw.favicon));
   const starredAt = num(raw.starred_at_ms, 0);
+  if (!url || url.length > MAX_LINK_URL_LENGTH || !isRestorableUrl(url)) {
+    throw new DataError("E_BAD_FILE");
+  }
   return {
     id: str(raw.id) || newId(),
-    title: str(raw.title) || url,
+    title: clampLinkTitle(str(raw.title), url),
     url,
-    favicon_url: sanitizeFaviconUrl(str(raw.favicon_url)) || sanitizeFaviconUrl(favicon),
+    favicon_url: sanitizeFaviconUrl(str(raw.favicon_url)) || favicon,
     favicon,
     captured_at_ms: num(raw.captured_at_ms),
     stash_id: typeof raw.stash_id === "string" && raw.stash_id ? raw.stash_id : stashId,
-    notes: str(raw.notes),
-    icon: typeof raw.icon === "string" && raw.icon ? raw.icon : null,
+    notes: str(raw.notes).slice(0, MAX_NOTES_LENGTH),
+    icon: typeof raw.icon === "string" && raw.icon ? raw.icon.slice(0, MAX_ICON_KEY_LENGTH) : null,
     ...(starredAt > 0 ? { starred_at_ms: starredAt } : {}),
   };
 }
@@ -299,7 +344,7 @@ function parseStashStrict(raw: unknown): Stash {
   if (!isRecord(raw)) throw new DataError("E_BAD_FILE");
   return {
     id: str(raw.id) || newId(),
-    name: str(raw.name),
+    name: str(raw.name).slice(0, MAX_CATEGORY_NAME_LENGTH),
     at_ms: num(raw.at_ms, num(raw.created_at_ms)),
   };
 }
@@ -321,9 +366,15 @@ function parseStashList(value: unknown, state: ParseState): Stash[] {
 
 function parseCategoryStrict(raw: unknown, state: ParseState, depth: number): Category {
   if (!isRecord(raw)) throw new DataError("E_BAD_FILE");
+  if (raw.categories !== undefined && !Array.isArray(raw.categories)) {
+    throw new DataError("E_BAD_FILE", "E_BAD_FILE", true);
+  }
+  if (raw.links !== undefined && !Array.isArray(raw.links)) {
+    throw new DataError("E_BAD_FILE", "E_BAD_FILE", true);
+  }
   return {
     id: str(raw.id) || newId(),
-    name: str(raw.name),
+    name: str(raw.name).slice(0, MAX_CATEGORY_NAME_LENGTH),
     is_system: raw.is_system === true,
     created_at_ms: num(raw.created_at_ms),
     categories: parseCategoryListInto(asArray(raw.categories), state, depth + 1),
@@ -338,7 +389,7 @@ function parseCategoryListInto(value: unknown[], state: ParseState, depth: numbe
     try {
       categories.push(parseCategoryStrict(raw, state, depth));
     } catch (error) {
-      if (isTooDeep(error)) throw error;
+      if (isTooDeep(error) || (error instanceof DataError && error.fatal)) throw error;
       quarantineNode(state, "category", raw);
     }
   }
@@ -368,15 +419,18 @@ function parseOrigin(raw: unknown): TrashOrigin {
 
 function parseTrashEntryStrict(raw: unknown, state: ParseState): TrashEntry {
   if (!isRecord(raw)) throw new DataError("E_BAD_FILE");
+  countNode(state, 1);
   const kind = str(raw.kind);
   const id = str(raw.id) || newId();
   const deleted_at_ms = num(raw.deleted_at_ms);
 
   if (kind === "stash") {
     const stash = parseStashStrict(raw.stash);
+    countNode(state, 1);
     const links: TrashLinkItem[] = [];
     for (const item of asArray(raw.links)) {
       if (!isRecord(item)) throw new DataError("E_BAD_FILE");
+      countNode(state, 1);
       links.push({
         link: parseLinkStrict(item.link, stash.id),
         origin: parseOrigin(item.origin),
@@ -386,6 +440,7 @@ function parseTrashEntryStrict(raw: unknown, state: ParseState): TrashEntry {
   }
 
   if (kind === "link") {
+    countNode(state, 1);
     const link = parseLinkStrict(raw.link ?? raw.item);
     return { id, kind: "link", deleted_at_ms, origin: parseOrigin(raw.origin), link };
   }
@@ -393,7 +448,10 @@ function parseTrashEntryStrict(raw: unknown, state: ParseState): TrashEntry {
   if (kind === "category") {
     const category = parseCategoryStrict(raw.category ?? raw.item, state, 1);
     const stashes: Stash[] = [];
-    for (const item of asArray(raw.stashes)) stashes.push(parseStashStrict(item));
+    for (const item of asArray(raw.stashes)) {
+      countNode(state, 1);
+      stashes.push(parseStashStrict(item));
+    }
     return {
       id,
       kind: "category",
@@ -452,8 +510,29 @@ export function parseStashTree(
   limits: ParseLimits = IMPORT_PARSE_LIMITS,
 ): { stashes: Stash[]; quarantine: QuarantineEntry[] } {
   const state = createParseState(limits);
+  if (value !== undefined && !Array.isArray(value)) throw new DataError("E_BAD_FILE");
   const stashes = parseStashList(value, state);
   return { stashes, quarantine: state.quarantine };
+}
+
+/**
+ * Parses an export envelope's categories and stashes with one shared node
+ * budget, so a category-heavy export cannot get twice the import allowance.
+ */
+export function parseImportTree(
+  raw: Record<string, unknown>,
+  limits: ParseLimits = IMPORT_PARSE_LIMITS,
+): ParseReport & { stashes: Stash[] } {
+  if (raw.categories !== undefined && !Array.isArray(raw.categories)) {
+    throw new DataError("E_BAD_FILE");
+  }
+  if (raw.stashes !== undefined && !Array.isArray(raw.stashes)) {
+    throw new DataError("E_BAD_FILE");
+  }
+  const state = createParseState(limits);
+  const categories = parseCategoryListInto(asArray(raw.categories), state, 1);
+  const stashes = parseStashList(raw.stashes, state);
+  return { categories, stashes, quarantine: state.quarantine };
 }
 
 /**
@@ -481,7 +560,7 @@ function convertLegacy(
       }
       const stash: Stash = {
         id: str(rawGroup.id) || newId(),
-        name: str(rawGroup.name),
+        name: str(rawGroup.name).slice(0, MAX_CATEGORY_NAME_LENGTH),
         at_ms: num(rawGroup.created_at_ms),
       };
       stashes.push(stash);
@@ -490,7 +569,7 @@ function convertLegacy(
 
     return {
       id: str(rawCategory.id) || newId(),
-      name: str(rawCategory.name),
+      name: str(rawCategory.name).slice(0, MAX_CATEGORY_NAME_LENGTH),
       is_system: rawCategory.is_system === true,
       created_at_ms: num(rawCategory.created_at_ms),
       categories: asArray(rawCategory.categories)
@@ -540,7 +619,7 @@ function convertLegacy(
       } else if (kind === "stash" && isRecord(item)) {
         const stash: Stash = {
           id: str(item.id) || newId(),
-          name: str(item.name),
+          name: str(item.name).slice(0, MAX_CATEGORY_NAME_LENGTH),
           at_ms: num(item.created_at_ms),
         };
         stashes.push(stash);
@@ -611,7 +690,10 @@ function convertLegacy(
 export function parseLibrary(raw: unknown, limits: ParseLimits = IMPORT_PARSE_LIMITS): Library {
   if (!isRecord(raw) || raw.app !== "TabDrawer") throw new DataError("E_BAD_FILE");
 
-  const version = num(raw.schemaVersion, -1);
+  const version = raw.schemaVersion;
+  if (typeof version !== "number" || !Number.isInteger(version)) {
+    throw new DataError("E_BAD_FILE");
+  }
   if (version > SCHEMA_VERSION) throw new DataError("E_SCHEMA_NEWER");
   if (version < 1) throw new DataError("E_BAD_FILE");
   // Refuse to "repair" a non-array tree into an empty one: that would be a

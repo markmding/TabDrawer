@@ -100,7 +100,9 @@ promptDialog.addEventListener("close", () => {
 });
 
 export function anyDialogOpen(): boolean {
-  return [moveDialog, confirmDialog, summaryDialog, promptDialog].some((dialog) => dialog.open);
+  // All modal dialogs are native <dialog> elements; querying open dialogs also
+  // covers editDialog and pasteDialog owned by other UI modules.
+  return document.querySelector("dialog[open]") !== null;
 }
 
 export function getMovePayload(): { kind: MoveKind; id: string } | null {

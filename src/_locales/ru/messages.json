@@ -488,9 +488,6 @@
   "oneTabCategoryName": {
     "message": "Импорт $1"
   },
-  "importSuffix": {
-    "message": " (Импорт $1)"
-  },
   "badgeStashed": {
     "message": "Сохранено вкладок: $1"
   },
@@ -589,6 +586,12 @@
   },
   "errorE_IMPORT_TOO_DEEP": {
     "message": "Файл слишком крупный или имеет слишком глубокую вложенность для импорта."
+  },
+  "errorE_IMPORT_FLAT": {
+    "message": "Плоские файлы экспорта предназначены для внешних инструментов и не могут быть импортированы."
+  },
+  "errorE_LIBRARY_FULL": {
+    "message": "Библиотека достигла предела вместимости. Сначала удалите что-нибудь."
   },
   "errorE_MOVE_INVALID": {
     "message": "Такое перемещение недопустимо."
@@ -855,7 +858,7 @@
     "message": "Местное время"
   },
   "statsLinkTableTitle": {
-    "message": "Открытия ссылок"
+    "message": "Статистика рейтинга"
   },
   "statsLinkTableHint": {
     "message": "Сортировка по числу открытий за выбранный период"
@@ -883,6 +886,9 @@
   },
   "statsRecordsMeta": {
     "message": "$1 · записей: $2"
+  },
+  "statsRecordsMore": {
+    "message": "Скрыто ещё $1 старых записей"
   },
   "statsColumnOpenedAt": {
     "message": "Время открытия"

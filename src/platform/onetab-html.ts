@@ -1,7 +1,9 @@
+import { DataError, MAX_IMPORT_DEPTH, MAX_IMPORT_NODES, MAX_LINK_URL_LENGTH } from "../core/model";
 import type { OneTabParseResult, OneTabStash } from "../core/onetab";
 import { isRestorableUrl } from "../core/url";
 
-function splitContainers(root: Element): Element[] {
+function splitContainers(root: Element, depth = 1): Element[] {
+  if (depth > MAX_IMPORT_DEPTH) throw new DataError("E_IMPORT_TOO_DEEP");
   const directAnchors = Array.from(root.children).filter(
     (element) => element.tagName === "A" && element.hasAttribute("href"),
   );
@@ -14,7 +16,7 @@ function splitContainers(root: Element): Element[] {
   }
 
   if (blockChildren.length === 1 && directAnchors.length === 0) {
-    return splitContainers(blockChildren[0]!);
+    return splitContainers(blockChildren[0]!, depth + 1);
   }
 
   // A list of one-link items is one group, not one group per item.
@@ -26,7 +28,7 @@ function splitContainers(root: Element): Element[] {
     return [root];
   }
 
-  return blockChildren.flatMap((element) => splitContainers(element));
+  return blockChildren.flatMap((element) => splitContainers(element, depth + 1));
 }
 
 function stashName(container: Element, index: number, nameFor: (index: number) => string): string {
@@ -62,13 +64,16 @@ export function parseOneTabHtml(
   const stashes: OneTabStash[] = [];
   let total = 0;
   let skipped = 0;
+  let seen = 0;
 
   for (const container of containers) {
     const links: OneTabStash["links"] = [];
 
     for (const anchor of Array.from(container.querySelectorAll("a[href]"))) {
+      seen += 1;
+      if (seen > MAX_IMPORT_NODES - 2) throw new DataError("E_IMPORT_TOO_DEEP");
       const url = anchor.getAttribute("href")?.trim() ?? "";
-      if (!isRestorableUrl(url)) {
+      if (!isRestorableUrl(url) || url.length > MAX_LINK_URL_LENGTH) {
         skipped += 1;
         continue;
       }

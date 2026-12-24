@@ -1,9 +1,8 @@
 import type { ImportSummary } from "../../core/export";
-import { MAX_IMPORT_BYTES } from "../../core/model";
-import { parseOneTabText } from "../../core/onetab";
+import { DataError, MAX_IMPORT_BYTES, utf8ByteLength } from "../../core/model";
 import type { OneTabImportSummary } from "../../core/onetab";
 import { parseOneTabHtml } from "../../platform/onetab-html";
-import { bookmarksEnvelope, parseBookmarksHtml } from "../../platform/bookmarks-html";
+import { parseBookmarksHtml } from "../../platform/bookmarks-html";
 import type { Res } from "../../shared/messages";
 import { errorText, t } from "../shared/i18n";
 import { openSummary } from "./dialogs";
@@ -46,7 +45,7 @@ function importFailed(code: string): void {
  * summary dialog, one set of limits.
  */
 async function importText(text: string, fileName: string): Promise<void> {
-  if (text.length > MAX_IMPORT_BYTES) {
+  if (utf8ByteLength(text) > MAX_IMPORT_BYTES) {
     importFailed("E_FILE_TOO_LARGE");
     return;
   }
@@ -57,36 +56,52 @@ async function importText(text: string, fileName: string): Promise<void> {
 
   let response: Res<unknown>;
   let oneTab = false;
-  let bookmarksSkipped = 0;
 
-  if (isJson) {
-    response = await send({ type: "import:json", text });
-  } else if (isBookmarks) {
-    const parsed = parseBookmarksHtml(text);
-    if (parsed.links === 0) {
-      await refresh(false);
-      importFailed("E_IMPORT_EMPTY");
-      return;
+  try {
+    if (isJson) {
+      response = await send({ type: "import:json", text });
+    } else if (isBookmarks) {
+      const parsed = parseBookmarksHtml(text);
+      if (parsed.links === 0) {
+        await refresh(false);
+        importFailed("E_IMPORT_EMPTY");
+        return;
+      }
+      response = await send({
+        type: "import:bookmarks",
+        categories: parsed.categories,
+        skipped: parsed.skipped,
+      });
+    } else {
+      const nameFor = (index: number) => t("oneTabStashName", [String(index)]);
+      // Do not trust the file extension: plain-text OneTab lists are often
+      // saved as .html and need the line-based parser instead.
+      const looksHtml =
+        /<a\b/i.test(text) ||
+        /<(?:!doctype|html|body|div|table|ul|ol|section|article)\b/i.test(text);
+      oneTab = true;
+      if (looksHtml) {
+        const parsed = parseOneTabHtml(text, nameFor);
+        if (parsed.total === 0) {
+          await refresh(false);
+          importFailed("E_IMPORT_EMPTY");
+          return;
+        }
+        response = await send({
+          type: "import:onetab",
+          stashes: parsed.stashes,
+          skipped: parsed.skipped,
+        });
+      } else {
+        // Parse OneTab text in the background: large pastes never block the UI
+        // thread and the request stays a single string across the boundary.
+        response = await send({ type: "import:onetab-text", text });
+      }
     }
-    bookmarksSkipped = parsed.skipped;
-    response = await send({ type: "import:json", text: bookmarksEnvelope(parsed) });
-  } else {
-    const nameFor = (index: number) => t("oneTabStashName", [String(index)]);
-    const looksHtml = /<a\b/i.test(text) || fileName.endsWith(".html") || fileName.endsWith(".htm");
-    const parsed = looksHtml ? parseOneTabHtml(text, nameFor) : parseOneTabText(text, nameFor);
-
-    if (parsed.total === 0) {
-      await refresh(false);
-      importFailed("E_IMPORT_EMPTY");
-      return;
-    }
-
-    oneTab = true;
-    response = await send({
-      type: "import:onetab",
-      stashes: parsed.stashes,
-      skipped: parsed.skipped,
-    });
+  } catch (error) {
+    await refresh(false);
+    importFailed(error instanceof DataError ? error.code : "E_BAD_FILE");
+    return;
   }
 
   await refresh(false);
@@ -103,7 +118,7 @@ async function importText(text: string, fileName: string): Promise<void> {
         String(summary.categories),
         String(summary.stashes),
         String(summary.links),
-        String(summary.skipped + bookmarksSkipped),
+        String(summary.skipped),
       ]),
     );
     return;

@@ -1,4 +1,5 @@
 import {
+  backupIntervalMs,
   createSnapshot,
   isIntervalDue,
   parseBackupState,
@@ -14,6 +15,9 @@ import { serializeLibrary } from "../core/export";
 import { DataError, SCHEMA_VERSION, nowMs, type Library } from "../core/model";
 import { BACKUP_KEY, browser } from "./browser";
 import { readSettings } from "./settings";
+
+export const BACKUP_ALARM_NAME = "tabdrawer.backup-interval";
+const BACKUP_RETRY_MS = 60 * 60 * 1000;
 
 let snapshotFailureCount = 0;
 
@@ -40,18 +44,40 @@ export async function captureSnapshot(
   reason: SnapshotReason,
   at = nowMs(),
 ): Promise<BackupSnapshot> {
-  const state = await readBackupState();
   const snapshot = createSnapshot(lib, reason, at);
+  await persistSnapshot(snapshot);
+  return snapshot;
+}
+
+/** Builds a snapshot in memory without touching backup storage yet. */
+export function prepareSnapshot(
+  lib: Library,
+  reason: SnapshotReason,
+  at = nowMs(),
+): BackupSnapshot {
+  return createSnapshot(lib, reason, at);
+}
+
+async function persistSnapshot(snapshot: BackupSnapshot): Promise<void> {
+  const state = await readBackupState();
   const snapshots = pruneSnapshots([snapshot, ...state.snapshots]);
   const lastIntervalAt =
-    reason === "interval"
+    snapshot.reason === "interval"
       ? Math.max(state.lastIntervalAt ?? 0, snapshot.at_ms)
       : state.lastIntervalAt;
   await writeBackupState({
     snapshots,
     ...(lastIntervalAt && lastIntervalAt > 0 ? { lastIntervalAt } : {}),
   });
-  return snapshot;
+}
+
+/** Persists a prepared snapshot after the protected write succeeded. */
+export async function persistSnapshotSafely(snapshot: BackupSnapshot): Promise<void> {
+  try {
+    await persistSnapshot(snapshot);
+  } catch {
+    snapshotFailureCount += 1;
+  }
 }
 
 /** Backups are a safety net, never a precondition for the operation itself. */
@@ -65,15 +91,44 @@ export async function captureSnapshotSafely(lib: Library, reason: SnapshotReason
 }
 
 /**
- * Lazy interval backup: checked on writes, so no `alarms` permission and no
- * timer that a suspended service worker would drop.
+ * Lightweight due check without reading or serializing the library. Returns
+ * false on storage errors so callers can degrade to the next trigger.
  */
-export async function maybeIntervalSnapshot(lib: Library): Promise<void> {
+export async function intervalBackupDue(): Promise<boolean> {
+  const settings = await readSettings();
+  if (settings.backupInterval === "off") return false;
+  const state = await readBackupState();
+  return isIntervalDue(settings.backupInterval, state.lastIntervalAt ?? 0);
+}
+
+/**
+ * Keeps one one-shot alarm at the next interval due time so the background
+ * wakes up even when the browser is idle or the library is never modified.
+ * Event-driven checks (startup/settings/writes) still run as a fallback.
+ */
+export async function syncBackupAlarm(): Promise<void> {
   try {
     const settings = await readSettings();
-    if (settings.backupInterval === "off") return;
+    const span = backupIntervalMs(settings.backupInterval);
+    if (span === null) {
+      await browser.alarms.clear(BACKUP_ALARM_NAME);
+      return;
+    }
     const state = await readBackupState();
-    if (!isIntervalDue(settings.backupInterval, state.lastIntervalAt ?? 0)) return;
+    const now = nowMs();
+    const lastAt = state.lastIntervalAt ?? 0;
+    const when = lastAt > 0 && lastAt + span > now ? lastAt + span : now + BACKUP_RETRY_MS;
+    await browser.alarms.clear(BACKUP_ALARM_NAME);
+    await browser.alarms.create(BACKUP_ALARM_NAME, { when });
+  } catch {
+    // Scheduling is best effort; startup/settings/read checks still catch up.
+  }
+}
+
+/** Lazy interval backup: writes/reads/settings/startup/alarm all check here. */
+export async function maybeIntervalSnapshot(lib: Library): Promise<void> {
+  try {
+    if (!(await intervalBackupDue())) return;
     await captureSnapshot(lib, "interval");
   } catch {
     // Best effort, same as captureSnapshotSafely.

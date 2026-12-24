@@ -1,5 +1,5 @@
 import { stampFile } from "../../core/datetime";
-import { findDuplicateGroups, type DuplicateCleanupResult } from "../../core/duplicates";
+import type { DuplicateCleanupResult } from "../../core/duplicates";
 import { serializeCategory, serializeFlatLibrary, serializeLibrary } from "../../core/export";
 import { findCategory, findStash, collectStashLinkIds } from "../../core/library";
 import type { Category, Library } from "../../core/model";
@@ -12,6 +12,7 @@ import { fileInput, moveConfirm, moveSelect, search } from "./dom";
 import { downloadJson } from "./download";
 import { closeIoMenu, openPasteImport } from "./io";
 import { openEditLink } from "./edit";
+import { cachedDuplicateGroups } from "./duplicates-cache";
 import {
   categoryLabel,
   collectOutlineIds,
@@ -128,7 +129,7 @@ export function handleClick(event: MouseEvent): void {
 
   if (target.closest("[data-cleanup-duplicates]")) {
     if (!lib || !state.settings.detectDuplicates) return;
-    const groups = findDuplicateGroups(lib);
+    const groups = cachedDuplicateGroups(lib);
     const total = groups.reduce((sum, group) => sum + group.entries.length, 0);
     if (groups.length === 0) return;
     openConfirm(

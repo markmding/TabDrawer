@@ -488,9 +488,6 @@
   "oneTabCategoryName": {
     "message": "Imported $1"
   },
-  "importSuffix": {
-    "message": " (Imported $1)"
-  },
   "badgeStashed": {
     "message": "Stashed $1 tabs"
   },
@@ -589,6 +586,12 @@
   },
   "errorE_IMPORT_TOO_DEEP": {
     "message": "The file is too deep or too large to import."
+  },
+  "errorE_IMPORT_FLAT": {
+    "message": "Flat export files are for external tools and cannot be imported."
+  },
+  "errorE_LIBRARY_FULL": {
+    "message": "Library has reached its capacity limit. Clean something up first."
   },
   "errorE_MOVE_INVALID": {
     "message": "That move is not allowed."
@@ -855,7 +858,7 @@
     "message": "Local time"
   },
   "statsLinkTableTitle": {
-    "message": "Link opens"
+    "message": "Open rankings"
   },
   "statsLinkTableHint": {
     "message": "Sorted by opens in the selected period"
@@ -883,6 +886,9 @@
   },
   "statsRecordsMeta": {
     "message": "$1 · $2 records"
+  },
+  "statsRecordsMore": {
+    "message": "$1 older records not shown"
   },
   "statsColumnOpenedAt": {
     "message": "Opened at"

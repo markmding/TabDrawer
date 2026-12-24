@@ -79,12 +79,18 @@ export async function stashActiveTab(): Promise<StashCapture> {
 export async function closeTabs(windowId: number, tabIds: number[]): Promise<void> {
   if (tabIds.length === 0) return;
 
+  const captured = new Set(tabIds);
   const remaining = await browser.tabs.query({ windowId });
-  if (remaining.length <= tabIds.length) {
+  const toClose = remaining.flatMap((tab) =>
+    tab.id !== undefined && captured.has(tab.id) ? [tab.id] : [],
+  );
+  if (toClose.length === 0) return;
+  const survivors = remaining.some((tab) => tab.id === undefined || !captured.has(tab.id));
+  if (!survivors) {
     // Firefox closes the window when its last tab closes; keep one page alive.
     await browser.tabs.create({ windowId, active: true });
   }
-  await browser.tabs.remove(tabIds);
+  await browser.tabs.remove(toClose);
 }
 
 export async function openLibrary(): Promise<void> {

@@ -204,6 +204,7 @@ export async function refresh(clearBanner = true): Promise<void> {
   }
   state.readonly = false;
   state.lib = res.data;
+  if (typeof res.revision === "number") state.seenLibraryRevision = res.revision;
   if (clearBanner) hideBanner();
   render();
 }
